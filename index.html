@@ -32,10 +32,9 @@
               implementation of UMAP in R and C++. If you’ve made a UMAP plot of single-cell data
               with <a href="https://satijalab.org/seurat/reference/runumap">Seurat</a>, you’ve
               probably used it.</p>
-            <p>When I was trying to work out how UMAP differed from t‑SNE, I read the Python code
-              and asked Leland McInnes about the bits I couldn’t follow. Much of what I wrote down
-              ended up in the implementation appendix of the
-              <a href="https://arxiv.org/abs/1802.03426">UMAP paper</a>.</p>
+            <p>I coauthored the <a href="https://arxiv.org/abs/1802.03426">UMAP paper</a> with
+              Leland McInnes and John Healy. I was trying to work out how UMAP differed from t‑SNE,
+              so I read the Python code and asked Leland about the bits I couldn’t follow.</p>
           </section>
           <section class="reading" id="writing" aria-labelledby="writing-title">
             <h2 class="rubric" id="writing-title">Selected writing</h2>
@@ -45,10 +44,10 @@
             </article>
             <article>
               <h3><a href="https://jlmelville.github.io/smallvis/package/articles/idp-theory.html">Perplexity and intrinsic dimensionality</a></h3>
-              <p>Building on some work by Lee and co-workers to calculate an analytical estimate of
-                local dimension for nearly free using the perplexity calculations you already do in
-                t-SNE. Practically speaking the effort turned out to be doomed but along the way I
-                made a lot of charts and graphs and now I am going to show them to you.</p>
+              <p>I worked out an analytical version of Lee and co-workers’ estimate of local
+                dimension. It comes almost for free with the perplexity calculations t-SNE already
+                does. Practically speaking it was doomed, but I made a lot of charts and now I’m
+                going to show them to you.</p>
             </article>
             <article>
               <h3><a href="https://jlmelville.github.io/mize/articles/nesterov.html">Nesterov momentum</a></h3>
@@ -166,8 +165,10 @@
               <p>I scaled the same four groups along both axes in steps of 0.1×. Each time shown is
                 the median of seven single-threaded calculations after warm-up, with the two methods
                 run in shuffled order. I used a grid interval of 1 for FFT and θ = 0.35 for the mutual tree.
-                I checked which result the hybrid actually returned at every step. The timings depend
-                on the machine. <a href="study/crossover.R" download>Download the R script</a>.</p>
+                I checked which result the hybrid actually returned at every step.</p>
+              <p>I ran this on an Intel Core i7-8750H under Ubuntu on WSL, using R 4.5.2,
+                smallvis 0.0.2.9001 and zufft 0.1.0.
+                <a href="study/crossover.R" download>Download the R script</a>.</p>
             </details>
           </div>
           <details class="force-inspector" id="force-inspector">
@@ -195,8 +196,10 @@
               All three use the same positions and the same normalized t‑SNE repulsion.</p>
               <p>The reference is the Barnes–Hut tree with θ set to zero, checked against a direct sum. Timings cover one force calculation
               after warm-up, with the FFT workspace reused and the methods run in shuffled order. Relative force error is the length of the
-              error vector divided by the length of the exact vector, after joining all the points’ arrows end to end.
-              These timings describe this layout on this machine. <a href="study/forces.R" download>Download the R script</a>.</p>
+              error vector divided by the length of the exact vector, after joining all the points’ arrows end to end.</p>
+              <p>I ran this on an Intel Core i7-8750H under Ubuntu on WSL, using R 4.5.2,
+                smallvis 0.0.2.9001 and zufft 0.1.0.
+                <a href="study/forces.R" download>Download the R script</a>.</p>
             </details>
           </div>
           </details>
