@@ -24,6 +24,12 @@ and bibliography heading are enough for the catalog builder to include a new pap
 `bibliography/connections.json` records the explanations checked against both papers
 and the two source links. They are shown in either direction.
 
+The catalog ranks wording and reference matches by cosine similarity using smoothed IDF,
+`1 + log((1 + N) / (1 + df))`, over records with data for that comparison. A word’s local
+weight is `1 + log(count)`; each distinct cited work has local weight one. For references,
+`referenceFrequency` gives the number of bibliography records that cite each shared work.
+The browser computes the separate map-distance ranking from the plotted coordinates in `map.svg`.
+
 `search-sources.json` lists the indexed versions, download locations, checksums, and
 rights statements where available. The search builder reads a private cache of PDFs,
 BioC XML and HTML. It uses Poppler's `pdftotext` for PDFs and Beautiful Soup 4 for HTML. Keep the cache outside the site checkout.

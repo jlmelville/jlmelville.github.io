@@ -257,7 +257,9 @@ def main():
         paper["neighbors"] = {"words": text[k], "references": refs[k], "topic": topics[k]}
     used_ids = {work for neighbors in refs.values() for pair in neighbors for work in pair["shared"]}
     titles = {key: title for key, title in features["reference_labels"].items() if key in used_ids}
-    save_json(args.output, {"papers": list(papers.values()), "referenceTitles": titles})
+    frequency = Counter(work for refs in references.values() for work in refs if work in used_ids)
+    save_json(args.output, {"papers": list(papers.values()), "referenceTitles": titles,
+                            "referenceFrequency": dict(sorted(frequency.items()))})
 
 
 if __name__ == "__main__":

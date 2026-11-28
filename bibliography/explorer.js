@@ -1,14 +1,17 @@
 const el = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
 const modes = {
-  checked: ['Checked connections', 'These links lead to comparisons, figures or methods checked in the papers.'],
-  references: ['Shared references', 'Papers that cite some of the same work. A reference found in fewer papers carries more weight.'],
-  words: ['Similar wording', 'The words shown contribute most to the TF-IDF similarity between the two papers.'],
-  topic: ['Bibliography headings', 'Papers filed together in the annotated bibliography.']
+  words: ['Similar wording', 'Ranked by words in the titles and available abstracts. A distinctive shared word counts more than a common one. UMAP can move these neighbors apart.'],
+  map: ['Closest on the map', 'Ranked by straight-line distance from the starting paper on this UMAP.'],
+  references: ['Shared references', 'Ranked by similarity of the weighted reference lists. A work cited by only a few papers in this bibliography carries more weight.'],
+  checked: ['Checked connections', 'Comparisons I checked in the papers, listed in editorial order. Follow the links to see the evidence.'],
+  topic: ['Bibliography headings', 'Papers under the same heading come first, followed by papers in the same section. Within each group, the closest publication years come first.']
 };
 const papers = new Map();
 const checked = new Map();
 let referenceTitles = {};
+let referenceFrequency = {};
+let referenceCoverage = 0;
 let state = {};
 let map, baseBox, overlay, zoom = 1;
 let index, indexRequest;
@@ -43,8 +46,17 @@ async function readJSON(path) {
   return res.json();
 }
 const cite = p => p.cite + ' (' + p.year + ')';
-function edges(paper, mode) {
-  return mode === 'checked' ? checked.get(paper.id) || [] : paper.neighbors[mode] || [];
+function edges(mode) {
+  if (mode === 'map') return state.mapOrder.slice(0,8);
+  return mode === 'checked' ? checked.get(state.paper.id) || [] : state.paper.neighbors[mode] || [];
+}
+function orderOnMap(id) {
+  const start = points.get(id);
+  if (!start) return [];
+  const x = start.cx.baseVal.value, y = start.cy.baseVal.value;
+  return [...points].filter(([key]) => key !== id).map(([key,point]) => ({
+    id:key, distance:Math.hypot(point.cx.baseVal.value-x,point.cy.baseVal.value-y)
+  })).sort((a,b) => a.distance-b.distance || a.id.localeCompare(b.id));
 }
 function fromURL() {
   const url = new URL(location.href);
@@ -58,9 +70,10 @@ function fromURL() {
   updateSearch();
 }
 function reconcile() {
-  const available = Object.keys(modes).filter(mode => edges(state.paper, mode).length);
+  state.mapOrder ??= orderOnMap(state.paper.id);
+  const available = Object.keys(modes).filter(mode => edges(mode).length);
   if (!available.includes(state.mode)) state.mode = available[0];
-  const list = state.mode ? edges(state.paper, state.mode) : [];
+  const list = edges(state.mode);
   if (!list.some(e => e.id === state.neighbor)) state.neighbor = list[0]?.id;
 }
 function save(method) {
@@ -76,7 +89,7 @@ function startAt(id, closeResults = false) {
     el('query').value = '';
     updateSearch();
   }
-  state = {paper:papers.get(id)};
+  state = {paper:papers.get(id), mode:state.mode};
   reconcile();
   save('pushState');
   render();
@@ -88,7 +101,8 @@ function compare(mode, neighbor) {
   save('pushState');
   render();
 }
-function reason(edge) {
+function reason(edge, position) {
+  if (state.mode === 'map') return 'Distance on the map · ' + position + ' of ' + state.mapOrder.length;
   if (state.mode === 'checked') return edge.record.relation;
   if (state.mode === 'words') return 'Shared words · ' + edge.terms.join(', ');
   if (state.mode === 'references') {
@@ -97,9 +111,11 @@ function reason(edge) {
   }
   return 'Filed under ' + edge.label;
 }
-function renderComparison(edge) {
+function renderComparison(rows) {
   const panel = el('comparison');
   panel.replaceChildren();
+  const position = rows.findIndex(e => e.id === state.neighbor);
+  const edge = rows[position];
   if (!edge) {
     panel.append(node('p','No neighbor with supporting evidence in this snapshot.','why'));
     return;
@@ -111,7 +127,10 @@ function renderComparison(edge) {
   const byline = node('p', target.authors + ' · ' + target.year, 'citation');
   const text = node('p', undefined, 'why');
   const sources = node('div', undefined, 'sources');
-  panel.append(label, byline, title, text);
+  const rank = node('p',modes[state.mode][0] + ' · ' + (position+1) + ' of ' + rows.length,'match-rank');
+  panel.append(label, rank, byline, title, text);
+  const mapRank = state.mapOrder.findIndex(e => e.id === target.id) + 1;
+  if (mapRank && state.mode !== 'map') panel.append(node('p','Distance on the map · ' + mapRank + ' of ' + state.mapOrder.length + ' (1 is closest)', 'map-rank'));
   if (state.mode === 'checked') {
     text.textContent = edge.record.evidence;
     for (const s of edge.record.sources) sources.append(link(s.label + ' ↗', s.url));
@@ -120,11 +139,12 @@ function renderComparison(edge) {
       text.textContent = 'Both papers cite ' + edge.count + ' of the same works.';
       if (edge.shared.length) {
         const refs = node('details', undefined, 'shared-list');
-        refs.append(node('summary', 'See shared references'));
+        refs.append(node('summary', 'See shared references, rarest first'));
         const ul = node('ul');
         for (const id of edge.shared) {
           const li = node('li');
           li.append(link(referenceTitles[id] || 'OpenAlex work ' + id, 'https://openalex.org/' + id));
+          if (referenceFrequency[id]) li.append(node('span','Cited by ' + referenceFrequency[id] + ' of ' + referenceCoverage + ' papers with reference lists here','reference-frequency'));
           ul.append(li);
         }
         refs.append(ul);
@@ -133,6 +153,8 @@ function renderComparison(edge) {
     } else if (state.mode === 'words') {
       const fields = state.paper.hasAbstract && target.hasAbstract ? 'titles and abstracts' : 'available titles and abstracts';
       text.textContent = 'The strongest matching words in their ' + fields + ' are ' + edge.terms.join(', ') + '.';
+    } else if (state.mode === 'map') {
+      text.textContent = 'Of the ' + state.mapOrder.length + ' other dots, this one ranks ' + mapRank + ' by distance from ' + cite(state.paper) + ' on the map.';
     } else {
       text.textContent = 'The annotated bibliography puts both papers under “' + edge.label + '”.';
     }
@@ -140,7 +162,7 @@ function renderComparison(edge) {
   }
   panel.append(sources);
   const relatedMode = state.mode === 'checked' ? 'references' : 'checked';
-  const other = edges(state.paper,relatedMode).find(e => e.id === target.id);
+  const other = edges(relatedMode).find(e => e.id === target.id);
   if (other) {
     const label = relatedMode === 'references' ? 'Compare their ' + other.count + ' shared references' : 'See the checked connection';
     panel.append(button(label,() => {
@@ -169,11 +191,11 @@ function render() {
   notes.open = opened;
   el('seed-link').after(notes);
   showPaperCoverage();
-  el('neighbor-caption').textContent = 'of ' + cite(p);
+  el('neighbor-caption').textContent = 'of ' + cite(p) + (state.mode ? ' · ' + modes[state.mode][0] : '');
   const group = el('modes');
   group.replaceChildren();
   for (const [mode,[label]] of Object.entries(modes)) {
-    const list = edges(p, mode);
+    const list = edges(mode);
     if (!list.length) continue;
     const b = button(label + ' · ' + list.length, () => {
       compare(mode);
@@ -182,11 +204,11 @@ function render() {
     b.setAttribute('aria-pressed', String(mode === state.mode));
     group.append(b);
   }
-  const rows = state.mode ? edges(p, state.mode) : [];
+  const rows = edges(state.mode);
   el('mode-help').textContent = modes[state.mode]?.[1] || '';
   const list = el('neighbor-list');
   list.replaceChildren();
-  for (const edge of rows) {
+  for (const [i,edge] of rows.entries()) {
     const other = papers.get(edge.id);
     const b = button('', () => {
       compare(state.mode, edge.id);
@@ -195,15 +217,15 @@ function render() {
     }, 'row');
     b.dataset.id = edge.id;
     b.setAttribute('aria-current',String(other.id === state.neighbor));
-    b.append(node('strong',cite(other)),node('span',other.title,'row-title'),node('span',reason(edge),'reason'));
+    b.append(node('strong',cite(other)),node('span',other.title,'row-title'),node('span',reason(edge,i+1),'reason'));
     const li = node('li');
     li.append(b);
     list.append(li);
   }
-  renderComparison(rows.find(e => e.id === state.neighbor));
-  highlight();
+  renderComparison(rows);
+  highlight(rows);
 }
-function highlight() {
+function highlight(rows) {
   if (!map || !state.paper) return;
   overlay.replaceChildren();
   const a = points.get(state.paper.id);
@@ -214,8 +236,21 @@ function highlight() {
   if (b) {
     const [bx,by] = xy(b);
     overlay.append(svgNode('line',{x1:ax,y1:ay,x2:bx,y2:by,class:'bridge'}));
+    for (const match of rows) {
+      if (match.id === state.neighbor) continue;
+      const point = points.get(match.id);
+      const [cx,cy] = xy(point);
+      const ring = svgNode('circle',{cx,cy,r:5.7,class:'match-marker','data-key':match.id});
+      const title = svgNode('title',{});
+      title.textContent = papers.get(match.id).title;
+      ring.append(title);
+      overlay.append(ring);
+    }
     const diamond = svgNode('path',{d:'M 0 -8 L 8 0 L 0 8 L -8 0 Z',
-      transform:'translate(' + bx + ' ' + by + ')',class:'neighbor-marker'});
+      transform:'translate(' + bx + ' ' + by + ')',class:'neighbor-marker','data-key':state.neighbor});
+    const title = svgNode('title',{});
+    title.textContent = papers.get(state.neighbor).title;
+    diamond.append(title);
     overlay.append(diamond);
   }
   overlay.append(svgNode('circle',{cx:ax,cy:ay,r:6.6,class:'seed-marker'}));
@@ -256,11 +291,10 @@ async function loadMap() {
   overlay = svgNode('g',{class:'overlay','aria-hidden':'true'});
   map.append(overlay);
   map.addEventListener('click',event => {
-    const point = event.target.closest('circle[data-key]');
+    const point = event.target.closest('[data-key]');
     if (point && papers.has(point.dataset.key)) startAt(point.dataset.key);
   });
   el('map').replaceChildren(map);
-  highlight();
 }
 function searchTerms(query) {
   const text = query.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
@@ -464,9 +498,12 @@ function bind() {
   window.addEventListener('popstate',fromURL);
 }
 async function init() {
-  const [catalog,relations] = await Promise.all([readJSON('papers.json'),readJSON('connections.json')]);
+  const [catalog,relations] = await Promise.all([readJSON('papers.json'),readJSON('connections.json'),
+    loadMap().catch(() => { el('map').textContent = 'The map could not be loaded. Use the paper menu and neighbor lists to explore.'; })]);
   const records = catalog.papers;
   referenceTitles = catalog.referenceTitles;
+  referenceFrequency = catalog.referenceFrequency || {};
+  referenceCoverage = records.filter(p => p.refCount > 0).length;
   for (const p of records) papers.set(p.id,p);
   for (const record of relations) {
     for (const [id,other] of [[record.a,record.b],[record.b,record.a]]) {
@@ -483,7 +520,6 @@ async function init() {
   el('map-count').textContent = papers.size + ' papers';
   bind();
   fromURL();
-  loadMap().catch(() => { el('map').textContent = 'The map could not be loaded. Use the paper menu and neighbor lists to explore.'; });
   // Fetch page postings after the map request so browsing the catalog works independently.
   ensureIndex().catch(() => {});
 }

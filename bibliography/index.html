@@ -15,12 +15,11 @@
   <div class="shell">
     <header class="masthead">
       <div class="byline"><a class="wordmark" href="../">James Melville</a><span aria-hidden="true">/</span><a href="../#experiments">Experiments</a></div>
-      <a href="https://jlmelville.github.io/sneer/references.html">Annotated bibliography ↗</a>
     </header>
     <main id="main">
       <div class="intro-row">
         <h1>Paper <em>neighbors</em></h1>
-        <p>Which papers in the neighbor embedding bibliography belong together? Pick one to see what it shares with the others, or look for a method inside the papers.</p>
+        <p>I keep an occasionally updated <a href="https://jlmelville.github.io/sneer/references.html">bibliography</a> of neighbor embedding papers. It’s grown to the point where I could use a map. What could be more appropriate (or more self-referential) than a UMAP of the papers, drawn with Leland McInnes’s <a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a>?</p>
       </div>
       <noscript><p>Enable JavaScript to use the map and search. You can also <a href="https://jlmelville.github.io/sneer/references.html">read the bibliography</a> or <a href="papers.json">download the paper records</a>.</p></noscript>
       <div class="controls">
@@ -35,13 +34,20 @@
         <div id="title-matches"></div>
         <p id="search-status" role="status"></p><div id="search-list"></div>
       </section>
+      <div class="comparison-controls">
+        <strong id="compare-label">Compare papers</strong>
+        <div id="modes" role="group" aria-labelledby="compare-label"></div>
+        <p id="mode-help"></p>
+      </div>
       <div class="study">
         <figure aria-labelledby="map-title">
           <div class="map-head"><div><h2 id="map-title">Map of the bibliography</h2><span id="map-count"></span><p class="map-method">UMAP of word use in titles and abstracts</p></div>
             <div class="zoom" role="group" aria-label="Map scale"><button type="button" id="closer" aria-label="Zoom in on the starting paper">+</button><button type="button" id="farther" aria-label="Zoom out">−</button><button type="button" id="fit">Fit</button></div>
           </div>
           <div id="map" aria-label="Select a paper on the map or use the starting paper menu above"></div>
-          <figcaption><div class="selection-key"><span><i class="key-dot start-dot"></i>Starting paper</span><span><i class="key-dot neighbor-dot"></i>Neighbor</span><span class="map-tip">Select a dot to start there.</span></div><div id="map-key"><strong>Bibliography sections</strong><ul></ul></div></figcaption>
+          <figcaption><div class="selection-key"><span><i class="key-dot start-dot"></i>Starting paper</span><span><i class="key-dot neighbor-dot"></i>Selected neighbor</span><span><i class="key-dot match-dot"></i>Other matches</span></div>
+            <p class="map-tip">Click any dot to start from that paper. The diamond marks its first match. Pick another from the <a href="#neighbors-title">neighbor list</a> to move the diamond and keep your starting paper.</p>
+            <div id="map-key"><strong>Bibliography sections</strong><ul></ul></div></figcaption>
         </figure>
         <section class="reader" aria-label="Selected paper and connection">
           <div class="paper-head"><span class="section-label"><i class="key-dot start-dot"></i>Starting paper</span>
@@ -53,20 +59,20 @@
       </div>
       <section class="neighbors" aria-labelledby="neighbors-title">
         <header><h2 id="neighbors-title">Neighbors</h2><p id="neighbor-caption"></p></header>
-        <div id="modes" role="group" aria-label="Choose how to compare papers"></div>
-        <p id="mode-help"></p>
         <ol id="neighbor-list"></ol>
       </section>
       <details class="methods">
         <summary>About the map, search and data</summary>
-        <p>Each paper supplies the words in its title and, where available, its abstract. We weight those words with TF–IDF and calculate cosine distances between papers. Two-dimensional UMAP uses those distances to place the dots (15 neighbors, minimum distance 0.1, random seed 42). DataMapPlot renders the map and places the labels. Color marks the bibliography section. Contours show the density of dots on this map. Full-text search and shared references use separate data.</p>
-        <p>The reference comparison counts works both papers cite and discounts references that turn up everywhere. A checked connection has an explanation and a source on each side. The topic comparison uses the headings in the annotated bibliography.</p>
+        <p><strong>Similar wording.</strong> I count the words in each title and, where I have one, the abstract. Repeating a word adds weight, with diminishing returns. A word that turns up in lots of papers gets less weight. This is term frequency–inverse document frequency (TF–IDF). I compare the resulting word vectors by cosine similarity and keep the eight closest papers that share at least two distinct words.</p>
+        <p><strong>Closest on the map.</strong> UMAP places the papers in two dimensions using those word distances (15 neighbors, minimum distance 0.1, random seed 42). Two papers with similar wording can end up far apart. Switch to “Closest on the map” to see which eight papers actually landed nearby. The colors come from the bibliography sections. The contours show where the dots are most concentrated.</p>
+        <p><strong>Shared references.</strong> I count each work in a paper’s OpenAlex reference list once. I give less weight to works that appear in more of those lists, then compare the weighted lists by cosine similarity. The eight best matches need at least two references in common. Mentioning MNIST can turn up a full-text search result. To count here, both papers have to cite the same work.</p>
+        <p>Of course, a rare citation can still be a dataset. The strongest shared reference for <a href="?paper=damrich2026&amp;by=references&amp;neighbor=kury2026">Damrich and Kobak and the DREAMS paper</a> is <i>A global reference for human genetic variation</i>. That’s a clue about their choice of data. You’d want another reason to conclude the two methods work alike.</p>
         <p id="coverage">Text search covers the papers listed in the search index. All query words must occur on the same indexed page or passage. Links open the indexed version at its page or section when available.</p>
         <details id="missing-texts" hidden><summary></summary><ul></ul></details>
         <div class="downloads"><a href="papers.json">Paper and neighbor records</a><a href="connections.json">Checked connections</a><a href="search-index.json">Search index</a><a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a></div>
       </details>
     </main>
-    <footer><a href="../#writing">← Selected writing</a><a href="https://jlmelville.github.io/sneer/references.bib">Download BibTeX ↗</a></footer>
+    <footer><a href="../#paper-map">← Back to the experiments</a><a href="https://jlmelville.github.io/sneer/references.bib">Download BibTeX ↗</a></footer>
   </div>
 </body>
 </html>

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="site/profile.css">
     <link rel="stylesheet" href="site/exhibits.css">
     <link rel="stylesheet" href="site/collection.css">
-    <noscript><style>.shelf{display:none}</style></noscript>
+    <noscript><style>.shelf > :not(#paper-map){display:none}</style></noscript>
     <script src="site/collection.js" defer></script>
   </head>
   <body class="collection-home">
@@ -60,7 +60,7 @@
             </article>
             <article>
               <h3><a href="https://jlmelville.github.io/sneer/references.html">Neighbor embedding bibliography</a></h3>
-              <p>The papers behind the methods in <code>sneer</code>, with notes on what helped me understand how neighbor embeddings work. <a href="bibliography/">Explore the papers on a map.</a></p>
+              <p>I maintain a bibliography of important or interesting (to me) papers on neighbor embedding. For a more interactive version, see the <a href="#paper-map">bibliography map</a> in the experiments below.</p>
             </article>
           </section>
         </div>
@@ -213,7 +213,14 @@
           </details>
         </section>
           <p class="back-row"><a href="#experiments" data-close="forces">↑ Back to the experiments</a></p>
-        </section></div>
+        </section>
+        <a class="experiment-card" id="paper-map" href="bibliography/" aria-labelledby="title-paper-map" aria-describedby="summary-paper-map">
+          <span class="card-figure paper-map-artwork"><img src="bibliography/map.svg" alt="" loading="lazy"></span>
+          <div class="card-body"><h3 class="card-title" id="title-paper-map">Bibliography map</h3>
+            <span class="card-summary" id="summary-paper-map">If two papers use similar words, do they also cite the same work?</span>
+            <span class="card-action">Explore the papers <span aria-hidden="true">→</span></span>
+          </div>
+        </a></div>
           <noscript><p>Read the original <a href="https://jlmelville.github.io/rnndescent/articles/sparse-example.html">Austen experiment</a>,
           <a href="docs/leopold.html">LEOPOLD experiment</a>, or <a href="study/crossover.R">FFT and mutual-tree comparison in R</a>.</p></noscript>
         </section>

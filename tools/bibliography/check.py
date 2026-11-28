@@ -1,6 +1,7 @@
 """Check the links between the map, catalog, search index and Damrich–Lee example."""
 
 from collections import Counter
+import gzip
 import json
 from pathlib import Path
 from xml.etree import ElementTree
@@ -14,6 +15,9 @@ def read(name):
 
 catalog = read("papers.json")
 papers = {p["id"]: p for p in catalog["papers"]}
+with gzip.open(ROOT.parent / "tools/bibliography/features.json.gz", "rt", encoding="utf-8") as source:
+    features = json.load(source)["papers"]
+frequency = Counter(work for key in papers for work in set(features.get(key, {}).get("refs", [])))
 points = [p.get("data-key") for p in ElementTree.parse(ROOT / "map.svg").iter() if p.get("data-key")]
 assert Counter(points) == Counter(papers.keys())
 for key, paper in papers.items():
@@ -25,6 +29,9 @@ for key, paper in papers.items():
             assert match["id"] in papers and match["id"] != key
             if mode == "references":
                 assert len(set(match["shared"])) == match["count"]
+                counts = [catalog["referenceFrequency"][work] for work in match["shared"]]
+                assert counts == [frequency[work] for work in match["shared"]]
+                assert counts == sorted(counts)
             else:
                 assert match.get("terms") or match.get("label")
 

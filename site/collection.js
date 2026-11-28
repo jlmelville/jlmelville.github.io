@@ -1,6 +1,6 @@
 (() => {
   const cards = new Map(
-    Array.from(document.querySelectorAll('.experiment-card'), card => [card.dataset.experiment, card])
+    Array.from(document.querySelectorAll('[data-experiment]'), card => [card.dataset.experiment, card])
   );
   const assets = {
     austen: ['study/austen-data.js', 'site/point-map.js', 'site/austen.js'],
@@ -132,7 +132,7 @@
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key === ' ' && event.target.matches('.experiment-card')) {
+    if (event.key === ' ' && event.target.matches('[data-experiment]')) {
       event.preventDefault();
       event.target.click();
     }
