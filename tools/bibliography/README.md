@@ -3,9 +3,10 @@
 The homepage serves the files in `bibliography/`. The canonical citations, annotations and
 headings come from [sneer](https://github.com/jlmelville/sneer). The current catalog follows
 commit `0daa05c`. URLs such as `/bibliography/?paper=damrich2026&by=checked&neighbor=lee2013`
-use its BibTeX keys. Use `layout=full` or `layout=both` to show the full-text map alone or alongside the original.
-The `by` parameter selects the highlight criterion independently, e.g. `by=fulltext`
-for full-text cosine neighbors or `by=references` for shared references. The optional `q` parameter opens a search.
+use its BibTeX keys. The explorer shows one map, based on titles and available abstracts.
+`by=words`, `by=references` and `by=checked` select wording matches, shared citations and
+reading notes. An older link to a particular pair still opens that pair on the map.
+The optional `q` parameter opens the finder and searches the passage index.
 
 Run these commands from the homepage repository. The catalog builder uses Pandoc and
 scikit-learn. The map script pins its Python dependencies and runs with uv.
@@ -14,7 +15,6 @@ scikit-learn. The map script pins its Python dependencies and runs with uv.
 python3 tools/bibliography/catalog.py /path/to/sneer --map-input /tmp/map-words.json
 uv run tools/bibliography/map.py /tmp/map-words.json bibliography/map.svg
 python3 tools/bibliography/search_index.py /path/to/private-source-cache
-uv run tools/bibliography/map.py bibliography/papers.json bibliography/full-text-map.svg --full-text-index bibliography/search-index.json
 python3 tools/bibliography/check.py
 ```
 
@@ -31,16 +31,13 @@ The catalog ranks wording and reference matches by cosine similarity using smoot
 `1 + log((1 + N) / (1 + df))`, over records with data for that comparison. A word’s local
 weight is `1 + log(count)`; each distinct cited work has local weight one. For references,
 `referenceFrequency` gives the number of bibliography records that cite each shared work.
-The browser computes each map-distance ranking from the coordinates in its SVG.
+The browser computes the map-distance ranking from the plotted coordinates.
 Every record's `wordRanks` array follows the order of the `papers` array. It holds the ranks
 of the cosine distances supplied to UMAP, with 1 for closest, 0 for self and equal ranks for
 tied distances. The wording list shows up to eight papers with positive cosine similarity.
-For the second map the builder pools the search postings by paper before applying logarithmic
-term frequency. It keeps word tokens, applies the catalog's word normalization and stop list,
-and fits IDF over the papers with indexed text. Only those papers have coordinates on the
-full-text map. The rank arrays in `full-text-neighbors.json` follow that file's record order.
-Both layouts give UMAP the cosine distance matrix and use the same settings (15 neighbors,
-minimum distance 0.1, seed 42). The search box still scores individual passages with BM25.
+UMAP uses 15 neighbors, minimum distance 0.1 and seed 42. The finder scores passages with BM25.
+The earlier full-text map and its rankings remain downloadable at their original URLs.
+The build at commit `4593edf` documents how to reproduce that experiment.
 
 `search-sources.json` lists the indexed versions, download locations, checksums, and
 rights statements where available. The search builder reads a private cache of PDFs,
@@ -60,6 +57,6 @@ and the [4.1.0 English fast model](https://github.com/tesseract-ocr/tessdata_fas
 Keep the image renderings and OCR text private along with the original scans.
 
 Serve the repository root over HTTP to preview the explorer. Open `/bibliography/`,
-choose the isotonic regression example, and follow the Lee result to the method on
+search the full text for “isotonic regression”, and follow the Lee result to the method on
 page 10 and the COIL-20 comparison on page 12. The checked explanation and shared
 reference list are independent ways to inspect this pair.

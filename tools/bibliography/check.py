@@ -1,4 +1,4 @@
-"""Check the links between both maps, their rankings, the search index and the checked connections."""
+"""Check the links between the map, its rankings, the search index and the checked connections."""
 
 from collections import Counter
 import gzip
@@ -18,6 +18,8 @@ papers = {p["id"]: p for p in catalog["papers"]}
 with gzip.open(ROOT.parent / "tools/bibliography/features.json.gz", "rt", encoding="utf-8") as source:
     features = json.load(source)["papers"]
 frequency = Counter(work for key in papers for work in set(features.get(key, {}).get("refs", [])))
+
+
 def check_map(filename, records):
     ids = [r["id"] for r in records]
     position = {key: i for i, key in enumerate(ids)}
@@ -37,13 +39,9 @@ def check_map(filename, records):
         assert all(m["terms"] for m in matches)
         listed = [ranks[position[m["id"]]] for m in matches]
         assert listed == sorted(rank for rank in ranks if rank)[:len(listed)]
-    return svg_ids
 
 
-abstract_ids = check_map("map.svg", catalog["papers"])
-full_records = read("full-text-neighbors.json")
-full_ids = check_map("full-text-map.svg", full_records)
-assert abstract_ids.isdisjoint(full_ids)
+check_map("map.svg", catalog["papers"])
 for key, paper in papers.items():
     assert paper["publication"]
     neighbors = paper["neighbors"]
@@ -67,7 +65,7 @@ assert any(s["url"].endswith("#page=12") for s in case["sources"])
 
 index = read("search-index.json")
 manifest = json.loads((ROOT.parent / "tools/bibliography/search-sources.json").read_text())
-assert set(index["sources"]) == set(manifest) == {r["id"] for r in full_records}
+assert set(index["sources"]) == set(manifest)
 assert set(manifest) <= papers.keys()
 for term, key, label, fragment in [
     ("fragmented", "lee2014", "p. 169 (publisher)", ""),
