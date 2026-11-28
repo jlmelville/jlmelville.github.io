@@ -200,5 +200,25 @@
       {"label": "Hughes & Lowe · Figs. 1–2", "url": "https://proceedings.neurips.cc/paper_files/paper/2002/file/487d4c6a324446b3fa45b30cfcee5337-Paper.pdf#page=4"},
       {"label": "Damrich & Kobak · Fig. 1", "url": "https://arxiv.org/html/2611.28985v1#S4.F1.fig1"}
     ]
+  },
+  {
+    "a": "damrich2026",
+    "b": "calder2026",
+    "relation": "A Riesz potential in two embedding objectives",
+    "evidence": "In Appendix C, Damrich and Kobak look for a planar density whose 1/r Riesz potential is constant on a disk. This explains why points pile up near the rim in their metric MDS example. Calder and colleagues use an inverse-square Riesz potential to express the repulsion in t-SNE when the output has three or more dimensions. The same tool from potential theory makes an appearance in two different embedding objectives.",
+    "sources": [
+      {"label": "Damrich & Kobak · Appendix C, step 5", "url": "https://arxiv.org/pdf/2611.28985v1#page=25"},
+      {"label": "Calder et al. · Eqs. 2.31–2.32", "url": "https://arxiv.org/pdf/2604.12041v1#page=12"}
+    ]
+  },
+  {
+    "a": "damrich2026",
+    "b": "debodt2025",
+    "relation": "The same 3,450 people on two sets of maps",
+    "evidence": "De Bodt and colleagues compared embeddings of 3,450 human genotypes from 26 populations in Figure 6. Damrich and Kobak reused their preprocessed data to compare classical, metric and non-metric MDS in Figure 4.",
+    "sources": [
+      {"label": "Damrich & Kobak · §7.1, p. 8", "url": "https://arxiv.org/pdf/2611.28985v1#page=8"},
+      {"label": "de Bodt et al. · Fig. 6", "url": "https://arxiv.org/pdf/2508.15929v1#page=12"}
+    ]
   }
 ]

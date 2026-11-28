@@ -1,10 +1,12 @@
 const el = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
 const modes = {
-  words: ['Title and abstract wording', 'The eight closest papers by cosine distance in the word vectors supplied to UMAP.'],
-  map: ['Closest on the map', 'The eight closest dots by straight-line distance in the finished plot. Compare their ranks before and after UMAP.'],
+  words: ['Title and abstract wording', 'Ranked by cosine distance between titles and available abstracts.'],
+  fulltext: ['Full-text wording', 'Ranked by cosine distance between the words in each paper’s indexed pages and passages.'],
+  map: ['Distance on abstract map', 'The eight closest dots on the title-and-abstract map.'],
+  fullmap: ['Distance on full-text map', 'The eight closest dots on the full-text map.'],
   references: ['Shared references', 'Ranked by similarity of the weighted reference lists. A work cited by only a few papers in this bibliography carries more weight.'],
-  checked: ['Checked connections', 'Comparisons I checked in the papers, listed in editorial order. Follow the links to see the evidence.'],
+  checked: ['Checked connections', 'I picked these pairs after checking a passage or figure in each paper. Select one to read the explanation and follow both source links. I chose the order of the list.'],
   topic: ['Bibliography headings', 'Papers under the same heading come first, followed by papers in the same section. Within each group, the closest publication years come first.']
 };
 const papers = new Map();
@@ -14,10 +16,13 @@ let referenceTitles = {};
 let referenceFrequency = {};
 let referenceCoverage = 0;
 let state = {};
-let map, baseBox, overlay, zoom = 1;
+const maps = {};
+let zoom = 1;
+const fullRecords = new Map();
+const fullIndex = new Map();
 let index, indexRequest;
 let queryLimit = 8;
-const points = new Map();
+
 
 function node(tag, text, className) {
   const item = document.createElement(tag);
@@ -74,11 +79,14 @@ function showCitation(anchor, paper) {
   tip.style.top = (window.scrollY + Math.max(6,Math.min(box.top,window.innerHeight-tip.offsetHeight-6))) + 'px';
 }
 function edges(mode) {
-  if (mode === 'map') return state.mapOrder.slice(0,8);
+  if (mode === 'map') return state.orders.abstract.slice(0,8);
+  if (mode === 'fullmap') return state.orders.full.slice(0,8);
+  if (mode === 'fulltext') return fullRecords.get(state.paper.id)?.neighbors.words || [];
   return mode === 'checked' ? checked.get(state.paper.id) || [] : state.paper.neighbors[mode] || [];
 }
-function orderOnMap(id) {
-  const start = points.get(id);
+function orderOnMap(plot, id) {
+  const points = plot?.points;
+  const start = points?.get(id);
   if (!start) return [];
   const x = start.cx.baseVal.value, y = start.cy.baseVal.value;
   return [...points].filter(([key]) => key !== id).map(([key,point]) => ({
@@ -89,23 +97,25 @@ function fromURL() {
   const url = new URL(location.href);
   const paper = papers.get(url.searchParams.get('paper')) || papers.get('damrich2026');
   const mode = url.searchParams.get('by');
-  state = {paper, mode, neighbor:url.searchParams.get('neighbor')};
+  const layout = url.searchParams.get('layout');
+  state = {paper, mode, layout:['both','full'].includes(layout) ? layout : 'abstract', neighbor:url.searchParams.get('neighbor')};
   reconcile();
+  el('word-changes').open = state.layout === 'both';
   el('query').value = url.searchParams.get('q') || '';
   queryLimit = 8;
   render();
   updateSearch();
 }
 function reconcile() {
-  state.mapOrder ??= orderOnMap(state.paper.id);
+  state.orders ??= {abstract:orderOnMap(maps.abstract,state.paper.id), full:orderOnMap(maps.full,state.paper.id)};
   const available = Object.keys(modes).filter(mode => edges(mode).length);
-  if (!available.includes(state.mode)) state.mode = available[0];
+  if (!available.includes(state.mode)) state.mode = state.layout === 'full' && available.includes('fulltext') ? 'fulltext' : available[0];
   const list = edges(state.mode);
   if (!list.some(e => e.id === state.neighbor)) state.neighbor = list[0]?.id;
 }
 function save(method) {
   const url = new URL(location.href);
-  for (const [key,val] of Object.entries({paper:state.paper.id, by:state.mode, neighbor:state.neighbor, q:el('query').value.trim()})) {
+  for (const [key,val] of Object.entries({paper:state.paper.id, layout:state.layout === 'abstract' ? null : state.layout, by:state.mode, neighbor:state.neighbor, q:el('query').value.trim()})) {
     if (val) url.searchParams.set(key, val);
     else url.searchParams.delete(key);
   }
@@ -116,7 +126,7 @@ function startAt(id, closeResults = false) {
     el('query').value = '';
     updateSearch();
   }
-  state = {paper:papers.get(id), mode:state.mode};
+  state = {paper:papers.get(id), mode:state.mode, layout:state.layout};
   reconcile();
   save('pushState');
   render();
@@ -129,9 +139,9 @@ function compare(mode, neighbor) {
   render();
 }
 function reason(edge, position) {
-  if (state.mode === 'map') return 'Distance on the map · ' + position + ' of ' + state.mapOrder.length;
+  if (state.mode === 'map' || state.mode === 'fullmap') return modes[state.mode][0] + ' · ' + position;
   if (state.mode === 'checked') return edge.record.relation;
-  if (state.mode === 'words') return 'Shared words · ' + edge.terms.join(', ');
+  if (state.mode === 'words' || state.mode === 'fulltext') return 'Shared words · ' + edge.terms.join(', ');
   if (state.mode === 'references') {
     const title = edge.shared.map(id => referenceTitles[id]).find(Boolean);
     return edge.count + ' shared references' + (title ? ', including ' + title : '');
@@ -156,17 +166,22 @@ function renderComparison(rows) {
   const sources = node('div', undefined, 'sources');
   const rank = node('p',modes[state.mode][0] + ' · ' + (position+1) + ' of ' + rows.length,'match-rank');
   panel.append(label, rank, byline, title, text);
-  const mapRank = state.mapOrder.findIndex(e => e.id === target.id) + 1;
-  const wordRank = state.paper.wordRanks?.[paperIndex.get(target.id)];
-  if (wordRank && mapRank) {
-    const ranks = node('dl',undefined,'pair-ranks');
-    for (const [label,value] of [['Wording rank before UMAP',wordRank],['Distance rank on the map',mapRank]]) {
-      const row = node('div');
-      row.append(node('dt',label),node('dd',value + ' of ' + state.mapOrder.length));
-      ranks.append(row);
-    }
-    panel.append(ranks);
+  const ranks = node('table',undefined,'word-table');
+  ranks.setAttribute('aria-label','Rank of the selected neighbor from the starting paper, with 1 closest');
+  const head = ranks.createTHead().insertRow();
+  for (const name of ['Rank from starting paper','By wording','On map']) head.append(node('th',name));
+  const body = ranks.createTBody();
+  for (const [name,record,indices,order] of [
+    ['Title and abstract',state.paper,paperIndex,state.orders.abstract],
+    ['Full text',fullRecords.get(state.paper.id),fullIndex,state.orders.full]
+  ]) {
+    const inputRank = record?.wordRanks[indices.get(target.id)];
+    const mapRank = order.findIndex(e => e.id === target.id) + 1;
+    const row = body.insertRow();
+    row.append(node('th',name),node('td',inputRank ? inputRank + ' of ' + (indices.size-1) : '—'),
+      node('td',mapRank ? mapRank + ' of ' + order.length : '—'));
   }
+  panel.append(ranks);
   if (state.mode === 'checked') {
     text.textContent = edge.record.evidence;
     for (const s of edge.record.sources) sources.append(link(s.label + ' ↗', s.url));
@@ -186,12 +201,14 @@ function renderComparison(rows) {
         refs.append(ul);
         panel.append(refs);
       }
-    } else if (state.mode === 'words') {
-      const fields = state.paper.hasAbstract && target.hasAbstract ? 'titles and abstracts' : 'available titles and abstracts';
+    } else if (state.mode === 'words' || state.mode === 'fulltext') {
+      const fields = state.mode === 'fulltext' ? 'indexed full texts' : state.paper.hasAbstract && target.hasAbstract ? 'titles and abstracts' : 'available titles and abstracts';
       text.textContent = 'The strongest matching words in their ' + fields + ' are ' + edge.terms.join(', ') + '.';
-    } else if (state.mode === 'map') {
-      const reverse = target.wordRanks?.[paperIndex.get(state.paper.id)];
-      text.textContent = reverse ? 'Looking back from ' + cite(target) + ', ' + cite(state.paper) + ' ranks ' + reverse + ' of ' + state.mapOrder.length + ' by wording.' : 'These dots lie close together on the two-dimensional map.';
+    } else if (state.mode === 'map' || state.mode === 'fullmap') {
+      const full = state.mode === 'fullmap';
+      const indices = full ? fullIndex : paperIndex;
+      const reverse = (full ? fullRecords.get(target.id) : target)?.wordRanks[indices.get(state.paper.id)];
+      text.textContent = reverse ? 'Looking back from ' + cite(target) + ', ' + cite(state.paper) + ' ranks ' + reverse + ' of ' + (indices.size-1) + (full ? ' by full-text wording.' : ' by title and abstract wording.') : 'These dots lie close together on the two-dimensional map.';
     } else {
       text.textContent = 'The annotated bibliography puts both papers under “' + edge.label + '”.';
     }
@@ -211,10 +228,38 @@ function renderComparison(rows) {
   }
   panel.append(button('Start from ' + cite(target) + ' →', () => startAt(target.id), 'switch'));
 }
+function renderWordChanges(p) {
+  const full = fullRecords.get(p.id);
+  el('word-changes').hidden = !full;
+  if (!full) return;
+  const shortIds = p.neighbors.words.map(e => e.id);
+  const longIds = full.neighbors.words.map(e => e.id);
+  const shared = shortIds.filter(id => longIds.includes(id)).length;
+  el('word-changes').querySelector('summary').textContent = 'Compare wording neighbors · ' + shared + ' in both lists';
+  const table = node('table',undefined,'word-table');
+  const head = table.createTHead().insertRow();
+  for (const name of ['Paper','Title and abstract rank','Full-text rank']) head.append(node('th',name));
+  const body = table.createTBody();
+  for (const id of new Set([...longIds,...shortIds])) {
+    const target = papers.get(id);
+    const row = body.insertRow();
+    const key = longIds.includes(id) ? 'fulltext' : 'words';
+    row.insertCell().append(link(cite(target) + ' — ' + target.title,
+      '?paper=' + p.id + '&layout=both&by=' + key + '&neighbor=' + id));
+    row.insertCell().textContent = p.wordRanks[paperIndex.get(id)];
+    row.insertCell().textContent = full.wordRanks[fullIndex.get(id)] ?? 'No indexed text';
+  }
+  el('changes-content').replaceChildren(table);
+}
 function render() {
   hideCitation();
   const p = state.paper;
   el('start').value = p.id;
+  el('layout').value = state.layout;
+  el('study').dataset.layout = state.layout;
+  el('abstract-panel').hidden = state.layout === 'full';
+  el('full-panel').hidden = state.layout === 'abstract';
+  renderWordChanges(p);
   el('seed-cite').textContent = cite(p) + ' · ' + p.topic;
   el('seed-title').textContent = p.title;
   el('seed-link').href = p.url;
@@ -261,69 +306,83 @@ function render() {
     list.append(li);
   }
   renderComparison(rows);
-  highlight(rows);
+  for (const plot of Object.values(maps)) highlight(plot,rows);
+  adjustZoom();
 }
-function highlight(rows) {
-  if (!map || !state.paper) return;
+function highlight(plot,rows) {
+  const {points, overlay} = plot;
   overlay.replaceChildren();
   const a = points.get(state.paper.id);
   const b = points.get(state.neighbor);
+  if (plot === maps.full) {
+    const note = el('full-note');
+    const missing = rows.filter(e => !points.has(e.id)).length;
+    note.textContent = !a ? cite(state.paper) + ' has no indexed full text or position on this map.' :
+      missing ? missing + (missing === 1 ? ' match has' : ' matches have') + ' no indexed full text' + (!b ? ', including the selected neighbor.' : '.') : '';
+    note.hidden = !note.textContent;
+  }
   if (!a) return;
   const xy = point => [Number(point.getAttribute('cx')),Number(point.getAttribute('cy'))];
   const [ax,ay] = xy(a);
   if (b) {
     const [bx,by] = xy(b);
     overlay.append(svgNode('line',{x1:ax,y1:ay,x2:bx,y2:by,class:'bridge'}));
-    for (const match of rows) {
-      if (match.id === state.neighbor) continue;
-      const point = points.get(match.id);
-      const [cx,cy] = xy(point);
-      const ring = svgNode('circle',{cx,cy,r:5.7,class:'match-marker','data-key':match.id});
-      overlay.append(ring);
-    }
+  }
+  for (const match of rows) {
+    if (match.id === state.neighbor || !points.has(match.id)) continue;
+    const point = points.get(match.id);
+    const [cx,cy] = xy(point);
+    const ring = svgNode('circle',{cx,cy,r:5.7,class:'match-marker','data-key':match.id});
+    overlay.append(ring);
+  }
+  if (b) {
+    const [bx,by] = xy(b);
     const diamond = svgNode('path',{d:'M 0 -8 L 8 0 L 0 8 L -8 0 Z',
       transform:'translate(' + bx + ' ' + by + ')',class:'neighbor-marker','data-key':state.neighbor});
     overlay.append(diamond);
   }
   overlay.append(svgNode('circle',{cx:ax,cy:ay,r:6.6,class:'seed-marker','data-key':state.paper.id}));
   overlay.append(svgNode('circle',{cx:ax,cy:ay,r:2,class:'seed-center'}));
-  adjustZoom();
 }
 function adjustZoom() {
-  if (!map) return;
-  const [x,y,w,h] = baseBox;
-  let view = baseBox;
-  if (zoom > 1) {
+  for (const {map,points,baseBox} of Object.values(maps)) {
+    const [x,y,w,h] = baseBox;
+    let view = baseBox;
     const dot = points.get(state.paper?.id);
-    const width = w / zoom, height = h / zoom;
-    const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
-    const left = clamp(Number(dot?.getAttribute('cx')) - width/2,x,x+w-width);
-    const top = clamp(Number(dot?.getAttribute('cy')) - height/2,y,y+h-height);
-    view = [left,top,width,height];
+    if (zoom > 1 && dot) {
+      const width = w / zoom, height = h / zoom;
+      const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
+      const left = clamp(Number(dot.getAttribute('cx')) - width/2,x,x+w-width);
+      const top = clamp(Number(dot.getAttribute('cy')) - height/2,y,y+h-height);
+      view = [left,top,width,height];
+    }
+    map.setAttribute('viewBox',view.join(' '));
   }
-  map.setAttribute('viewBox',view.join(' '));
   el('closer').disabled = zoom >= 4;
   el('farther').disabled = el('fit').disabled = zoom === 1;
 }
-async function loadMap() {
-  const res = await fetch('map.svg');
+async function loadMap(name,file,host) {
+  const res = await fetch(file);
   if (!res.ok) throw new Error('Map unavailable');
   const xml = new DOMParser().parseFromString(await res.text(),'image/svg+xml');
   if (xml.querySelector('parsererror')) throw new Error('Invalid map');
-  map = document.importNode(xml.documentElement,true);
-  baseBox = map.getAttribute('viewBox').trim().split(/[ ,]+/).map(Number);
+  const map = document.importNode(xml.documentElement,true);
+  const baseBox = map.getAttribute('viewBox').trim().split(/[ ,]+/).map(Number);
+  const points = new Map();
   for (const point of map.querySelectorAll('circle[data-key]')) {
     points.set(point.dataset.key,point);
     point.querySelector('title')?.remove();
   }
   const colors = new Map([...points.values()].map(p => [p.dataset.section,p.getAttribute('fill')]));
   const key = el('map-key').querySelector('ul');
-  for (const [section,color] of [...colors].sort()) {
-    const item = node('li',section);
-    item.style.setProperty('--swatch',color);
-    key.append(item);
+  if (name === 'abstract') {
+    for (const [section,color] of [...colors].sort()) {
+      const item = node('li',section);
+      item.style.setProperty('--swatch',color);
+      key.append(item);
+    }
   }
-  overlay = svgNode('g',{class:'overlay','aria-hidden':'true'});
+  const overlay = svgNode('g',{class:'overlay','aria-hidden':'true'});
   map.append(overlay);
   map.addEventListener('pointerover',event => {
     const point = event.target.closest('[data-key]');
@@ -336,7 +395,8 @@ async function loadMap() {
     const point = event.target.closest('[data-key]');
     if (point && papers.has(point.dataset.key)) startAt(point.dataset.key);
   });
-  el('map').replaceChildren(map);
+  maps[name] = {map,points,baseBox,overlay};
+  el(host).replaceChildren(map);
 }
 function searchTerms(query) {
   const text = query.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
@@ -376,7 +436,7 @@ function matchUnits(terms) {
 }
 async function ensureIndex() {
   if (!indexRequest) {
-    indexRequest = readJSON('search-index.json').then(data => {
+    indexRequest = readJSON('search-index.json?v=3').then(data => {
       index = data;
       index.meanLength = data.units.reduce((sum,u) => sum+u[3],0)/data.units.length;
       setCoverage(data.sources);
@@ -388,18 +448,18 @@ async function ensureIndex() {
 function availableText(p) {
   if (p.abstract) {
     const abstract = node('details', undefined, 'text-available');
-    abstract.append(node('summary', 'Map abstract' + (p.abstractCredit ? ' · ' + p.abstractCredit : '')));
+    abstract.append(node('summary', 'Abstract' + (p.abstractCredit ? ' · ' + p.abstractCredit : '')));
     for (const paragraph of p.abstract.split('\n')) abstract.append(node('p', paragraph));
     abstract.append(link('Read the source ↗', p.url));
     return abstract;
   }
   const detail = node('span', '', 'text-available');
   if (p.abstractExcerpt) {
-    detail.append('The map uses the title and abstract. “' + p.abstractExcerpt + '” ', link('Read abstract ↗', p.abstractURL));
+    detail.append('The title-and-abstract map uses both fields. “' + p.abstractExcerpt + '” ', link('Read abstract ↗', p.abstractURL));
   } else if (p.hasAbstract) {
-    detail.append('The map uses the title and abstract. ', link('Source ↗', p.url));
+    detail.append('The title-and-abstract map uses both fields. ', link('Source ↗', p.url));
   } else {
-    detail.append('The map uses the title alone.');
+    detail.append('Only its title contributes to the title-and-abstract map.');
     if (p.note) detail.append(' The bibliography adds, “' + p.note + '”');
   }
   return detail;
@@ -428,11 +488,11 @@ function showPaperCoverage() {
   const note = document.querySelector('.coverage-note');
   if (!index || !state.paper || !note) return;
   if (index.sources[state.paper.id]) {
-    note.textContent = 'Included in full-text search.';
+    note.textContent = 'Included in the full-text map and search.';
   } else {
     note.replaceChildren('You can find this work by title or author. Its full text is outside the search index.');
     if (state.paper.hasAbstract) note.append(availableText(state.paper));
-    else note.append(' The map uses the title alone.');
+    else note.append(' Only its title contributes to the title-and-abstract map.');
   }
 }
 function titleMatches(terms) {
@@ -523,6 +583,13 @@ function bind() {
   el('neighbor-list').addEventListener('focusout',hideCitation);
   window.addEventListener('keydown',event => { if (event.key === 'Escape') hideCitation(); });
   window.addEventListener('resize',hideCitation);
+  el('layout').addEventListener('change',event => {
+    state.layout = event.target.value;
+    el('word-changes').open = state.layout === 'both';
+    zoom = 1;
+    save('pushState');
+    render();
+  });
   el('start').addEventListener('change',event => startAt(event.target.value,true));
   el('closer').onclick = () => { zoom = Math.min(4, zoom*2); adjustZoom(); };
   el('farther').onclick = () => { zoom = Math.max(1, zoom/2); adjustZoom(); };
@@ -548,8 +615,13 @@ function bind() {
   window.addEventListener('popstate',fromURL);
 }
 async function init() {
-  const [catalog,relations] = await Promise.all([readJSON('papers.json?v=2'),readJSON('connections.json?v=2'),
-    loadMap().catch(() => { el('map').textContent = 'The map could not be loaded. Use the paper menu and neighbor lists to explore.'; })]);
+  const [catalog,relations,full] = await Promise.all([readJSON('papers.json?v=2'),readJSON('connections.json?v=3'),readJSON('full-text-neighbors.json'),
+    loadMap('abstract','map.svg','map').catch(() => { el('map').textContent = 'The title-and-abstract map could not be loaded.'; }),
+    loadMap('full','full-text-map.svg','full-map').catch(() => { el('full-map').textContent = 'The full-text map could not be loaded.'; })]);
+  for (const [i,record] of full.entries()) {
+    fullRecords.set(record.id,record);
+    fullIndex.set(record.id,i);
+  }
   const records = catalog.papers;
   referenceTitles = catalog.referenceTitles;
   referenceFrequency = catalog.referenceFrequency || {};
@@ -570,7 +642,7 @@ async function init() {
     selector.add(new Option(cite(p) + ' — ' + p.title,p.id));
   }
   selector.disabled = false;
-  el('map-count').textContent = papers.size + ' papers';
+  el('map-count').textContent = papers.size + ' titles · ' + full.length + ' full texts';
   const nAbstract = records.filter(p => p.hasAbstract).length;
   const coverage = el('word-coverage');
   if (coverage) coverage.textContent = nAbstract + ' works supply a title and abstract, and ' + (papers.size-nAbstract) + ' supply their title alone.';

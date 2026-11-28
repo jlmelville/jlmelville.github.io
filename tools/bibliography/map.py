@@ -8,6 +8,7 @@ Run catalog.py with --map-input features.json, then run:
     uv run map.py features.json map.svg
 """
 import argparse
+from collections import Counter
 from io import BytesIO
 import json
 from pathlib import Path
@@ -21,7 +22,7 @@ from datamapplot.plot_rendering import render_plot
 from scipy.stats import gaussian_kde
 from umap import UMAP
 
-from catalog import word_space
+from catalog import add_word_neighbors, save_json, word_counts, word_space
 
 BG = "#f8f6f0"
 INK = "#35433e"
@@ -60,7 +61,7 @@ def layout(papers):
     return xy @ axes.T
 
 
-def export(fig, ax, ids, papers, output):
+def export(fig, ax, ids, papers, output, description, id_prefix):
     # Matplotlib reuses one SVG marker path. Give each marker a circle of its own
     # so the page can highlight a paper and connect it to a paper in another region.
     buf = BytesIO()
@@ -84,7 +85,7 @@ def export(fig, ax, ids, papers, output):
         ET.SubElement(dot, f"{{{SVG}}}title").text = paper["title"]
     svg.set("preserveAspectRatio", "xMidYMid meet")
     svg.set("role", "img")
-    svg.set("aria-label", "Map of neighbor embedding papers based on their titles and available abstracts")
+    svg.set("aria-label", description)
     svg.attrib.pop("width", None)
     svg.attrib.pop("height", None)
     for name in ("path", "text"):
@@ -103,15 +104,44 @@ def export(fig, ax, ids, papers, output):
     metadata = svg.find("s:metadata", ns)
     if metadata is not None:
         svg.remove(metadata)
+    # Both SVGs can appear in the same HTML document.
+    if id_prefix:
+        for element in svg.iter():
+            if element.get("id"):
+                element.set("id", id_prefix + element.get("id"))
+            if element.get("clip-path"):
+                clip = element.get("clip-path").replace("url(#", "url(#" + id_prefix)
+                element.set("clip-path", clip)
     ET.ElementTree(svg).write(output, encoding="utf-8", xml_declaration=True)
+
+
+def full_text_inputs(index, records):
+    counts = {key: Counter() for key in index["sources"]}
+    owners = [unit[0] for unit in index["units"]]
+    for term, postings in index["terms"].items():
+        if not re.fullmatch(r"[a-z][a-z0-9]+", term):
+            continue
+        for word in word_counts(term):
+            for unit, count in zip(postings[::2], postings[1::2]):
+                counts[owners[unit]][word] += count
+    return {p["id"]: {"title": p["title"], "section": p["section"], "terms": counts[p["id"]]}
+            for p in records if p["id"] in counts}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("features", type=Path)
     parser.add_argument("svg", type=Path)
+    parser.add_argument("--full-text-index", type=Path, help="Aggregate indexed passages by paper; use papers.json as the first argument")
     args = parser.parse_args()
     catalog = json.loads(args.features.read_text())["papers"]
+    description = "Map of neighbor embedding papers based on their titles and available abstracts"
+    if args.full_text_index:
+        catalog = full_text_inputs(json.loads(args.full_text_index.read_text()), catalog)
+        records = {key: {"id": key, "neighbors": {}} for key in sorted(catalog)}
+        add_word_neighbors(records, catalog)
+        save_json(args.svg.with_name("full-text-neighbors.json"), list(records.values()))
+        description = "Map of neighbor embedding papers based on their indexed full texts"
     ids = sorted(catalog)
     papers = [catalog[key] for key in ids]
     xy = layout(papers)
@@ -144,7 +174,7 @@ def main():
     ax.set_facecolor(BG)
     ax.set_axis_off()
     ax.set_aspect("equal", adjustable="box")
-    export(fig, ax, ids, papers, args.svg)
+    export(fig, ax, ids, papers, args.svg, description, "full-" if args.full_text_index else "")
 
 
 if __name__ == "__main__":

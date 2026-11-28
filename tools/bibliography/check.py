@@ -1,4 +1,4 @@
-"""Check the links between the map, catalog, search index and Damrich–Lee example."""
+"""Check the links between both maps, their rankings, the search index and the checked connections."""
 
 from collections import Counter
 import gzip
@@ -15,18 +15,37 @@ def read(name):
 
 catalog = read("papers.json")
 papers = {p["id"]: p for p in catalog["papers"]}
-position = {p["id"]: i for i, p in enumerate(catalog["papers"])}
 with gzip.open(ROOT.parent / "tools/bibliography/features.json.gz", "rt", encoding="utf-8") as source:
     features = json.load(source)["papers"]
 frequency = Counter(work for key in papers for work in set(features.get(key, {}).get("refs", [])))
-points = [p.get("data-key") for p in ElementTree.parse(ROOT / "map.svg").iter() if p.get("data-key")]
-assert Counter(points) == Counter(papers.keys())
+def check_map(filename, records):
+    ids = [r["id"] for r in records]
+    position = {key: i for i, key in enumerate(ids)}
+    svg = ElementTree.parse(ROOT / filename)
+    points = [p.get("data-key") for p in svg.iter() if p.get("data-key")]
+    assert Counter(points) == Counter(ids) and len(position) == len(ids)
+    svg_ids = {e.get("id") for e in svg.iter() if e.get("id")}
+    for el in svg.iter():
+        if clip := el.get("clip-path"):
+            assert clip.removeprefix("url(#").removesuffix(")") in svg_ids
+    for i, record in enumerate(records):
+        ranks = record["wordRanks"]
+        assert len(ranks) == len(ids) and ranks[i] == 0
+        assert all(1 <= rank < len(ids) for j, rank in enumerate(ranks) if j != i)
+        matches = record["neighbors"]["words"]
+        assert len({m["id"] for m in matches}) == len(matches)
+        assert all(m["terms"] for m in matches)
+        listed = [ranks[position[m["id"]]] for m in matches]
+        assert listed == sorted(rank for rank in ranks if rank)[:len(listed)]
+    return svg_ids
+
+
+abstract_ids = check_map("map.svg", catalog["papers"])
+full_records = read("full-text-neighbors.json")
+full_ids = check_map("full-text-map.svg", full_records)
+assert abstract_ids.isdisjoint(full_ids)
 for key, paper in papers.items():
-    ranks = paper["wordRanks"]
-    assert paper["publication"] and len(ranks) == len(papers) and ranks[position[key]] == 0
-    assert all(1 <= rank < len(papers) for i, rank in enumerate(ranks) if i != position[key])
-    listed = [ranks[position[match["id"]]] for match in paper["neighbors"]["words"]]
-    assert listed == sorted(rank for rank in ranks if rank)[:len(listed)]
+    assert paper["publication"]
     neighbors = paper["neighbors"]
     assert any(neighbors.values()), key
     for mode, matches in neighbors.items():
@@ -48,10 +67,12 @@ assert any(s["url"].endswith("#page=12") for s in case["sources"])
 
 index = read("search-index.json")
 manifest = json.loads((ROOT.parent / "tools/bibliography/search-sources.json").read_text())
-assert set(index["sources"]) == set(manifest) <= papers.keys()
+assert set(index["sources"]) == set(manifest) == {r["id"] for r in full_records}
+assert set(manifest) <= papers.keys()
 for term, key, label, fragment in [
     ("fragmented", "lee2014", "p. 169 (publisher)", ""),
     ("objects", "lee2015", "p. 257 (publisher)", ""),
+    ("genotypes", "debodt2025", "p. 12", "#page=12"),
     ("frey", "chen2009", "p. 9", "#page=9"),
     ("trustworthiness", "venna2001", "p. 6", "#page=6"),
     ("variances", "narayan2021", "Fig. 2", "#F2"),

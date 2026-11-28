@@ -3,7 +3,9 @@
 The homepage serves the files in `bibliography/`. The canonical citations, annotations and
 headings come from [sneer](https://github.com/jlmelville/sneer). The current catalog follows
 commit `0daa05c`. URLs such as `/bibliography/?paper=damrich2026&by=checked&neighbor=lee2013`
-use its BibTeX keys. The optional `q` parameter opens a search.
+use its BibTeX keys. Use `layout=full` or `layout=both` to show the full-text map alone or alongside the original.
+The `by` parameter selects the highlight criterion independently, e.g. `by=fulltext`
+for full-text cosine neighbors or `by=references` for shared references. The optional `q` parameter opens a search.
 
 Run these commands from the homepage repository. The catalog builder uses Pandoc and
 scikit-learn. The map script pins its Python dependencies and runs with uv.
@@ -12,6 +14,7 @@ scikit-learn. The map script pins its Python dependencies and runs with uv.
 python3 tools/bibliography/catalog.py /path/to/sneer --map-input /tmp/map-words.json
 uv run tools/bibliography/map.py /tmp/map-words.json bibliography/map.svg
 python3 tools/bibliography/search_index.py /path/to/private-source-cache
+uv run tools/bibliography/map.py bibliography/papers.json bibliography/full-text-map.svg --full-text-index bibliography/search-index.json
 python3 tools/bibliography/check.py
 ```
 
@@ -28,15 +31,20 @@ The catalog ranks wording and reference matches by cosine similarity using smoot
 `1 + log((1 + N) / (1 + df))`, over records with data for that comparison. A word’s local
 weight is `1 + log(count)`; each distinct cited work has local weight one. For references,
 `referenceFrequency` gives the number of bibliography records that cite each shared work.
-The browser computes the separate map-distance ranking from the plotted coordinates in `map.svg`.
+The browser computes each map-distance ranking from the coordinates in its SVG.
 Every record's `wordRanks` array follows the order of the `papers` array. It holds the ranks
 of the cosine distances supplied to UMAP, with 1 for closest, 0 for self and equal ranks for
 tied distances. The wording list shows up to eight papers with positive cosine similarity.
-The full-text postings are used only for search.
+For the second map the builder pools the search postings by paper before applying logarithmic
+term frequency. It keeps word tokens, applies the catalog's word normalization and stop list,
+and fits IDF over the papers with indexed text. Only those papers have coordinates on the
+full-text map. The rank arrays in `full-text-neighbors.json` follow that file's record order.
+Both layouts give UMAP the cosine distance matrix and use the same settings (15 neighbors,
+minimum distance 0.1, seed 42). The search box still scores individual passages with BM25.
 
 `search-sources.json` lists the indexed versions, download locations, checksums, and
 rights statements where available. The search builder reads a private cache of PDFs,
-BioC XML and HTML. It uses Poppler's `pdftotext` for PDFs and Beautiful Soup 4 for HTML. Keep the cache outside the site checkout.
+BioC XML and HTML. It uses Poppler's `pdftotext` and `pdfinfo` for PDFs and Beautiful Soup 4 for HTML. Keep the cache outside the site checkout.
 The browser receives unordered term counts and page or section links. A normal PDF
 link points to its physical page. For HTML, the label can name a section even when
 the publisher only supplies an article-level link. For a publisher landing page, the

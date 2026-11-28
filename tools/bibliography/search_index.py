@@ -50,10 +50,19 @@ def pdf_units(path, source):
             raise ValueError(f"OCR text differs from manifest: {path.stem}")
         raw = sidecar.decode("utf-8")
     else:
-        raw = subprocess.run(
-            ["pdftotext", "-q", "-raw", "-enc", "UTF-8", str(path), "-"],
-            check=True, stdout=subprocess.PIPE, encoding="utf-8",
-        ).stdout
+        def extract(*options):
+            return subprocess.check_output(
+                ["pdftotext", "-q", "-raw", "-enc", "UTF-8", *options, str(path), "-"],
+                encoding="utf-8",
+            )
+
+        raw = extract()
+        info = subprocess.check_output(["pdfinfo", str(path)])
+        n_pages = int(re.search(rb"^Pages:\s+(\d+)", info, re.M)[1])
+        # Some PDF fonts emit literal form feeds inside figures. Preserve physical page links.
+        if raw.count("\f") != n_pages:
+            pages = (extract("-f", str(i), "-l", str(i), "-nopgbrk") for i in range(1, n_pages + 1))
+            raw = "\f".join(page.replace("\f", " ") for page in pages)
     # Publisher download stamps can contain reader-specific identifiers.
     raw = re.sub(r"(?im)^Downloaded from https?://[^\n\f]+ from IP address [^\n\f]+", "", raw)
     if source.get("ends_before"):

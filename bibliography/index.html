@@ -7,8 +7,8 @@
   <meta name="description" content="Explore the neighbor embedding bibliography by shared references, similar wording and comparisons in the papers themselves.">
   <title>Paper neighbors · James Melville</title>
   <link rel="stylesheet" href="../site/profile.css">
-  <link rel="stylesheet" href="explorer.css?v=2">
-  <script type="module" src="explorer.js?v=2"></script>
+  <link rel="stylesheet" href="explorer.css?v=3">
+  <script type="module" src="explorer.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the explorer</a>
@@ -35,16 +35,20 @@
         <p id="search-status" role="status"></p><div id="search-list"></div>
       </section>
       <div class="comparison-controls">
-        <strong id="compare-label">Compare papers</strong>
+        <label class="layout-label" for="layout">Map layout <select id="layout"><option value="abstract">Title and abstract</option><option value="full">Full text</option><option value="both">Side by side</option></select></label>
+        <strong id="compare-label">Highlight neighbors by</strong>
         <div id="modes" role="group" aria-labelledby="compare-label"></div>
-        <p id="mode-help"></p>
+        <p class="highlight-help">This choice changes the highlighted papers. The dots keep their positions.</p><p id="mode-help"></p>
       </div>
-      <div class="study">
+      <div class="study" id="study" data-layout="abstract">
         <figure aria-labelledby="map-title">
-          <div class="map-head"><div><h2 id="map-title">Map of the bibliography</h2><span id="map-count"></span><p class="map-method">One dot per paper. Only titles and available abstracts go into UMAP. Use the search box to look inside the full texts.</p></div>
+          <div class="map-head"><div><h2 id="map-title">Map of the bibliography</h2><span id="map-count"></span><p class="map-method">Each map fits UMAP to a different set of word counts. Both use TF–IDF and cosine distance.</p></div>
             <div class="zoom" role="group" aria-label="Map scale"><button type="button" id="closer" aria-label="Zoom in on the starting paper">+</button><button type="button" id="farther" aria-label="Zoom out">−</button><button type="button" id="fit">Fit</button></div>
           </div>
-          <div id="map" aria-label="Select a paper on the map or use the starting paper menu above"></div>
+          <div class="map-pair">
+            <div class="plot-panel" id="abstract-panel"><h3>Title and abstract</h3><div id="map" class="paper-plot" aria-label="Title and abstract map"></div></div>
+            <div class="plot-panel" id="full-panel" hidden><h3>Full text</h3><div id="full-map" class="paper-plot" aria-label="Full-text map"></div><p class="plot-note" id="full-note" hidden></p></div>
+          </div>
           <figcaption><div class="selection-key"><span><i class="key-dot start-dot"></i>Starting paper</span><span><i class="key-dot neighbor-dot"></i>Selected neighbor</span><span><i class="key-dot match-dot"></i>Other matches</span></div>
             <p class="map-tip">Hover over a dot or ring to read its citation. Click to start from that paper. Pick a match from the <a href="#neighbors-title">neighbor list</a> to move the diamond and keep your starting paper.</p>
             <div id="map-key"><strong>Bibliography sections</strong><ul></ul></div></figcaption>
@@ -59,18 +63,19 @@
       </div>
       <section class="neighbors" aria-labelledby="neighbors-title">
         <header><h2 id="neighbors-title">Neighbors</h2><p id="neighbor-caption"></p></header>
+        <details id="word-changes"><summary>Compare the two wording lists</summary><div id="changes-content"></div></details>
         <ol id="neighbor-list"></ol>
       </section>
       <details class="methods">
         <summary>About the map, search and data</summary>
-        <p><strong>What went into UMAP?</strong> One row per paper, one column per word left after removing stop words and standardizing spellings. <span id="word-coverage"></span> I give a word more weight when a paper repeats it and less when lots of papers use it (TF–IDF, with logarithmic term frequency). I calculate the cosine distance between every pair of rows and give those distances to UMAP (15 neighbors, minimum distance 0.1, random seed 42). DataMapPlot draws the resulting coordinates. The colors come from the bibliography sections.</p>
-        <p><strong>Which neighbors?</strong> “Title and abstract wording” gives you the eight closest papers in that original word space. “Closest on the map” gives you the eight closest dots by straight-line distance after UMAP. Try <a href="?paper=damrich2026&amp;by=map&amp;neighbor=hughes2002">Hughes and Lowe, starting from Damrich and Kobak</a>. The panel gives both ranks. To see what the two papers actually say about MDS, <a href="?paper=damrich2026&amp;by=checked&amp;neighbor=hughes2002">compare their figures</a>.</p>
-        <p id="coverage"><strong>What happened to the full text?</strong> The search box uses a separate index of <span id="coverage-count">the available texts</span>. It stores word counts for individual pages and passages along with links back to the source. All your query words must occur on the same page or passage. BM25 scores each matching passage, and a paper’s best passage determines its place in the results. Try <a href="?q=isotonic+regression">isotonic regression</a> to find where Lee and colleagues discuss it. Searching leaves every dot in place.</p>
-        <p><strong>Shared references.</strong> I count each work in a paper’s OpenAlex reference list once. I give less weight to works that appear in more of those lists, then compare the weighted lists by cosine similarity. The eight best matches need at least two references in common. Mentioning MNIST can turn up a full-text search result. To count here, both papers have to cite the same work.</p>
+        <p><strong>What went into UMAP?</strong> On the title-and-abstract map, each row contains the words in one title and its available abstract. <span id="word-coverage"></span> For the full-text map I add up the indexed word counts across each paper’s pages and passages. The index skips reference sections where it can identify them. Equations, captions and code can all contribute words. Each map fits its own vocabulary and weights. I give a word more weight when a paper repeats it and less when lots of papers use it (TF–IDF, with logarithmic term frequency). I calculate the cosine distance between every pair of rows and give those distances to UMAP (15 neighbors, minimum distance 0.1, random seed 42). DataMapPlot draws the resulting coordinates. The colors come from the bibliography sections.</p>
+        <p><strong>Which neighbors?</strong> The wording comparisons give you the eight closest papers by cosine distance before UMAP. The map-distance comparisons give you the eight closest dots by straight-line distance after UMAP. Open <a href="?paper=damrich2026&amp;layout=both&amp;by=fulltext&amp;neighbor=calder2026">both maps at Damrich and Kobak</a> and look under “Neighbors”. Which papers enter the top eight when you use the full text? Two of the new arrivals use <a href="?paper=damrich2026&amp;layout=both&amp;by=checked&amp;neighbor=calder2026">a related potential-theory calculation</a> and <a href="?paper=damrich2026&amp;layout=both&amp;by=checked&amp;neighbor=debodt2025">the same preprocessed human genotypes</a>. For any pair, the panel gives the wording rank and the map rank for each layout.</p>
+        <p id="coverage"><strong>What happened to the full text?</strong> The search box uses the same indexed text as the full-text map, covering <span id="coverage-count">the available texts</span>. Search keeps the word counts and source links for individual pages and passages. All your query words must occur on the same page or passage. BM25 scores each matching passage, and a paper’s best passage determines its place in the results. Try <a href="?q=isotonic+regression">isotonic regression</a> to find where Lee and colleagues discuss it. Searching leaves every dot in place.</p>
+        <p><strong>Shared references.</strong> I count each work in a paper’s OpenAlex reference list once. I give less weight to works that appear in more of those lists, then compare the weighted lists by cosine similarity. The eight best matches need at least two references in common. Mentioning MNIST can turn up a full-text search result. To count as a shared reference, both papers have to cite the same work.</p>
         <p>Of course, a rare citation can still be a dataset. The strongest shared reference for <a href="?paper=damrich2026&amp;by=references&amp;neighbor=kury2026">Damrich and Kobak and the DREAMS paper</a> is <i>A global reference for human genetic variation</i>. That’s a clue about their choice of data. You’d want another reason to conclude the two methods work alike.</p>
-        <p><strong>Checked connections</strong> link to passages or figures that explain what two papers have in common. <strong>Bibliography headings</strong> group papers by where I filed them. Changing the comparison changes which dots are marked on the same map.</p>
+        <p><strong>Checked connections</strong> are pairs I can explain with a passage or figure in each paper. For example, <a href="?paper=damrich2026&amp;by=checked&amp;neighbor=lee2013">Lee and colleagues had already tried non-metric MDS on COIL-20</a>. The two source links let you check the comparison yourself. I chose the order of this list. <strong>Bibliography headings</strong> group papers by where I filed them. Changing the comparison changes which dots are marked on the same map.</p>
         <details id="missing-texts" hidden><summary></summary><ul></ul></details>
-        <div class="downloads"><a href="papers.json">Paper and neighbor records</a><a href="connections.json">Checked connections</a><a href="search-index.json">Search index</a><a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a></div>
+        <div class="downloads"><a href="papers.json">Paper and abstract-neighbor records</a><a href="full-text-neighbors.json">Full-text neighbors and ranks</a><a href="connections.json">Checked connections</a><a href="search-index.json">Search index</a><a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a></div>
       </details>
     </main>
     <footer><a href="../#paper-map">← Back to the experiments</a><a href="https://jlmelville.github.io/sneer/references.bib">Download BibTeX ↗</a></footer>
