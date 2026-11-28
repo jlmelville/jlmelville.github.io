@@ -1,0 +1,130 @@
+[
+  {
+    "a": "damrich2026",
+    "b": "lee2013",
+    "relation": "An earlier COIL-20 benchmark",
+    "evidence": "Lee and colleagues fitted non-metric MDS alongside seven other methods on COIL-20. JSE preserved small neighborhoods best. For the global arrangement of the objects, the authors favored non-metric MDS.",
+    "sources": [
+      {
+        "label": "Damrich & Kobak · §8",
+        "url": "https://arxiv.org/html/2611.28985v1#S8"
+      },
+      {
+        "label": "Lee et al. · p. 12",
+        "url": "https://sites.uclouvain.be/DRedVis/NeuCom_art_2013_JL.pdf#page=12"
+      }
+    ]
+  },
+  {
+    "a": "damrich2026",
+    "b": "lee2014-multiscale",
+    "relation": "An earlier comparison across neighborhood sizes",
+    "evidence": "The multiscale JSE paper includes NMDS in comparisons on a toroidal string, COIL-20 and MNIST and reports quality across neighborhood sizes.",
+    "sources": [
+      {
+        "label": "Damrich & Kobak · §8",
+        "url": "https://arxiv.org/html/2611.28985v1#S8"
+      },
+      {
+        "label": "Lee et al. · p. 4",
+        "url": "https://www.esann.org/sites/default/files/proceedings/legacy/es2014-64.pdf#page=4"
+      }
+    ]
+  },
+  {
+    "a": "damrich2026",
+    "b": "zhou2021",
+    "relation": "Non-metric MDS as a test of geometry",
+    "evidence": "Zhou and Sharpee compare metric and non-metric MDS. Their Fig. 1 uses Shepard diagrams to diagnose a mismatch between the simulated and embedding geometry.",
+    "sources": [
+      {
+        "label": "Damrich & Kobak · paper",
+        "url": "https://arxiv.org/html/2611.28985v1"
+      },
+      {
+        "label": "Zhou & Sharpee · Fig. 1",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7970362/#fig1"
+      }
+    ]
+  },
+  {
+    "a": "damrich2026",
+    "b": "kury2026",
+    "relation": "Two datasets and a proposed hybrid",
+    "evidence": "Both analyze 1000 Genomes genotypes and Tasic mouse cortex cells. Damrich and Kobak discuss non-metric MDS as the global component of a hybrid like DREAMS.",
+    "sources": [
+      {
+        "label": "Damrich & Kobak · §8",
+        "url": "https://arxiv.org/html/2611.28985v1#S8"
+      },
+      {
+        "label": "DREAMS · datasets",
+        "url": "https://arxiv.org/pdf/2508.13747#page=15"
+      }
+    ]
+  },
+  {
+    "a": "linderman2019-fft",
+    "b": "policar2023",
+    "relation": "Two uses of the same retinal cells",
+    "evidence": "FIt-SNE Fig. 2 uses Shekhar retinal bipolar cells for a one-dimensional expression heatmap. Poličar et al. Fig. 4 projects cells from the same study into a fixed Macosko reference map.",
+    "sources": [
+      {
+        "label": "FIt-SNE · Fig. 2",
+        "url": "https://www.nature.com/articles/s41592-018-0308-4#Fig2"
+      },
+      {
+        "label": "Reference map · Fig. 4",
+        "url": "https://link.springer.com/content/pdf/10.1007/s10994-021-06043-1.pdf#page=10"
+      }
+    ]
+  },
+  {
+    "a": "gonzalezmarquez2022",
+    "b": "kobak2020",
+    "relation": "An earlier map of a document collection",
+    "evidence": "The MEDLINE paper names Kobak et al. as a text-mapping precedent. Their Fig. 6 varies kernel tail weight on 408,291 Russian-language books from HathiTrust.",
+    "sources": [
+      {
+        "label": "MEDLINE · p. 1",
+        "url": "https://proceedings.mlr.press/v196/gonzalez-marquez22a/gonzalez-marquez22a.pdf#page=1"
+      },
+      {
+        "label": "HathiTrust · Fig. 6",
+        "url": "https://arxiv.org/pdf/1902.05804#page=10"
+      }
+    ]
+  },
+  {
+    "a": "gonzalezmarquez2022",
+    "b": "bohm2022",
+    "relation": "Choosing the size of a neighbor graph",
+    "evidence": "The MEDLINE methods section invokes Böhm et al.'s comparison of uniform and Gaussian affinities to justify using a smaller nearest-neighbor graph.",
+    "sources": [
+      {
+        "label": "MEDLINE · p. 3",
+        "url": "https://proceedings.mlr.press/v196/gonzalez-marquez22a/gonzalez-marquez22a.pdf#page=3"
+      },
+      {
+        "label": "Böhm et al. · paper",
+        "url": "https://www.jmlr.org/papers/v23/21-0055.html"
+      }
+    ]
+  },
+  {
+    "a": "gonzalezmarquez2022",
+    "b": "gonzalezmarquez2024",
+    "relation": "A follow-up map of biomedical research",
+    "evidence": "The 2022 methods paper maps 19 million biomedical papers. The 2024 study maps 21 million PubMed abstracts using PubMedBERT.",
+    "sources": [
+      {
+        "label": "2022 study",
+        "url": "https://proceedings.mlr.press/v196/gonzalez-marquez22a.html"
+      },
+      {
+        "label": "2024 follow-up",
+        "url": "https://doi.org/10.1016/j.patter.2024.100968"
+      }
+    ]
+  }
+]

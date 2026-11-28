@@ -1,0 +1,664 @@
+{
+  "akhmetova2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2611.32402v1",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "6d1d59a9a3eff2b159d492c16363a5e81ebe146308a99d7070b44d77f1202677"
+  },
+  "amid2019": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1910.00204v2",
+    "sha256": "e2c2c2d33b7e77cc1c5d3ad16813b15d63107208c9827cd2ff3cb24c85427986",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1910.00204v2"
+  },
+  "arora2018": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v75/arora18a/arora18a.pdf",
+    "sha256": "593837d568c7aaed01ac67968660104ee172aa21e6788bce91fb0b1eb6c2e5c9",
+    "rights": "© 2018 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "artemenkov2020": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2001.11411v1",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "3172578ea2bb95e88c318f2a24983791c3bad734f9d332bed263a81fd2eecd23"
+  },
+  "becht2019": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2018/04/10/298430.full.pdf",
+    "rights": "cc-by-nc",
+    "rights_source": "OpenAlex location",
+    "sha256": "7a455884cb5b4955ad51b54a6fed7e2d3a2d4cf28b50bf5b4d641f6d3927b5e0"
+  },
+  "belkina2019": {
+    "format": "pdf",
+    "url": "https://www.nature.com/articles/s41467-019-13055-y.pdf",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "543fd4466fb4cf5f6134c824ad792e9ee4dcea79f302c8a98366b796a8adecc7"
+  },
+  "bergam2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2510.07746v2",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "c055acf1f7efce4334ee8a40a4a4c7598967c45ab743d346acd0708ac3b9b25a"
+  },
+  "berry2016": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1406.5064v3",
+    "sha256": "f214717097b310b88371926c3ccb7258307ae7483a70f6f4e921921b9bc7b21d",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1406.5064v3"
+  },
+  "bohm2022": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2007.08902v4",
+    "sha256": "71b648188b398000f3137a863445ad4ea6617b5351c97a4483fe29c9ad72e82e",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/2007.08902v4"
+  },
+  "cai2022": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2105.07536v4",
+    "rights": "cc-by-nc-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "d6431e7addecd53a1e3003b3172b3bec01e4446c1692effbbd4e463eddd8dd02"
+  },
+  "calder2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2604.12041v1",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "7dc64feb689c1e7c781ea9554742297b90ed391e542f4ce015b4e1dea6fa6993"
+  },
+  "cao2017": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1708.03229v1",
+    "sha256": "c4a19922e094fa6b1b8458cc534485aa592d2076c3914025da7695f80bd24040",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1708.03229v1"
+  },
+  "carreiraperpinan2010": {
+    "format": "pdf",
+    "url": "https://icml.cc/2010/papers/123.pdf",
+    "sha256": "d264a43ae1bf3ba654deddea5fef4335d5c75150cb042a5c67fbdb310295fb19",
+    "rights": "© 2010 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "chari2023": {
+    "format": "pdf",
+    "url": "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011288&type=printable",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "0e43c47fc20efd27e5d5c50951a5823f32238d9d38dfe6947af79e286dbcf876"
+  },
+  "cheng2024": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2410.23212v3",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "c7a11728cd2388a53aea1983dfdc2f72b8a1df61546928020d0516f95d987362"
+  },
+  "cook2007": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v2/cook07a/cook07a.pdf",
+    "sha256": "022afa01437585d931030399c752bd7d831b5c8610ee3f520bf3b6a885738fd9"
+  },
+  "dalmia2021": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2108.05525v2",
+    "sha256": "d68c34cefedc469584ae856b0ab52fab6fdb4e5b3a83050f56544f38f7bd30f5",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/2108.05525v2"
+  },
+  "damrich2021": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2103.14608v2",
+    "rights": "cc-by-nc",
+    "rights_source": "OpenAlex location",
+    "sha256": "59cf58f1b39653f39434947dff7590155b13c5589ff37dbb2f59a21da30a4c88"
+  },
+  "damrich2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2611.28985v1",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "1580dda9530877441a48cba5493a8f9103309db03e8efcc688021d47ad805cf2"
+  },
+  "debodt2018-bh": {
+    "format": "pdf",
+    "url": "https://www.esann.org/sites/default/files/proceedings/legacy/es2018-76.pdf",
+    "sha256": "8130d5cc1fa9597471f909ed03becf26ea8e21bbb1a3e2c56b1ccfcbd79913f4"
+  },
+  "debodt2018-tt": {
+    "format": "pdf",
+    "url": "https://www.esann.org/sites/default/files/proceedings/legacy/es2018-185.pdf",
+    "sha256": "a6af46780ba8ded82631825547cee239f69812a9fd455d147ce97dc54ce9af24"
+  },
+  "debodt2025": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2508.15929v1",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "793f57b7cd55085952cfc3e1ed84a2f8fb2d5e0a0b767f7e89c750355f0c9d45"
+  },
+  "dehnen2000": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/astro-ph/0003209v2",
+    "sha256": "ac0fdaaed807fef268296e933abe093cbe09252467e8f86aa5d9203c9c43b2f9",
+    "rights": "http://arxiv.org/licenses/assumed-1991-2003/",
+    "rights_source": "https://arxiv.org/abs/astro-ph/0003209v2"
+  },
+  "dehnen2014": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1405.2255v1",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "670494c3c1db2faf8821aade1bc0e612a28c73303c433500bd8153394e8d0074"
+  },
+  "dong2011": {
+    "format": "pdf",
+    "url": "https://www.cs.princeton.edu/cass/papers/www11.pdf",
+    "sha256": "0c990205dc3ad2565d9ca696838e189526aa8b8240e03eb04cd429b3ca53fb8d",
+    "rights": "© IW3C2. Article distribution limited to classroom and personal use.",
+    "rights_source": "PDF first page"
+  },
+  "draganov2023": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2305.07320v1",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "fc6eab55c7921237fd23b1a520340099e7083298db555fa9307da3980fc23ff8"
+  },
+  "essmann1995": {
+    "format": "pdf",
+    "url": "https://biomolmd.org/mw/images/e/e0/Spme.pdf",
+    "sha256": "162ea671ebe29534a675321630fde9dada74f78afd1b1b16748cea70d5c1e1f7",
+    "rights": "© 1995 American Institute of Physics.",
+    "rights_source": "PDF first page"
+  },
+  "garriga2018": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1812.09869v1",
+    "sha256": "1e558f02b025d4391b0946b87cebe996adb07d45b591de841e8c6536c22bc522",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1812.09869v1"
+  },
+  "gerber2007": {
+    "format": "pdf",
+    "url": "https://publications.sci.utah.edu/publications/gerber07/Gerber_ICML2007.pdf",
+    "sha256": "2e0229880bdf499d509ffba4e2b28534646085451228108f15221d8b48e9378d",
+    "rights": "© 2007 by the authors or owners.",
+    "rights_source": "PDF first page"
+  },
+  "goldberg2008": {
+    "format": "pdf",
+    "url": "https://www.jmlr.org/papers/volume9/goldberg08a/goldberg08a.pdf",
+    "sha256": "323fa8168e5f5f326539f652a3f12569974057802f8d46432086f1fe17b20c91",
+    "rights": "© 2008 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "gonzalezmarquez2022": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v196/gonzalez-marquez22a/gonzalez-marquez22a.pdf",
+    "sha256": "299f28431fb5975fe3ff0e7bea5cca535d554682baf5a36fb1ef3120097bba7d"
+  },
+  "gonzalezmarquez2024": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2023/05/25/2023.04.10.536208.full.pdf",
+    "rights": "cc-by-nc-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "c94eb22b810cd1e7ccadabac00a6f488ee4e306d6c94e18a13d037880dc73d1f"
+  },
+  "granata2016": {
+    "format": "pdf",
+    "url": "https://www.nature.com/articles/srep31377.pdf",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "2795055571d40da5f21f3f7447b4fd36a344bc4255b681ea2c492a5f0fd01ce4"
+  },
+  "guo2022": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2111.15037v3",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "58cadf857a3124de02336c0b23c3e1e5fe1a513e502851d07a7f65b9b04e94c9"
+  },
+  "hamilton2026": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/10.1101/689851v8.full.pdf",
+    "rights": "CC BY-NC-ND 4.0",
+    "rights_source": "PDF first page",
+    "sha256": "1bb27c2b115f8ef6ad1a254e0cdda8ffbf4db0bdfb1d4e0fb1e162dd74f88029"
+  },
+  "heiser2020": {
+    "format": "bioc",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7305633/",
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC7305633/unicode",
+    "rights": "CC BY-NC-ND 4.0",
+    "rights_source": "PMC BioC license statement",
+    "sha256": "84ac39374b1261d7b1a7802c7e056686f89be0669ea8c83b7a2490c0397a2552"
+  },
+  "hinton2002": {
+    "format": "pdf",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2002/file/6150ccc6069bea6b5716254057a194ef-Paper.pdf",
+    "sha256": "fa83ef0b12ae1ed3cd7165fbafa7728dab03c325c50ca3089fdc680543bc27f5"
+  },
+  "huang2024": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2411.15894v1",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "a0b9f6b879d0b127c96ff7baceaa806796457331343a8429cfc32c9432442293"
+  },
+  "huang2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2604.02535v2",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "72234c683bca23b355c00fb0e584d48709165b0794639125bc170639da4ba7ef"
+  },
+  "hughes2002": {
+    "format": "pdf",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2002/file/487d4c6a324446b3fa45b30cfcee5337-Paper.pdf",
+    "sha256": "58ef9de33731eabbaa7033985d394f537bc98f9b0f2a0799472a620c4c452cc8"
+  },
+  "im2018": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1811.01247v1",
+    "sha256": "60218d2222c542fc7a28a8a318f114a80e3ccca5b4b0130700d782c6d578ba82",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1811.01247v1"
+  },
+  "jeon2022": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2107.07859v3",
+    "rights": "cc-by-nc-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "7f1d2066a79a3f8050ece2c358fdb6fc7c6fa4a1e5230e6e6d86bf240ccf820e"
+  },
+  "jeon2024": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2308.00278v2",
+    "rights": "cc-by-nc-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "4fde195ec166e6bbef95990cdf0faf98554720f0838e736ba200b6fb479baa84"
+  },
+  "jiang2025": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2308.00292v2",
+    "sha256": "e04b0e89c3690851945cc5ce3296e3aef0f82a8b29d71d3658bc1e09e7437d20",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/2308.00292v2"
+  },
+  "johnson2022": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2021/04/26/2020.11.18.389031.full.pdf",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "1b10ee2214f009ca8b6947d1e258cbd760dbd6bca15b38f24ab8e9ee797fa7f3"
+  },
+  "kahloot2019": {
+    "format": "pdf",
+    "url": "https://real.mtak.hu/100794/1/AACS19_paper_12.pdf",
+    "sha256": "3769753521a4840e28b93374bc4d32538da6120a4eaec4321c5bd378e3e5e17c"
+  },
+  "keilwagen2014": {
+    "format": "pdf",
+    "url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0092209&type=printable",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "2e49fa650909bcd69bc2a4a4caae82564f947fab3b11d2fc7509c435a963f35c"
+  },
+  "kim2018": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1611.02568v3",
+    "sha256": "d3dbd5563dfee0e12b8493c8706ab882b0a5ae6fcd5f1b5cbbe0a42654211a4f",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1611.02568v3"
+  },
+  "kobak2019": {
+    "format": "pdf",
+    "url": "https://www.nature.com/articles/s41467-019-13056-x.pdf",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "7e30c881a23c924f2e8e5bfdc0a891f001b5ce65e825e526b431d559c547273d"
+  },
+  "kobak2020": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1902.05804v2",
+    "sha256": "ef15e626ee081591fa233971f753201278845aa61fc26697cc75edfa334c75c6",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1902.05804v2"
+  },
+  "kobak2021": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2019/12/19/2019.12.19.877522.full.pdf",
+    "rights": "cc-by-nc-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "6751e371e81bc1e4107e34bc4a17f91e864f996cfed5b490ddce465bdd602243"
+  },
+  "kury2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2508.13747v2",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "73d450e689348f854f7446d8c6a74873e7a20277c4401f9418f4bafdaec7d420"
+  },
+  "lambert2022": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2202.12087v1",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "501487aebc51a920861d8c56e080dab3606e4174d92023325c82a2a1e25ee254"
+  },
+  "lause2024": {
+    "format": "pdf",
+    "url": "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1012403&type=printable",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "a0652b4fa44ec0fae6cba3911f13e454be89ae6d02a850f3b0cef516b7fd1831"
+  },
+  "lee2009": {
+    "format": "pdf",
+    "url": "https://sites.uclouvain.be/DRedVis/NeuCom_art_2009_JL.pdf",
+    "sha256": "037cd95f34b497a4bb3cc5b48934038a6c6864c29bbbfae9d62d65da12756634",
+    "rights": "© 2009 Elsevier B.V. All rights reserved.",
+    "rights_source": "PDF first page"
+  },
+  "lee2010": {
+    "format": "pdf",
+    "url": "https://perso.uclouvain.be/michel.verleysen/papers/patreclet10jl.pdf",
+    "sha256": "64c01a835835d769318efff914532c444ab964c08b3c60a8fe0db55812156fb5",
+    "rights": "© 2010 Elsevier B.V. All rights reserved.",
+    "rights_source": "PDF first page"
+  },
+  "lee2013": {
+    "format": "pdf",
+    "url": "https://sites.uclouvain.be/DRedVis/NeuCom_art_2013_JL.pdf",
+    "sha256": "14f10da4ca06fc2beb13efb2cae84f7bd73120f9dbee4fcc59c0887ba4f58709",
+    "rights": "© 2013 Elsevier B.V. All rights reserved.",
+    "rights_source": "PDF first page"
+  },
+  "lee2014-multiscale": {
+    "format": "pdf",
+    "url": "https://www.esann.org/sites/default/files/proceedings/legacy/es2014-64.pdf",
+    "sha256": "9b3d4e2236b80697a0906499e539ab4588a586e061d45c8249bf41fa6c88bd3d"
+  },
+  "levina2004": {
+    "format": "pdf",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2004/file/74934548253bcab8490ebd74afed7031-Paper.pdf",
+    "sha256": "5449eb783ff2ced1929979f46b91718bf79f81052b7c4f1f78946cddf5e83603"
+  },
+  "lin2024": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2312.02946v5",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "df1a226e3478ce65b0768cdff861e231c43f051e2a8cb4088c11137b20469fe5"
+  },
+  "linderman2019-clustering": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1706.02582v1",
+    "sha256": "2f4f7f05008704b2a43d56acab92e58637784c2d7f7f7adf222572219897a6bb",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1706.02582v1"
+  },
+  "linderman2019-fft": {
+    "format": "bioc",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6402590/",
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC6402590/unicode",
+    "rights": "Academic research text mining under publisher conditions",
+    "rights_source": "PMC BioC license statement",
+    "sha256": "23dc85a854118278c82fa7bde32eb584137f362868ecf0c3850fa8879943cc0e"
+  },
+  "liu2025": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2410.16608v2",
+    "sha256": "41d9a2fca488c5084bba966a9b73a0db67c8bec15fee8816af1767a701698f3d",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/2410.16608v2"
+  },
+  "lu2019": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1609.01977v2",
+    "sha256": "7edf9f4d104525c072ef1a99a62a2a88339604eed51d72a705dd1c9b0f18c297",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1609.01977v2"
+  },
+  "mcinnes2018": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1802.03426v3",
+    "sha256": "45ca6cfcd08d5808ab20b5cf53364d2b2d5ab19dca95a594f54af515a15421c3",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1802.03426v3"
+  },
+  "nickel2017": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1705.08039v2",
+    "sha256": "95eb49de8a50f0591f7de4e5261a6a596178bda0c76d481f99e0651b91d29020",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1705.08039v2"
+  },
+  "odonoghue2015": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1204.3982v1",
+    "sha256": "a29825d309efb17dc5e3dc6c9610a7510975f67a63f37b3463b89dbde4b2b001",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1204.3982v1"
+  },
+  "pezzotti2017": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1512.01655v3",
+    "sha256": "5a3f4f2170b4aabb2ecc678664eb1c9b375fd33706f0ec35d5c599b7a5607cde",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1512.01655v3"
+  },
+  "pezzotti2020": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1805.10817v2",
+    "sha256": "3757667cd98e98a1ebc16844c3442713b0e263e33b81d23178fd776ed2ae9976",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1805.10817v2"
+  },
+  "policar2023": {
+    "format": "pdf",
+    "url": "https://link.springer.com/content/pdf/10.1007/s10994-021-06043-1.pdf",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "5fee551f1ca677106789e9a68bfffe4bce0eacec9dff1a09de168c2dc9c7ee07"
+  },
+  "policar2024-software": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2019/08/13/731877.full.pdf",
+    "rights": "cc-by-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "50933b6181c07a5445fefbe767d81e5c213411313463e5fc287d09e4dbdfb83a"
+  },
+  "poorna2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2605.30597v1",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "7127002d1a0c969f6829372138e943a9be2d57de3045e50058498e416ce4315d"
+  },
+  "radovanovic2010": {
+    "format": "pdf",
+    "url": "https://www.jmlr.org/papers/volume11/radovanovic10a/radovanovic10a.pdf",
+    "sha256": "4e2922b7bd0a020c7327722abbe5b53875d23bfb8e800d9e971147a7bc0f08eb",
+    "rights": "© 2010 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "roweis2000": {
+    "format": "pdf",
+    "url": "https://www.cs.toronto.edu/~hinton/csc2535/readings/lle.pdf",
+    "starts_at": "Nonlinear Dimensionality",
+    "sha256": "45f23283c05024390cf1f2aea6c755b5785fdd261e23ef7d9a8595cd9413f8f6"
+  },
+  "schnitzer2012": {
+    "format": "pdf",
+    "url": "https://www.jmlr.org/papers/volume13/schnitzer12a/schnitzer12a.pdf",
+    "sha256": "e008b2b034cdb14264e5c62ad9cfedf571710c603b1a6692147cdae51b641b74",
+    "rights": "© 2012 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "skrodzki2024": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2401.13708v1",
+    "rights": "cc-by-nc-sa",
+    "rights_source": "OpenAlex location",
+    "sha256": "09a05a999e1a92c22e42244f2e085d69e750541bd487ff3024f093c791655556"
+  },
+  "snoeck2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2508.07119v2",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "0e0229f1673cca5bfd4a2d3a4902703ded8244051fba18710aeb6d6b73d48c2e"
+  },
+  "springel2005": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/astro-ph/0505010v1",
+    "sha256": "61b0399600cf142cef3cee0bda319b8f8e787d465b229fc79d347feeac51ecf8",
+    "rights": "http://arxiv.org/licenses/assumed-1991-2003/",
+    "rights_source": "https://arxiv.org/abs/astro-ph/0505010v1"
+  },
+  "sun2023": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2022/05/29/2022.05.27.493785.full.pdf",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "90e917af33ca42819e5dafbd9c469ac922d5164ecff1c89c006a14d5888dfb4f"
+  },
+  "tang2016": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1602.00370v2",
+    "rights": "cc-by-nc-sa",
+    "rights_source": "OpenAlex location",
+    "sha256": "a3e368c8cf9d871a3cba84508ecd93356dbbbd3307f3cbd25a92b6ddaa324d0c"
+  },
+  "tenenbaum2000": {
+    "format": "pdf",
+    "url": "https://graphics.stanford.edu/courses/cs233-22-spring/ReferencedPapers/isomap.pdf",
+    "starts_at": "A Global Geometric Framework",
+    "sha256": "c0719f540456f5f897c7f939c35019314884310b88b06052dac0a031ce1fb950"
+  },
+  "vandermaaten2009": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v5/maaten09a/maaten09a.pdf",
+    "sha256": "20b3501efb6e207124efb8b0dfedca2e65cae60a4c53c072f198d86abaf7ee44",
+    "rights": "© 2009 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "vandermaaten2009-review": {
+    "format": "pdf",
+    "url": "https://lvdmaaten.github.io/publications/papers/TR_Dimensionality_Reduction_Review_2009.pdf",
+    "sha256": "779f34da4c36d247dbfcb6260c315fc9d5d74ce20dfc67e5ef043c346b4014ee",
+    "rights": "© 2009 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "vandermaaten2010": {
+    "format": "pdf",
+    "url": "https://cseweb.ucsd.edu/~lvdmaaten/workshops/nips2010/papers/vandermaaten.pdf",
+    "sha256": "5ec105285009ed255460d8da13f21e163da92b2c6696783963c75ba6b77d5a85"
+  },
+  "vandermaaten2012": {
+    "format": "pdf",
+    "url": "https://link.springer.com/content/pdf/10.1007%2Fs10994-011-5273-4.pdf",
+    "rights": "cc-by-nc",
+    "rights_source": "OpenAlex location",
+    "sha256": "3b8ddac0cd880e6085173beda50337613358b05ea3b05c4994475d0dbca29d0a"
+  },
+  "vandermaaten2013": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1301.3342v2",
+    "sha256": "f0236af7009a0079bd751c09385eeb1b6d95c17c77150db74a685bb4cede673b",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1301.3342v2"
+  },
+  "vanderuit2022": {
+    "format": "pdf",
+    "url": "https://eprints.whiterose.ac.uk/id/eprint/179727/1/paper.pdf",
+    "sha256": "115afcf7484f7d06de9ec8d9507e4edb728b3573b30c7b4c0ff0c7913390ef2a",
+    "rights": "© 2021 IEEE. Personal use and uses permitted by copyright law. See repository license statement.",
+    "rights_source": "PDF first page"
+  },
+  "vladymyrov2012": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1206.4646v1",
+    "sha256": "3f9c009845213a570579e9bb4e0916e8ecbb2f702284802c5d6aa42d117d9e98",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1206.4646v1"
+  },
+  "vladymyrov2013": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v28/vladymyrov13.pdf",
+    "sha256": "31249e0d004ae17b3af3d58bd8c4c4181263cdd92c8bf9c6eec3191c823d3068",
+    "rights": "© 2013 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "vladymyrov2014": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v33/vladymyrov14.pdf",
+    "sha256": "a3148270e29623102401b6d0994c9535487627111603c633e5a70ad69f889a8b",
+    "rights": "© 2014 by the authors.",
+    "rights_source": "PDF first page"
+  },
+  "wang2021": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2012.04456v2",
+    "rights": "cc-by-sa",
+    "rights_source": "OpenAlex location",
+    "sha256": "b6ecb976b97c82373024729631585efad562503996261a99d375ebb915247279"
+  },
+  "wang2025": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2412.15426v2",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "4c3c6513c60b3c7017f72066346af080dc90daa31437600d899bda58e0ca23e8"
+  },
+  "xia2024": {
+    "format": "pdf",
+    "url": "https://www.nature.com/articles/s41467-024-45891-y.pdf",
+    "rights": "cc-by",
+    "rights_source": "OpenAlex location",
+    "sha256": "4a9016d29bccb6b4ae5207c1e630f3aa2c6154c921adb9278f29bbf65baec8b8"
+  },
+  "yang2009": {
+    "format": "pdf",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2009/file/2291d2ec3b3048d1a6f86c2c4591b7e0-Paper.pdf",
+    "sha256": "4a54247483504401c167850a918787c6f24b5f64457d78cd1cc2ca2169938dda"
+  },
+  "yang2023": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2108.08003v3",
+    "sha256": "063b1c0a86d426dea728e995149977a062d397f50b0a42f85069d7673301fa21",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/2108.08003v3"
+  },
+  "zelnikmanor2004": {
+    "format": "pdf",
+    "url": "https://proceedings.neurips.cc/paper/2004/file/40173ea48d9567f1f393b20c855bb40b-Paper.pdf",
+    "sha256": "6c301a6b8bb3d514d051107d437704c30f15ff3732f76e149b1930690e899b59"
+  },
+  "zhou2021": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2020/08/28/2020.08.27.270264.full.pdf",
+    "rights": "cc-by-nc-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "228de9a52b3bb22392a09c70b909584c2549ea2a8ecae540ce2f8f9c75aaa0a1"
+  },
+  "zhou2022": {
+    "format": "pdf",
+    "url": "https://www.biorxiv.org/content/biorxiv/early/2018/07/05/331611.full.pdf",
+    "rights": "cc-by-nc-nd",
+    "rights_source": "OpenAlex location",
+    "sha256": "e0646dcb6f98633d4142b32d80091ff730d8b48e5ec14a7314c61263c1924726"
+  }
+}
