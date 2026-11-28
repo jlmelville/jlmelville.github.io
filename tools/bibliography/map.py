@@ -24,17 +24,17 @@ from umap import UMAP
 
 from catalog import add_word_neighbors, save_json, word_counts, word_space
 
-BG = "#102735"
-INK = "#dae6df"
+BG = "#fbfaf4"
+INK = "#344e4a"
 COLORS = {
-    "Embedding Methods": "#74cdb4",
-    "Scaling up": "#fa956f",
-    "Reading and comparing maps": "#c0a0ee",
-    "Optimization": "#e9c16c",
-    "Evaluation": "#84b9ee",
-    "Perplexity": "#caa798",
-    "Costs and divergences": "#ed8dbc",
-    "Multiscale Embedding": "#b1d77d",
+    "Embedding Methods": "#137b76",
+    "Scaling up": "#ce603d",
+    "Reading and comparing maps": "#8162a3",
+    "Optimization": "#ac7a18",
+    "Evaluation": "#397dab",
+    "Perplexity": "#89664e",
+    "Costs and divergences": "#ae4e7a",
+    "Multiscale Embedding": "#62863f",
 }
 # These are individual landmarks, so a label always points at the named paper.
 LANDMARKS = {
@@ -153,7 +153,7 @@ def main():
         xy[[ids.index(k) for k in landmarks]], np.ones(len(landmarks)),
         figsize=(10, 6), dpi=72, font_family="STIXGeneral", font_weight=400,
         label_font_size=12, label_margin_factor=1.08, label_text_colors=INK,
-        label_arrow_colors="#748d95", arrowprops={"lw": 0.65},
+        label_arrow_colors="#82938b", arrowprops={"lw": 0.65},
         force_matplotlib=True, use_system_fonts=True, add_glow=False,
         point_size=46, alpha=1,
     )
@@ -165,11 +165,12 @@ def main():
     grid_x, grid_y = np.mgrid[slice(*ax.get_xlim(), 100j), slice(*ax.get_ylim(), 100j)]
     density = gaussian_kde(xy.T, bw_method=0.30)(np.vstack([grid_x.ravel(), grid_y.ravel()]))
     density = density.reshape(grid_x.shape)
-    levels = density.max() * np.array([0.14, 0.32, 0.55, 0.78, 1.01])
+    # Start inside the displayed field so its edge does not cut the outer contour in half.
+    levels = density.max() * np.array([0.28, 0.49, 0.70, 0.84, 1.01])
     ax.contourf(grid_x, grid_y, density, levels=levels, zorder=-2,
-                colors=["#132e3b", "#173541", "#193d47", "#1c4650"])
-    ax.contour(grid_x, grid_y, density, levels=density.max() * np.arange(0.10, 1, 0.075),
-               zorder=-1, colors="#33525c", linewidths=0.55)
+                colors=["#f3f4e9", "#eaf0e3", "#dfeadd", "#d2e4d7"])
+    ax.contour(grid_x, grid_y, density, levels=density.max() * np.arange(0.28, 1, 0.07),
+               zorder=-1, colors="#b2c4b5", linewidths=0.6)
     fig.set_facecolor(BG)
     ax.set_facecolor(BG)
     ax.set_axis_off()

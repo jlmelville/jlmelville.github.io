@@ -34,11 +34,22 @@ function hideTip() {
   tipAnchor?.removeAttribute('aria-describedby');
   tipAnchor = undefined;
   tip.hidden = true;
+  previewPaper();
 }
 function showTip(anchor,p) {
   hideTip();
   tipAnchor = anchor;
-  tip.replaceChildren(node('strong',p.title),node('span',p.authors),node('span',p.publication + ' · ' + p.year,'tip-publication'));
+  const section = node('span',p.section+' · '+p.year,'tip-section');
+  section.style.setProperty('--section-color',points.get(p.id).getAttribute('fill'));
+  tip.replaceChildren(section,node('strong',p.title),node('span',p.authors),node('span',p.publication,'tip-publication'));
+  if (anchor.classList.contains('pin-label')) {
+    tip.append(node('span',p.id === seed.id ? 'Read starting paper details' : 'Read this comparison','tip-action'));
+  } else if (p.id !== seed.id && p.id !== neighbor) {
+    const match = currentRows().some(e => e.id === p.id);
+    if (match) previewPaper(p.id);
+    const action = match ? 'Compare with '+seed.cite : 'Start from this paper';
+    tip.append(node('span',action,'tip-action'));
+  }
   tip.hidden = false;
   anchor.setAttribute('aria-describedby',tip.id);
   const r = anchor.getBoundingClientRect();
@@ -60,23 +71,48 @@ function rankOnMap(id) {
   return new Map(order.map(([key],i) => [key,i+1]));
 }
 async function loadMap() {
-  const response = await fetch('map.svg?v=5');
+  const response = await fetch('map.svg?v=6');
   if (!response.ok) throw Error('Could not load the map');
   const svg = new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if (svg.localName !== 'svg') throw Error('Invalid map');
   map = document.importNode(svg,true);
   baseBox = map.getAttribute('viewBox').split(/\s+/).map(Number);
-  const colors = new Map();
+  const sections = new Map();
   for (const dot of map.querySelectorAll('circle[data-key]')) {
     points.set(dot.dataset.key,dot);
     dot.querySelector('title')?.remove();
-    colors.set(dot.dataset.section,dot.getAttribute('fill'));
+    const name = dot.dataset.section;
+    if (!sections.has(name)) sections.set(name,[]);
+    sections.get(name).push(dot);
   }
-  for (const [section,color] of [...colors].sort()) {
-    const li = node('li',section);
-    li.style.setProperty('--swatch',color);
-    el('map-key').querySelector('ul').append(li);
+  const key = el('map-key');
+  let highlighted;
+  function highlightSection(name) {
+    highlighted = name;
+    for (const [section,dots] of sections) {
+      for (const dot of dots) dot.classList.toggle('dimmed',Boolean(name) && section !== name);
+    }
+    for (const b of key.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.sectionName === name));
   }
+  const list = key.querySelector('ul');
+  for (const [section,dots] of [...sections].sort(([a],[b]) => a.localeCompare(b))) {
+    const li = node('li');
+    const b = button('',() => highlightSection(highlighted === section ? undefined : section));
+    b.dataset.sectionName = section;
+    b.setAttribute('aria-pressed','false');
+    b.style.setProperty('--swatch',dots[0].getAttribute('fill'));
+    b.append(node('span',section),node('span',String(dots.length),'section-count'));
+    b.setAttribute('aria-label',section+', '+dots.length+' papers');
+    li.append(b);
+    list.append(li);
+  }
+  key.addEventListener('toggle',() => { if (!key.open) highlightSection(); });
+  key.addEventListener('keydown',event => {
+    if (event.key === 'Escape') {
+      key.open = false;
+      key.querySelector('summary').focus();
+    }
+  });
   overlay = svgNode('g',{class:'overlay','aria-hidden':'true'});
   map.append(overlay);
   map.addEventListener('pointerover',event => {
@@ -135,11 +171,16 @@ function plot(rows) {
 }
 function previewPaper(id) {
   if (!overlay) return;
-  overlay.querySelector('.preview-ring')?.remove();
+  overlay.querySelector('.preview')?.remove();
   const p = points.get(id);
-  if (p) overlay.append(svgNode('circle',{
-    cx:p.cx.baseVal.value, cy:p.cy.baseVal.value, r:9, class:'preview-ring'
-  }));
+  if (!p || id === neighbor) return;
+  const a = points.get(seed.id);
+  const preview = svgNode('g',{class:'preview'});
+  preview.append(svgNode('line',{
+    x1:a.getAttribute('cx'), y1:a.getAttribute('cy'), x2:p.getAttribute('cx'), y2:p.getAttribute('cy'),
+    class:'preview-bridge'
+  }),svgNode('circle',{cx:p.getAttribute('cx'),cy:p.getAttribute('cy'),r:8.5,class:'preview-ring'}));
+  overlay.insertBefore(preview,overlay.querySelector('[data-key]'));
 }
 let pinLines = [];
 const pinLabels = ['start','selected'].map(kind => {
@@ -150,6 +191,7 @@ const pinLabels = ['start','selected'].map(kind => {
   },'pin-label pin-'+kind);
   const paper = () => kind === 'start' ? seed : papers.get(neighbor);
   label.addEventListener('pointerenter',event => { if (event.pointerType !== 'touch') showTip(label,paper()); });
+  label.addEventListener('focus',() => { if (label.matches(':focus-visible')) showTip(label,paper()); });
   label.addEventListener('pointerleave',hideTip);
   label.addEventListener('blur',hideTip);
   label.hidden = true;
@@ -305,7 +347,7 @@ function startAt(id,fromFinder=false) {
   if (fromFinder) focusStartingPaper();
 }
 function focusStartingPaper() {
-  const target = matchMedia('(max-width: 730px)').matches && map ? map : el('seed-title');
+  const target = matchMedia('(max-width: 860px)').matches && map ? map : el('seed-title');
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'nearest'});
 }
@@ -316,17 +358,28 @@ function fromURL() {
   else finder.hide();
 }
 function sharedRefs(edge) {
-  const detail = node('details',undefined,'shared-list');
-  detail.append(node('summary','See the shared references'));
-  const list = node('ul');
-  for (const id of edge.shared) {
-    const li = node('li');
-    li.append(link(referenceTitles[id] || 'OpenAlex work '+id,'https://openalex.org/'+id));
-    if (referenceFrequency[id]) li.append(' · cited by '+referenceFrequency[id]+' here');
-    list.append(li);
+  const refs = node('div',undefined,'reference-evidence');
+  refs.append(node('p',edge.count+' shared references','evidence-label'));
+  function citation(id) {
+    const row = node('li');
+    row.append(link(referenceTitles[id] || 'OpenAlex work '+id,'https://openalex.org/'+id));
+    if (referenceFrequency[id]) row.append(node('span','Cited by '+referenceFrequency[id]+' papers in this bibliography','ref-count'));
+    return row;
   }
-  detail.append(list);
-  return detail;
+  // The catalog orders these by contribution to reference similarity, highest first.
+  const first = node('ul');
+  first.append(citation(edge.shared[0]));
+  refs.append(first);
+  const remaining = edge.shared.slice(1);
+  if (remaining.length) {
+    const detail = node('details',undefined,'shared-list');
+    detail.append(node('summary',remaining.length+' more shared '+(remaining.length === 1 ? 'reference' : 'references')));
+    const list = node('ul');
+    for (const id of remaining) list.append(citation(id));
+    detail.append(list);
+    refs.append(detail);
+  }
+  return refs;
 }
 function evidence(edge,p) {
   const box = node('div',undefined,'evidence');
@@ -339,7 +392,7 @@ function evidence(edge,p) {
     terms.append(words);
     box.append(terms);
   }
-  if (edge.count) box.append(node('p','Both papers cite '+edge.count+' of the same works.','why'),sharedRefs(edge));
+  if (edge.count) box.append(sharedRefs(edge));
   const note = edges('checked').find(e => e.id === p.id)?.record;
   if (note) {
     box.append(node('p',note.evidence,'why'));
@@ -489,7 +542,8 @@ async function init() {
     url.searchParams.set('q',q);
     history.replaceState(history.state,'',url);
   });
-  el('map-count').textContent = papers.size+' papers · Title & abstract TF–IDF';
+  el('map-title').textContent = papers.size+' papers';
+  el('find-shortcut').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
   new ResizeObserver(() => { if (seed && map) positionLabels(); }).observe(el('map'));
   document.fonts.ready.then(() => { if (seed && map) positionLabels(); });
   const n = catalog.papers.filter(p => p.hasAbstract).length;
@@ -508,13 +562,14 @@ async function init() {
     note.hidden = !note.hidden;
     el('entry-toggle').setAttribute('aria-expanded',String(!note.hidden));
   };
-  const phone = matchMedia('(max-width: 730px)');
-  const placeSteps = () => {
+  const phone = matchMedia('(max-width: 860px)');
+  const placeControls = () => {
     const host = phone.matches ? el('mobile-steps') : document.querySelector('.neighbor-bar');
     host.append(el('steps'));
+    el(phone.matches ? 'mobile-modes' : 'reader-modes').append(el('neighbors-title'));
   };
-  phone.addEventListener('change',placeSteps);
-  placeSteps();
+  phone.addEventListener('change',placeControls);
+  placeControls();
   el('previous').onclick = () => stepNeighbor(-1);
   el('next').onclick = () => stepNeighbor(1);
   el('reset-map').onclick = () => setZoom(1);
@@ -523,7 +578,14 @@ async function init() {
   el('missing-texts').addEventListener('toggle',() => { if (el('missing-texts').open) showCoverage(); });
   if (location.hash === '#missing-texts') el('methods').open = el('missing-texts').open = true;
   window.addEventListener('popstate',fromURL);
-  window.addEventListener('keydown',event => { if (event.key === 'Escape') hideTip(); });
+  window.addEventListener('keydown',event => {
+    if (event.key === 'Escape') hideTip();
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (el('finder').open) el('query').select();
+      else el('open-search').click();
+    }
+  });
   window.addEventListener('scroll',hideTip,{passive:true});
   window.addEventListener('resize',hideTip);
   fromURL();

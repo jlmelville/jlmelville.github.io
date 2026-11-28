@@ -7,8 +7,8 @@
   <meta name="description" content="A UMAP of the neighbor embedding bibliography. Pick a paper to explore its neighbors or search the papers for a passage.">
   <title>Paper neighbors · James Melville</title>
   <link rel="stylesheet" href="../site/profile.css">
-  <link rel="stylesheet" href="explorer.css?v=5">
-  <script type="module" src="explorer.js?v=5"></script>
+  <link rel="stylesheet" href="explorer.css?v=6">
+  <script type="module" src="explorer.js?v=6"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the explorer</a>
@@ -24,8 +24,8 @@
       <div class="study">
         <figure class="atlas" aria-labelledby="map-title">
           <header class="map-head">
-            <div><h2 id="map-title">Bibliography map</h2><p id="map-count">TF–IDF of titles and abstracts</p></div>
-            <button id="open-search" class="find" type="button" disabled><i class="lens" aria-hidden="true"></i>Find a paper</button>
+            <div><h2 id="map-title">Bibliography map</h2><p id="map-count">UMAP of title and abstract TF–IDF</p></div>
+            <button id="open-search" class="find" type="button" aria-keyshortcuts="Meta+k Control+k" disabled><i class="lens" aria-hidden="true"></i>Find a paper <kbd id="find-shortcut" aria-hidden="true"></kbd></button>
           </header>
           <div class="map-field">
             <div id="map"></div>
@@ -35,11 +35,12 @@
             <div class="legend"><span><i class="mark start"></i><span class="legend-long">Starting paper</span><span class="legend-short">Start</span></span><span><i class="mark selected"></i>Neighbor</span><span><i class="mark other"></i><span class="legend-long">Other matches</span><span class="legend-short">Matches</span></span></div>
             <div class="zoom" role="group" aria-label="Map scale"><button id="farther" type="button" aria-label="Zoom out" disabled>−</button><button id="reset-map" type="button" aria-label="Reset map view" title="Reset map view" disabled>1×</button><button id="closer" type="button" aria-label="Zoom in" disabled>+</button></div>
           </figcaption>
+          <div id="mobile-modes"></div>
           <div class="mobile-comparison">
-            <a href="#neighbor-title"><span class="label"><i class="mark selected"></i>Read comparison ↓</span><strong id="map-neighbor"></strong></a>
             <div id="mobile-steps"></div>
+            <a href="#neighbor-title"><span class="label"><i class="mark selected"></i>Read comparison ↓</span><strong id="map-neighbor"></strong></a>
           </div>
-          <div class="map-foot"><p class="map-tip">Pick a dot to start or a ring to compare.</p><details id="map-key"><summary>Color key</summary><ul></ul></details></div>
+          <div class="map-foot"><p class="map-tip">Pick a dot to start or a ring to compare.</p><details id="map-key"><summary>Color key</summary><div class="key-panel"><p>Highlight a bibliography section</p><ul></ul></div></details></div>
         </figure>
         <section class="reader" aria-label="Paper and its neighbors">
           <header class="seed">
@@ -48,17 +49,23 @@
             <div class="seed-links"><a id="seed-link" hidden>Read paper ↗</a><button class="text-button" id="entry-toggle" type="button" aria-expanded="false" aria-controls="entry-note" hidden>Bibliography note</button></div>
             <div id="entry-note" hidden></div>
           </header>
-          <div id="neighbors-title" class="neighbor-head" tabindex="-1"><span class="sr-only">Compare neighbors by</span><div id="modes" role="group" aria-label="Highlight neighbors by"></div></div>
-          <p id="mode-help"></p>
-          <div class="neighbor-bar">
-            <h2 class="label"><i class="mark selected"></i>Selected neighbor</h2>
-            <a class="back-to-map" href="#map-title">Back to map ↑</a>
-            <div class="steps" id="steps" aria-label="Browse neighbors" role="group">
-              <button id="previous" type="button" aria-label="Previous neighbor">←</button><span id="neighbor-position"></span><button id="next" type="button" aria-label="Next neighbor">→</button>
+          <div id="reader-modes">
+            <div id="neighbors-title" class="neighbor-head" tabindex="-1">
+              <div class="mode-line"><span class="mode-label" id="mode-label">Compare by</span><div id="modes" role="group" aria-labelledby="mode-label" aria-describedby="mode-help"></div></div>
+              <p id="mode-help"></p>
             </div>
           </div>
-          <article id="comparison" aria-labelledby="neighbor-title"><h3 id="neighbor-title" tabindex="-1"></h3><div id="neighbor-cite"></div><div id="neighbor-evidence"></div></article>
-          <div class="list-wrap"><details id="all-neighbors"><summary>All neighbors</summary><ol id="neighbor-list" aria-label="Neighbor papers"></ol></details></div>
+          <div class="neighbor-sheet">
+            <div class="neighbor-bar">
+              <h2 class="label"><i class="mark selected"></i>Selected neighbor</h2>
+              <a class="back-to-map" href="#map-title">Back to map ↑</a>
+              <div class="steps" id="steps" aria-label="Browse neighbors" role="group">
+                <button id="previous" type="button" aria-label="Previous neighbor">←</button><span id="neighbor-position"></span><button id="next" type="button" aria-label="Next neighbor">→</button>
+              </div>
+            </div>
+            <article id="comparison" aria-labelledby="neighbor-title"><h3 id="neighbor-title" tabindex="-1"></h3><div id="neighbor-cite"></div><div id="neighbor-evidence"></div></article>
+            <div class="list-wrap"><details id="all-neighbors"><summary>All neighbors</summary><ol id="neighbor-list" aria-label="Neighbor papers"></ol></details></div>
+          </div>
           <span class="sr-only" id="selection-status" role="status"></span>
         </section>
       </div>
