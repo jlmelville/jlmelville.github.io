@@ -13,6 +13,14 @@
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1910.00204v2"
   },
+  "amir2013": {
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC4076922/unicode",
+    "format": "bioc",
+    "rights": "This file is available for text mining. It may also be used consistent with the principles of fair use under the copyright law.",
+    "rights_source": "PMC BioC license",
+    "sha256": "8596539c4700e4d84f56fbfa0437754814ddf9fd88dee1f636eca82c8a9ef83b",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4076922/"
+  },
   "arora2018": {
     "format": "pdf",
     "url": "https://proceedings.mlr.press/v75/arora18a/arora18a.pdf",
@@ -33,6 +41,13 @@
     "rights": "cc-by-nc",
     "rights_source": "OpenAlex location",
     "sha256": "7a455884cb5b4955ad51b54a6fed7e2d3a2d4cf28b50bf5b4d641f6d3927b5e0"
+  },
+  "belkin2003": {
+    "format": "pdf",
+    "ocr_sha256": "e3d15b6078f327a53370bb2c7c5a9b5dfe433547f243ad3f573a7ad1e5d4eb6b",
+    "sha256": "d7d9164e78eedc2d1378e4787c3fce7ca00fdcecc976c40d2ccc886c5049e559",
+    "url": "https://misha.belkin-wang.org/papers/LEM_NC_03.pdf",
+    "resume_at_page": 25
   },
   "belkina2019": {
     "format": "pdf",
@@ -62,6 +77,11 @@
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/2007.08902v4"
   },
+  "bunte2012": {
+    "format": "pdf",
+    "sha256": "a493f0c542b2903faed9402550a035b03a0ef6cc52d190485ed0a9ea776c32a3",
+    "url": "https://www.cs.rug.nl/~biehl/Preprints/Bunte-SNE.pdf"
+  },
   "cai2022": {
     "format": "pdf",
     "url": "https://arxiv.org/pdf/2105.07536v4",
@@ -90,6 +110,13 @@
     "rights": "© 2010 by the authors.",
     "rights_source": "PDF first page"
   },
+  "chan2018": {
+    "format": "pdf",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1807.11824v1",
+    "sha256": "5a56d6565dd6d2e3de9f3fc675f3674d00264445955d22e230f63b76fb5a6f40",
+    "url": "https://arxiv.org/pdf/1807.11824v1"
+  },
   "chari2023": {
     "format": "pdf",
     "url": "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011288&type=printable",
@@ -97,12 +124,36 @@
     "rights_source": "OpenAlex location",
     "sha256": "0e43c47fc20efd27e5d5c50951a5823f32238d9d38dfe6947af79e286dbcf876"
   },
+  "chen2009": {
+    "format": "pdf",
+    "sha256": "c62a75945762bfbb372fb83578c368be7c4fa33e71d820b4e8802648c75378f1",
+    "url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2012/04/Chen_Buja_jasa_2009.pdf"
+  },
   "cheng2024": {
     "format": "pdf",
     "url": "https://arxiv.org/pdf/2410.23212v3",
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "PDF metadata",
     "sha256": "c7a11728cd2388a53aea1983dfdc2f72b8a1df61546928020d0516f95d987362"
+  },
+  "cichocki2010": {
+    "format": "pdf",
+    "rights": "http://creativecommons.org/licenses/by/3.0/",
+    "rights_source": "PDF final page",
+    "sha256": "1aa4c01f9c74fedbe86767d9374902f78056c085ab3700fcfbfc910eb6cbb8c5",
+    "url": "https://mdpi-res.com/d_attachment/entropy/entropy-12-01532/article_deploy/entropy-12-01532.pdf"
+  },
+  "cichocki2011": {
+    "format": "pdf",
+    "rights": "http://creativecommons.org/licenses/by/3.0/",
+    "rights_source": "PDF final page",
+    "sha256": "bc4609d92a4170139fd5472404f8c8afae03f058ee3b4e9649401119d2259568",
+    "url": "https://mdpi-res.com/d_attachment/entropy/entropy-13-00134/article_deploy/entropy-13-00134.pdf"
+  },
+  "coifman2006": {
+    "format": "pdf",
+    "sha256": "1a2872909fa227183c93078b822f2746627d6898f9cef6393f22dcd24c9726f7",
+    "url": "https://www.math.wustl.edu/~victor/classes/pmf/Lafon06.pdf"
   },
   "cook2007": {
     "format": "pdf",
@@ -123,12 +174,24 @@
     "rights_source": "OpenAlex location",
     "sha256": "59cf58f1b39653f39434947dff7590155b13c5589ff37dbb2f59a21da30a4c88"
   },
+  "damrich2023": {
+    "format": "pdf",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/2206.01816v2",
+    "sha256": "7fe06f0d4e3f9dd20e80e404a45ff717dd5c015ebeed514ac08f623c3b050042",
+    "url": "https://arxiv.org/pdf/2206.01816v2"
+  },
   "damrich2026": {
     "format": "pdf",
     "url": "https://arxiv.org/pdf/2611.28985v1",
     "rights": "http://creativecommons.org/licenses/by/4.0/",
     "rights_source": "PDF metadata",
     "sha256": "1580dda9530877441a48cba5493a8f9103309db03e8efcc688021d47ad805cf2"
+  },
+  "davis2006": {
+    "format": "pdf",
+    "sha256": "d338a7f33f49f34be0d6d2227e944ad6151a82fa96dc4c1e50aa7c89ba8cef78",
+    "url": "https://lirias.kuleuven.be/retrieve/4d31f86a-d811-4938-87c7-a8bb4441aa6c"
   },
   "debodt2018-bh": {
     "format": "pdf",
@@ -139,6 +202,11 @@
     "format": "pdf",
     "url": "https://www.esann.org/sites/default/files/proceedings/legacy/es2018-185.pdf",
     "sha256": "a6af46780ba8ded82631825547cee239f69812a9fd455d147ce97dc54ce9af24"
+  },
+  "debodt2022": {
+    "format": "pdf",
+    "sha256": "efcc5c9c97609455d0d87b2088bb14a9f7a4ba8ac4e9b1bc42a18eb93c60dd16",
+    "url": "https://research.dial.uclouvain.be/server/api/core/bitstreams/0b49614b-c5a8-4868-94f4-b02b14e1b200/content"
   },
   "debodt2025": {
     "format": "pdf",
@@ -160,6 +228,16 @@
     "rights": "cc-by",
     "rights_source": "OpenAlex location",
     "sha256": "670494c3c1db2faf8821aade1bc0e612a28c73303c433500bd8153394e8d0074"
+  },
+  "demartines1997": {
+    "format": "pdf",
+    "sha256": "1d30fb851e270eabb46687397fd02d3feb7d11668931d5214f3f920bb87c8990",
+    "url": "http://demartines.com/papers/ieeetnn.pdf"
+  },
+  "deridder2003": {
+    "format": "pdf",
+    "sha256": "9fbbd900d3ed8206f244dc368599466386ed6489d77520a6f7f1c995a36550df",
+    "url": "https://bmva-archive.org.uk/bmvc/2003/papers/105/paper105.pdf"
   },
   "dong2011": {
     "format": "pdf",
@@ -189,6 +267,13 @@
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1812.09869v1"
   },
+  "garriga2024": {
+    "format": "pdf",
+    "rights": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PDF metadata",
+    "sha256": "48e9a2f440c793aad772803f2cc813ef45d7e9963b8ae2b4ab34d600a0ad6f39",
+    "url": "https://iopscience.iop.org/article/10.1088/2632-2153/ad6fea/pdf"
+  },
   "gerber2007": {
     "format": "pdf",
     "url": "https://publications.sci.utah.edu/publications/gerber07/Gerber_ICML2007.pdf",
@@ -215,6 +300,11 @@
     "rights_source": "OpenAlex location",
     "sha256": "c94eb22b810cd1e7ccadabac00a6f488ee4e306d6c94e18a13d037880dc73d1f"
   },
+  "gove2022": {
+    "format": "pdf",
+    "sha256": "c0a1570df9105562766ec7d07b4b8d9349ec194acc3b7432743843581585da8e",
+    "url": "https://osf.io/6t5ax/download"
+  },
   "granata2016": {
     "format": "pdf",
     "url": "https://www.nature.com/articles/srep31377.pdf",
@@ -229,12 +319,27 @@
     "rights_source": "OpenAlex location",
     "sha256": "58cadf857a3124de02336c0b23c3e1e5fe1a513e502851d07a7f65b9b04e94c9"
   },
+  "hakkinen2020": {
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC7755412/unicode",
+    "format": "bioc",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "PMC BioC license",
+    "sha256": "f497b65dcaaae7dbb2be6d4a2f0fdda68cd21e7aec391a9556ac7a795baff947",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7755412/"
+  },
   "hamilton2026": {
     "format": "pdf",
     "url": "https://www.biorxiv.org/content/10.1101/689851v8.full.pdf",
     "rights": "CC BY-NC-ND 4.0",
     "rights_source": "PDF first page",
     "sha256": "1bb27c2b115f8ef6ad1a254e0cdda8ffbf4db0bdfb1d4e0fb1e162dd74f88029"
+  },
+  "hardy2009": {
+    "format": "pdf",
+    "rights": "Copyright © 2009 Elsevier B.V. All rights reserved.",
+    "rights_source": "PDF metadata",
+    "sha256": "c2ad65398eaaa2f692e7f53f5178c6bb521198d407a8334962c09f91117c6ad4",
+    "url": "https://www.ks.uiuc.edu/Publications/Papers/PDF/HARD2009/HARD2009.pdf"
   },
   "heiser2020": {
     "format": "bioc",
@@ -274,6 +379,14 @@
     "sha256": "60218d2222c542fc7a28a8a318f114a80e3ccca5b4b0130700d782c6d578ba82",
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1811.01247v1"
+  },
+  "jacobs1988": {
+    "format": "pdf",
+    "ocr_sha256": "df7ee1c36a4d8cc51924676eafddc9fa6dc5dcae43529290f700cd6600976ca0",
+    "rights": "Copyright © 1988 Pergamon Press plc",
+    "rights_source": "PDF first page",
+    "sha256": "c606d90e8a93c75e9a0f0d95f0cf3c984c0c8ddc4e8a11eb40b1003dcf5011fc",
+    "url": "https://www2.bcs.rochester.edu/sites/robbie/jacobs.nn88.pdf"
   },
   "jeon2022": {
     "format": "pdf",
@@ -378,6 +491,13 @@
     "rights": "© 2010 Elsevier B.V. All rights reserved.",
     "rights_source": "PDF first page"
   },
+  "lee2011": {
+    "url": "https://perso.uclouvain.be/michel.verleysen/papers/iccs11jl.pdf",
+    "format": "pdf",
+    "sha256": "abe454a2d0460d7b600da34165f68b4278ebd215aded4a557f6618efa920150c",
+    "rights": "© 2011 Published by Elsevier Ltd.",
+    "rights_source": "PDF first page"
+  },
   "lee2013": {
     "format": "pdf",
     "url": "https://sites.uclouvain.be/DRedVis/NeuCom_art_2013_JL.pdf",
@@ -385,10 +505,24 @@
     "rights": "© 2013 Elsevier B.V. All rights reserved.",
     "rights_source": "PDF first page"
   },
+  "lee2014": {
+    "format": "pdf",
+    "url": "https://doi.org/10.1109/CIDM.2014.7008663",
+    "page_one": 163,
+    "publisher_landing": true,
+    "sha256": "99e0df641c396fba59cbd4bb92dbe2d015b539293e2d314f92219c89ed47ac91"
+  },
   "lee2014-multiscale": {
     "format": "pdf",
     "url": "https://www.esann.org/sites/default/files/proceedings/legacy/es2014-64.pdf",
     "sha256": "9b3d4e2236b80697a0906499e539ab4588a586e061d45c8249bf41fa6c88bd3d"
+  },
+  "lee2015": {
+    "format": "pdf",
+    "url": "https://doi.org/10.1016/j.neucom.2014.12.095",
+    "page_one": 246,
+    "publisher_landing": true,
+    "sha256": "64b02c52e606efaf990a246f6c6a86d0492776f044fb24a5ef310e31d9bbf2ef"
   },
   "levina2004": {
     "format": "pdf",
@@ -431,12 +565,59 @@
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1609.01977v2"
   },
+  "ma2026": {
+    "url": "https://arxiv.org/pdf/2506.22228v2",
+    "format": "pdf",
+    "sha256": "6e77314dd49a6d3aea594d6f70bf285b3bb2d9bc50c293708289c8b45526e8ac",
+    "rights": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "rights_source": "PDF metadata"
+  },
+  "mackay2005": {
+    "url": "https://www.inference.org.uk/mackay/dimension/",
+    "format": "html",
+    "sha256": "9c633a8cab18fbc418cbe33449996dea4442d3aa2251d700611e2fa1aa370eb2",
+    "article": "body"
+  },
   "mcinnes2018": {
     "format": "pdf",
     "url": "https://arxiv.org/pdf/1802.03426v3",
     "sha256": "45ca6cfcd08d5808ab20b5cf53364d2b2d5ab19dca95a594f54af515a15421c3",
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1802.03426v3"
+  },
+  "mcinnes2018-software": {
+    "url": "https://joss.theoj.org/papers/10.21105/joss.00861.pdf",
+    "format": "pdf",
+    "sha256": "f6119914907035ade40bc369f5bcb5ae33da64689f1bd35ff032c86d844143d2",
+    "rights": "CC BY 4.0",
+    "rights_source": "PDF first page"
+  },
+  "moon2019": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7073148/",
+    "format": "bioc",
+    "sha256": "793f14c57b0b702d4c8aa7f826367202f7c4a5e364231bc9d62a9de6088d4774",
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC7073148/unicode",
+    "rights": "Text mining under PMC manuscript conditions",
+    "rights_source": "PMC BioC license statement"
+  },
+  "narayan2015": {
+    "url": "https://proceedings.mlr.press/v37/narayan15.pdf",
+    "format": "pdf",
+    "sha256": "f45b331fb37da6834a2fcb4fe254f61d966934ff63b7e3a5f781feb26ddbd4c7"
+  },
+  "narayan2021": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8195812/",
+    "format": "bioc",
+    "sha256": "3850c3c4a2e14496ce43e29ea32f35fbc2a5f3c9cb151fcd023c122c737c621e",
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC8195812/unicode",
+    "rights": "Academic research text mining under publisher conditions",
+    "rights_source": "PMC BioC license statement"
+  },
+  "nesterov1983": {
+    "url": "https://hengshuaiyao.github.io/papers/nesterov83.pdf",
+    "format": "pdf",
+    "sha256": "8b5da1937780c84f070c966bd856faa45f37ca531d1eb3dfe7b110aabaa2f5b6",
+    "ocr_sha256": "a927ae09e55212d3f1a105f4eb05684a30c83fcc9996ae1613f796c3f20a5397"
   },
   "nickel2017": {
     "format": "pdf",
@@ -451,6 +632,29 @@
     "sha256": "a29825d309efb17dc5e3dc6c9610a7510975f67a63f37b3463b89dbde4b2b001",
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1204.3982v1"
+  },
+  "olah2014": {
+    "url": "https://colah.github.io/posts/2014-10-Visualizing-MNIST/",
+    "format": "html",
+    "sha256": "5e51121dacd97997cce5f53d6730653ed2536a75c54f153697fdefba93d3fc97",
+    "article": "div#body"
+  },
+  "peel2000": {
+    "url": "https://people.smp.uq.edu.au/GeoffMcLachlan/pm_sc00.pdf",
+    "format": "pdf",
+    "sha256": "388a48987fcb19b1636ae8c274cee7c98addc6b79f9d32c1be0ca806c48313ce"
+  },
+  "pesin1993": {
+    "url": "https://www.yakovpesin.com/papers/P-correlation-dimension.pdf",
+    "format": "pdf",
+    "sha256": "7149229f9df44c77423d86157d2a2563cda9639fd5efc1db12a629a936ab227f"
+  },
+  "pezzotti2016": {
+    "url": "https://nicola17.github.io/publications/2016_hsne/preprint.pdf",
+    "format": "pdf",
+    "sha256": "633b43cc630f5f4a8cc7d860d00bb3d865b46b5a73adb5ab8631ba5eb6ff00d3",
+    "rights": "© 2016 The Author(s). Computer Graphics Forum © 2016 The Eurographics Association and John Wiley & Sons Ltd.",
+    "rights_source": "PDF first page"
   },
   "pezzotti2017": {
     "format": "pdf",
@@ -487,6 +691,13 @@
     "rights_source": "PDF metadata",
     "sha256": "7127002d1a0c969f6829372138e943a9be2d57de3045e50058498e416ce4315d"
   },
+  "priam2018": {
+    "url": "https://www.scitepress.org/Papers/2018/66843/66843.pdf",
+    "format": "pdf",
+    "sha256": "ed026f6d4b67feca3a76d991a9648fb0f51de3fc81d67829cfa5ab030774b84c",
+    "rights": "© 2018 SCITEPRESS – Science and Technology Publications, Lda. All rights reserved.",
+    "rights_source": "PDF first page"
+  },
   "radovanovic2010": {
     "format": "pdf",
     "url": "https://www.jmlr.org/papers/volume11/radovanovic10a/radovanovic10a.pdf",
@@ -506,6 +717,11 @@
     "sha256": "e008b2b034cdb14264e5c62ad9cfedf571710c603b1a6692147cdae51b641b74",
     "rights": "© 2012 by the authors.",
     "rights_source": "PDF first page"
+  },
+  "schubert2017": {
+    "url": "https://web.archive.org/web/20260415152343id_/https://ds.ifi.uni-heidelberg.de/files/Team/eschubert/publications/SISAP17-itSNE-authorcopy.pdf",
+    "format": "pdf",
+    "sha256": "8125efb9617a026352ffee36f14672d21914fb26a6bfc3a51117ac9e6027010a"
   },
   "skrodzki2024": {
     "format": "pdf",
@@ -528,12 +744,36 @@
     "rights": "http://arxiv.org/licenses/assumed-1991-2003/",
     "rights_source": "https://arxiv.org/abs/astro-ph/0505010v1"
   },
+  "strickert2012": {
+    "format": "pdf",
+    "url": "https://personen.fiw.thws.de/schleif/mlr/mlr_03_2012.pdf",
+    "sha256": "617fc2fed692272afa7bf92b65e3b16f5b861a02c84c49e7cdc06dc1fb4929b0",
+    "pdf_pages": [
+      68,
+      72
+    ]
+  },
+  "su2016": {
+    "format": "pdf",
+    "url": "https://www.jmlr.org/papers/volume17/15-084/15-084.pdf",
+    "sha256": "067fa38b2b5ed14ea25cd86aabe5df956cbb670461e4c64579013a8b43c82128"
+  },
+  "sun2014": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v32/suna14.pdf",
+    "sha256": "7d4ef649618294cbdf79e1b5ff4a182d33432d8a5bc98c8311b51a135dbd3e5c"
+  },
   "sun2023": {
     "format": "pdf",
     "url": "https://www.biorxiv.org/content/biorxiv/early/2022/05/29/2022.05.27.493785.full.pdf",
     "rights": "cc-by",
     "rights_source": "OpenAlex location",
     "sha256": "90e917af33ca42819e5dafbd9c469ac922d5164ecff1c89c006a14d5888dfb4f"
+  },
+  "sutskever2013": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v28/sutskever13.pdf",
+    "sha256": "0ffbc02e2ce6ddcb50705615389829896b700289548be4afacd9a57903e1a1c9"
   },
   "tang2016": {
     "format": "pdf",
@@ -547,6 +787,16 @@
     "url": "https://graphics.stanford.edu/courses/cs233-22-spring/ReferencedPapers/isomap.pdf",
     "starts_at": "A Global Geometric Framework",
     "sha256": "c0719f540456f5f897c7f939c35019314884310b88b06052dac0a031ce1fb950"
+  },
+  "vanassel2023": {
+    "format": "pdf",
+    "url": "https://papers.nips.cc/paper_files/paper/2023/file/8b54ecd9823fff6d37e61ece8f87e534-Paper-Conference.pdf",
+    "sha256": "5d9b68e5711c38137838891c0e4e4234a1bfd5f200034815defce81ba6fe2165"
+  },
+  "vandermaaten2008": {
+    "format": "pdf",
+    "url": "https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf",
+    "sha256": "f05922e427639a08cb5214cc4ef314689ecf2d87333cb5050003323d7631017f"
   },
   "vandermaaten2009": {
     "format": "pdf",
@@ -574,6 +824,11 @@
     "rights_source": "OpenAlex location",
     "sha256": "3b8ddac0cd880e6085173beda50337613358b05ea3b05c4994475d0dbca29d0a"
   },
+  "vandermaaten2012-triplets": {
+    "format": "pdf",
+    "url": "https://lvdmaaten.github.io/ste/Stochastic_Triplet_Embedding_files/PID2449611.pdf",
+    "sha256": "8ffd458ae7cfa9de8cdf24645962012ab6dd31985e1df7eaa4aad8bbceac4020"
+  },
   "vandermaaten2013": {
     "format": "pdf",
     "url": "https://arxiv.org/pdf/1301.3342v2",
@@ -581,12 +836,32 @@
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1301.3342v2"
   },
+  "vandermaaten2014": {
+    "format": "pdf",
+    "url": "https://www.jmlr.org/papers/volume15/vandermaaten14a/vandermaaten14a.pdf",
+    "sha256": "9e78f67a615b8468fb4094c16d10ca0b27b68c009565c4dc4469a5c7c07abca8"
+  },
   "vanderuit2022": {
     "format": "pdf",
     "url": "https://eprints.whiterose.ac.uk/id/eprint/179727/1/paper.pdf",
     "sha256": "115afcf7484f7d06de9ec8d9507e4edb728b3573b30c7b4c0ff0c7913390ef2a",
     "rights": "© 2021 IEEE. Personal use and uses permitted by copyright law. See repository license statement.",
     "rights_source": "PDF first page"
+  },
+  "venna2001": {
+    "format": "pdf",
+    "url": "https://aaltodoc.aalto.fi/server/api/core/bitstreams/ea846e6b-7ce9-4ee7-b631-732c7f63f28c/content",
+    "sha256": "920ebb81f349a2a76a1cd7c58668d99dc3d1417a424359497059a11535943480",
+    "ocr_sha256": "bfbdd0c4fea40fefc3986367f052bbfef4617de7b7af270461bc1bfa4e871a03",
+    "pdf_pages": [
+      2,
+      8
+    ]
+  },
+  "venna2010": {
+    "format": "pdf",
+    "url": "https://www.jmlr.org/papers/volume11/venna10a/venna10a.pdf",
+    "sha256": "13293db7a80da30a076b505103da904b3fbbc10903b23f7acb639af5cfcd4c75"
   },
   "vladymyrov2012": {
     "format": "pdf",
@@ -623,6 +898,20 @@
     "rights_source": "PDF metadata",
     "sha256": "4c3c6513c60b3c7017f72066346af080dc90daa31437600d899bda58e0ca23e8"
   },
+  "wangberg2022": {
+    "format": "bioc",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9660178/",
+    "sha256": "b25b9b08b13825c7859581f53b22c754a17cffc73dc1a52ef6ec478c03c814e6",
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC9660178/unicode",
+    "rights": "CC BY 4.0",
+    "rights_source": "PMC BioC license statement"
+  },
+  "wattenberg2016": {
+    "format": "html",
+    "url": "https://distill.pub/2016/misread-tsne/",
+    "sha256": "fc0fc797b11ef2bd4cf74aeeb296a07f74bb91b557b4b8ec0af5df75ce441c7d",
+    "article": "dt-article"
+  },
   "xia2024": {
     "format": "pdf",
     "url": "https://www.nature.com/articles/s41467-024-45891-y.pdf",
@@ -634,6 +923,21 @@
     "format": "pdf",
     "url": "https://proceedings.neurips.cc/paper_files/paper/2009/file/2291d2ec3b3048d1a6f86c2c4591b7e0-Paper.pdf",
     "sha256": "4a54247483504401c167850a918787c6f24b5f64457d78cd1cc2ca2169938dda"
+  },
+  "yang2013": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v28/yang13b.pdf",
+    "sha256": "7a49d3c13ec6caeeba371bfd3c441dd4789f35a5133ea2615e630e63012f6974"
+  },
+  "yang2014": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v32/yange14.pdf",
+    "sha256": "b4fb9763ce2410f484fcf9762ef3744927f092719ae99476a489f0fe0db9a1ef"
+  },
+  "yang2015": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v38/yang15a.pdf",
+    "sha256": "650baf30aa5e1df3819335c6c39d966b306b378e226b38d7fb325c4eba181db7"
   },
   "yang2023": {
     "format": "pdf",

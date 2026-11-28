@@ -107,10 +107,11 @@ function renderComparison(edge) {
   const target = papers.get(edge.id);
   const label = node('span', undefined, 'section-label');
   label.append(node('i', '', 'key-dot neighbor-dot'), document.createTextNode('Why this neighbor?'));
-  const title = node('h3', cite(target));
+  const title = node('h3', target.title);
+  const byline = node('p', target.authors + ' · ' + target.year, 'citation');
   const text = node('p', undefined, 'why');
   const sources = node('div', undefined, 'sources');
-  panel.append(label, title, text);
+  panel.append(label, byline, title, text);
   if (state.mode === 'checked') {
     text.textContent = edge.record.evidence;
     for (const s of edge.record.sources) sources.append(link(s.label + ' ↗', s.url));
@@ -213,13 +214,12 @@ function highlight() {
   if (b) {
     const [bx,by] = xy(b);
     overlay.append(svgNode('line',{x1:ax,y1:ay,x2:bx,y2:by,class:'bridge'}));
+    const diamond = svgNode('path',{d:'M 0 -12 L 12 0 L 0 12 L -12 0 Z',
+      transform:'translate(' + bx + ' ' + by + ')',class:'neighbor-marker'});
+    overlay.append(diamond);
   }
-  for (const [point,name] of [[b,'neighbor-ring'],[a,'seed-ring']]) {
-    if (!point) continue;
-    const [cx,cy] = xy(point);
-    const r = parseFloat(point.getAttribute('r')) + 3;
-    for (const cls of ['ring-under',name]) overlay.append(svgNode('circle',{cx,cy,r,class:cls}));
-  }
+  overlay.append(svgNode('circle',{cx:ax,cy:ay,r:6.6,class:'seed-marker'}));
+  overlay.append(svgNode('circle',{cx:ax,cy:ay,r:2,class:'seed-center'}));
   adjustZoom();
 }
 function adjustZoom() {
@@ -303,13 +303,28 @@ async function ensureIndex() {
     indexRequest = readJSON('search-index.json').then(data => {
       index = data;
       index.meanLength = data.units.reduce((sum,u) => sum+u[3],0)/data.units.length;
-      setCoverage(Object.keys(data.sources).length);
+      setCoverage(data.sources);
       showPaperCoverage();
     }).catch(e => { indexRequest = null; throw e; });
   }
   return indexRequest;
 }
-function setCoverage(n) {
+function setCoverage(sources) {
+  const n = Object.keys(sources).length;
+  const missing = [...papers.values()].filter(p => !sources[p.id]);
+  const details = el('missing-texts');
+  details.hidden = !missing.length;
+  details.querySelector('summary').textContent = 'Title and author search only · ' + missing.length + ' papers';
+  const list = details.querySelector('ul');
+  for (const p of missing) {
+    const item = node('li');
+    item.append(link(cite(p) + ' — ' + p.title, '?paper=' + encodeURIComponent(p.id)));
+    list.append(item);
+  }
+  if (location.hash === '#missing-texts') {
+    details.closest('.methods').open = true;
+    details.open = true;
+  }
   el('coverage').textContent = 'Search covers ' + n + ' of ' + papers.size + ' papers. All the words must occur on the same indexed page or passage. The index stores word counts and source locations. Follow a result to read the original text.';
 }
 function showPaperCoverage() {

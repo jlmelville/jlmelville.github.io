@@ -34,7 +34,20 @@ case = next(c for c in checked if c["a"] == "damrich2026" and c["b"] == "lee2013
 assert any(s["url"].endswith("#page=12") for s in case["sources"])
 
 index = read("search-index.json")
-assert set(index["sources"]) <= papers.keys()
+manifest = json.loads((ROOT.parent / "tools/bibliography/search-sources.json").read_text())
+assert set(index["sources"]) == set(manifest) <= papers.keys()
+for term, key, label, fragment in [
+    ("fragmented", "lee2014", "p. 169 (publisher)", ""),
+    ("objects", "lee2015", "p. 257 (publisher)", ""),
+    ("frey", "chen2009", "p. 9", "#page=9"),
+    ("trustworthiness", "venna2001", "p. 6", "#page=6"),
+    ("variances", "narayan2021", "Fig. 2", "#F2"),
+]:
+    expected = [key, manifest[key]["url"] + fragment, label]
+    assert any(index["units"][i][:3] == expected for i in index["terms"][term][::2]), expected
+assert {u[2] for u in index["units"] if u[0] == "strickert2012"} == {
+    f"p. {page}" for page in range(68, 73)
+}
 matches = set(index["terms"]["isotonic"][::2]) & set(index["terms"]["regression"][::2])
 locations = {(index["units"][i][0], index["units"][i][1]) for i in matches}
 for page in (10, 12):

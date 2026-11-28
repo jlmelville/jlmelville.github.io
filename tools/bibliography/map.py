@@ -27,14 +27,14 @@ from umap import UMAP
 BG = "#f8f6f0"
 INK = "#35433e"
 COLORS = {
-    "Embedding Methods": "#3d7670",
-    "Scaling up": "#a25f45",
-    "Reading and comparing maps": "#76688b",
-    "Optimization": "#a17637",
-    "Evaluation": "#54738b",
-    "Perplexity": "#7d8050",
-    "Costs and divergences": "#9b617d",
-    "Multiscale Embedding": "#637c58",
+    "Embedding Methods": "#13796e",
+    "Scaling up": "#bd512b",
+    "Reading and comparing maps": "#7352a0",
+    "Optimization": "#ad790a",
+    "Evaluation": "#3478aa",
+    "Perplexity": "#785038",
+    "Costs and divergences": "#bb4880",
+    "Multiscale Embedding": "#598438",
 }
 # These are individual landmarks, so a label always points at the named paper.
 LANDMARKS = {

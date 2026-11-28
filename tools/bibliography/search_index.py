@@ -1,7 +1,7 @@
-"""Build the browser's word-count index from a private cache of PDFs and BioC XML.
+"""Build the browser's word-count index from a private cache of PDFs, BioC XML and HTML.
 
 Usage: python3 search_index.py CACHE --output ../../bibliography/search-index.json
-Name each downloaded file KEY.pdf or KEY.xml using the keys in search-sources.json.
+Name each downloaded file KEY.pdf, KEY.xml or KEY.html using the keys in search-sources.json.
 For a BioC record, 'download' is the extraction API and 'url' is the reading copy.
 The optional rights fields record the source's license or copyright notice.
 A missing field means the manifest does not establish a license. Check the
@@ -18,6 +18,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 from xml.etree import ElementTree
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 DASHES = str.maketrans({c: "-" for c in "‐‑‒–—−"})
@@ -43,18 +44,30 @@ def terms(text):
 
 
 def pdf_units(path, source):
-    raw = subprocess.run(
-        ["pdftotext", "-q", "-raw", "-enc", "UTF-8", str(path), "-"],
-        check=True, stdout=subprocess.PIPE, encoding="utf-8",
-    ).stdout
+    if "ocr_sha256" in source:
+        sidecar = path.with_suffix(".ocr.txt").read_bytes()
+        if hashlib.sha256(sidecar).hexdigest() != source["ocr_sha256"]:
+            raise ValueError(f"OCR text differs from manifest: {path.stem}")
+        raw = sidecar.decode("utf-8")
+    else:
+        raw = subprocess.run(
+            ["pdftotext", "-q", "-raw", "-enc", "UTF-8", str(path), "-"],
+            check=True, stdout=subprocess.PIPE, encoding="utf-8",
+        ).stdout
     if source.get("starts_at"):
         # The Science reprints share a physical page with the preceding paper.
         start = raw.index(source["starts_at"])
         raw = "\f" * raw[:start].count("\f") + raw[start:]
     pages = [part.strip().splitlines() for part in raw.rstrip("\f").split("\f")]
+    first, last = source.get("pdf_pages", (1, len(pages)))
+    if not 1 <= first <= last <= len(pages):
+        raise ValueError(f"Invalid PDF page range: {path.stem}")
+    pages = pages[first - 1:last]
     margins = Counter(line.strip() for page in pages for line in set(page[:4] + page[-4:]))
     in_references = False
-    for number, lines in enumerate(pages, 1):
+    for number, lines in enumerate(pages, first):
+        if number == source.get("resume_at_page"):
+            in_references = False
         body = []
         for i, line in enumerate(lines):
             line = line.strip()
@@ -71,12 +84,17 @@ def pdf_units(path, source):
             body.append(line)
         counts = terms("\n".join(body))
         if counts:
-            yield source["url"] + f"#page={number}", f"p. {number}", counts
+            if source.get("publisher_landing"):
+                printed = source["page_one"] + number - 1
+                yield source["url"], f"p. {printed} (publisher)", counts
+            else:
+                yield source["url"] + f"#page={number}", f"p. {number}", counts
 
 
 SECTION_NAMES = {
     "ABSTRACT": "Abstract", "INTRO": "Introduction", "RESULTS": "Results",
     "DISCUSS": "Discussion", "METHODS": "Methods", "SUPPL": "Supplement",
+    "CONCL": "Conclusions", "CASE": "Case report",
 }
 
 
@@ -90,10 +108,11 @@ def bioc_units(path, source):
             label = SECTION_NAMES[section]
         elif section in {"FIG", "TABLE"} and "caption" in meta.get("type", ""):
             ident = meta.get("id", "")
-            if not re.fullmatch(r"[FT]\d+", ident):
+            match = re.fullmatch(r"(?:[\w-]+-)?(?:fig(?:ure)?|tab(?:le)?|[ft])(\d+)", ident, re.I)
+            if not match:
                 continue
             fragment = "#" + ident
-            label = ("Fig. " if section == "FIG" else "Table ") + ident[1:]
+            label = ("Fig. " if section == "FIG" else "Table ") + match[1]
         else:
             continue
         counts = terms(passage.findtext("text", ""))
@@ -101,6 +120,37 @@ def bioc_units(path, source):
     for (locator, label), counts in groups.items():
         if counts:
             yield locator, label, counts
+
+
+def html_units(path, source):
+    from bs4 import BeautifulSoup
+
+    doc = BeautifulSoup(path.read_bytes(), "html.parser")
+    article = doc.select_one(source["article"])
+    if article is None:
+        raise ValueError(f"Article element missing: {path.stem}")
+    for tag in article.select("script, style, nav, .info, .footnotes"):
+        tag.decompose()
+    url = source["url"]
+    locator, label, counts = url, "Article", Counter()
+    for part in article.select("h2, h3, p, figcaption, td"):
+        if part.find_parent(["p", "td", "figcaption"]):
+            continue
+        text = " ".join(part.stripped_strings)
+        if part.name in {"h2", "h3"}:
+            if text.lower() in {"acknowledgements", "acknowledgments", "references"}:
+                break
+            if not part.get("id") and part.get("class"):
+                continue
+            if counts:
+                yield locator, label, counts
+            fragment = part.get("id") or ":~:text=" + quote(text, safe="")
+            locator, counts = url + "#" + fragment, Counter()
+            number = re.match(r"^(\d+)\. ", text)
+            label = "§" + number[1] if number else text
+        counts.update(terms(text))
+    if counts:
+        yield locator, label, counts
 
 
 def main():
@@ -112,11 +162,11 @@ def main():
     manifest = json.loads(args.manifest.read_text())
     sources, units, postings = {}, [], defaultdict(list)
     for key, source in sorted(manifest.items()):
-        is_pdf = source["format"] == "pdf"
-        path = args.cache / f"{key}.{'pdf' if is_pdf else 'xml'}"
+        extension, reader = {"pdf": ("pdf", pdf_units), "bioc": ("xml", bioc_units),
+                             "html": ("html", html_units)}[source["format"]]
+        path = args.cache / f"{key}.{extension}"
         if hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
             raise ValueError(f"Source version differs from manifest: {path.name}")
-        reader = pdf_units if is_pdf else bioc_units
         start = len(units)
         for locator, label, counts in reader(path, source):
             unit = len(units)
@@ -126,7 +176,7 @@ def main():
         if len(units) == start:
             raise ValueError(f"No searchable material for {key}")
         sources[key] = {
-            "url": source["url"], "kind": "pdf" if is_pdf else "html",
+            "url": source["url"], "kind": "pdf" if extension == "pdf" and not source.get("publisher_landing") else "html",
             "units": len(units) - start,
         }
     # Insertion order could otherwise reveal the order in which rare words appeared.

@@ -126,5 +126,69 @@
         "url": "https://doi.org/10.1016/j.patter.2024.100968"
       }
     ]
+  },
+  {
+    "a": "lee2014",
+    "b": "liu2025",
+    "relation": "Where did the gap in the map come from?",
+    "evidence": "Lee and Verleysen sample a sphere uniformly. In Fig. 3, t-SNE breaks its surface into pieces. Liu and colleagues get a split even on a Swiss roll, which can be unrolled into the plane. In Fig. 7b they perturb one input point at a time. The points most sensitive to the perturbation pick out the split.",
+    "sources": [
+      {
+        "label": "Lee & Verleysen · Fig. 3, p. 168 (publisher)",
+        "url": "https://doi.org/10.1109/CIDM.2014.7008663"
+      },
+      {
+        "label": "Liu et al. · Fig. 7",
+        "url": "https://www.nature.com/articles/s41467-025-60434-9#Fig7"
+      }
+    ]
+  },
+  {
+    "a": "lee2015",
+    "b": "hinton2002",
+    "relation": "Two ways to use more than one neighborhood size",
+    "evidence": "Hinton and Roweis tried changing perplexity during optimization. Lee and colleagues ask what happens if several neighborhood widths also contribute to the final objective. Table 3 separates the two choices for JSE on COIL-20. The neighborhood-preservation score rises from 61.4 to 66.2 with staged optimization alone, to 68.8 with multiscale similarities alone, and to 71.5 with both.",
+    "sources": [
+      {
+        "label": "Lee et al. · Table 3, p. 257 (publisher)",
+        "url": "https://doi.org/10.1016/j.neucom.2014.12.095"
+      },
+      {
+        "label": "Hinton & Roweis · §6, PDF p. 7",
+        "url": "https://proceedings.neurips.cc/paper_files/paper/2002/file/6150ccc6069bea6b5716254057a194ef-Paper.pdf#page=7"
+      }
+    ]
+  },
+  {
+    "a": "chen2009",
+    "b": "roweis2000",
+    "relation": "Two paths through the Frey faces",
+    "evidence": "Roweis and Saul trace a path across their map and show the faces along it. Chen and Buja join consecutive frames in six embeddings of the same footage. In their local MDS map the lines trace four transitions between smiling and serious faces.",
+    "sources": [
+      {
+        "label": "Chen & Buja · Fig. 7, PDF p. 9",
+        "url": "https://faculty.wharton.upenn.edu/wp-content/uploads/2012/04/Chen_Buja_jasa_2009.pdf#page=9"
+      },
+      {
+        "label": "Roweis & Saul · Fig. 3, PDF p. 2",
+        "url": "https://www.cs.toronto.edu/~hinton/csc2535/readings/lle.pdf#page=2"
+      }
+    ]
+  },
+  {
+    "a": "wattenberg2016",
+    "b": "narayan2021",
+    "relation": "What happened to the difference in cluster size?",
+    "evidence": "Wattenberg and colleagues draw samples from two Gaussian clusters with different spreads. In t-SNE the clusters look about the same size. Narayan and colleagues vary the spread and the sampling rate separately. Figure 2 shows what happens to each difference in t-SNE and UMAP, and how much of it their density-preserving versions recover.",
+    "sources": [
+      {
+        "label": "Wattenberg et al. · §2, cluster sizes",
+        "url": "https://distill.pub/2016/misread-tsne/#figures-03"
+      },
+      {
+        "label": "Narayan et al. · Fig. 2a–b",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8195812/#F2"
+      }
+    ]
   }
 ]

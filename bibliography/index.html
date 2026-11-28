@@ -37,11 +37,11 @@
       </section>
       <div class="study">
         <figure aria-labelledby="map-title">
-          <div class="map-head"><div><h2 id="map-title">Map of the bibliography</h2><span id="map-count"></span></div>
+          <div class="map-head"><div><h2 id="map-title">Map of the bibliography</h2><span id="map-count"></span><p class="map-method">UMAP of word use in titles and abstracts</p></div>
             <div class="zoom" role="group" aria-label="Map scale"><button type="button" id="closer" aria-label="Zoom in on the starting paper">+</button><button type="button" id="farther" aria-label="Zoom out">−</button><button type="button" id="fit">Fit</button></div>
           </div>
           <div id="map" aria-label="Select a paper on the map or use the starting paper menu above"></div>
-          <figcaption><span><i class="key-dot start-dot"></i>Starting paper</span><span><i class="key-dot neighbor-dot"></i>Neighbor</span><details id="map-key"><summary>Color key</summary><ul></ul></details><span class="map-tip">Select a dot to start there.</span></figcaption>
+          <figcaption><div class="selection-key"><span><i class="key-dot start-dot"></i>Starting paper</span><span><i class="key-dot neighbor-dot"></i>Neighbor</span><span class="map-tip">Select a dot to start there.</span></div><div id="map-key"><strong>Bibliography sections</strong><ul></ul></div></figcaption>
         </figure>
         <section class="reader" aria-label="Selected paper and connection">
           <div class="paper-head"><span class="section-label"><i class="key-dot start-dot"></i>Starting paper</span>
@@ -59,9 +59,10 @@
       </section>
       <details class="methods">
         <summary>About the map, search and data</summary>
-        <p>The map puts papers with similar title and abstract vocabulary near each other using TF-IDF and UMAP. Where an abstract is missing, the title supplies the words. Color follows the bibliography sections and the contours show the density of papers on this map. DataMapPlot places the labels. Selecting a neighbor draws a line between the two papers even when they land far apart.</p>
+        <p>Each paper supplies the words in its title and, where available, its abstract. We weight those words with TF–IDF and calculate cosine distances between papers. Two-dimensional UMAP uses those distances to place the dots (15 neighbors, minimum distance 0.1, random seed 42). DataMapPlot renders the map and places the labels. Color marks the bibliography section. Contours show the density of dots on this map. Full-text search and shared references use separate data.</p>
         <p>The reference comparison counts works both papers cite and discounts references that turn up everywhere. A checked connection has an explanation and a source on each side. The topic comparison uses the headings in the annotated bibliography.</p>
         <p id="coverage">Text search covers the papers listed in the search index. All query words must occur on the same indexed page or passage. Links open the indexed version at its page or section when available.</p>
+        <details id="missing-texts" hidden><summary></summary><ul></ul></details>
         <div class="downloads"><a href="papers.json">Paper and neighbor records</a><a href="connections.json">Checked connections</a><a href="search-index.json">Search index</a><a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a></div>
       </details>
     </main>
