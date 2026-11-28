@@ -7,8 +7,8 @@
   <meta name="description" content="A UMAP of the neighbor embedding bibliography. Pick a paper to explore its neighbors or search the papers for a passage.">
   <title>Paper neighbors · James Melville</title>
   <link rel="stylesheet" href="../site/profile.css">
-  <link rel="stylesheet" href="explorer.css?v=4">
-  <script type="module" src="explorer.js?v=4"></script>
+  <link rel="stylesheet" href="explorer.css?v=5">
+  <script type="module" src="explorer.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the explorer</a>
@@ -23,37 +23,50 @@
       <p id="error" role="alert" hidden></p>
       <div class="study">
         <figure class="atlas" aria-labelledby="map-title">
-          <header class="map-head"><div><h2 id="map-title">Bibliography map</h2><p id="map-count">UMAP of titles and abstracts</p></div>
+          <header class="map-head">
+            <div><h2 id="map-title">Bibliography map</h2><p id="map-count">TF–IDF of titles and abstracts</p></div>
             <button id="open-search" class="find" type="button" disabled><i class="lens" aria-hidden="true"></i>Find a paper</button>
           </header>
           <div class="map-field">
-            <div id="map" aria-label="Map of the bibliography"></div>
-
+            <div id="map"></div>
+            <div id="pin-labels"></div>
           </div>
           <figcaption>
-            <div class="legend"><span><i class="mark start"></i>Starting paper</span><span><i class="mark selected"></i>Neighbor</span><span><i class="mark other"></i>Other matches</span></div>
-            <details id="map-key"><summary>Section colors</summary><ul></ul></details>
-            <div class="zoom" role="group" aria-label="Map scale"><button id="farther" type="button" aria-label="Zoom out" title="Zoom out" disabled>−</button><button id="closer" type="button" aria-label="Zoom in on the starting paper" title="Zoom in on the starting paper" disabled>+</button></div>
+            <div class="legend"><span><i class="mark start"></i><span class="legend-long">Starting paper</span><span class="legend-short">Start</span></span><span><i class="mark selected"></i>Neighbor</span><span><i class="mark other"></i><span class="legend-long">Other matches</span><span class="legend-short">Matches</span></span></div>
+            <div class="zoom" role="group" aria-label="Map scale"><button id="farther" type="button" aria-label="Zoom out" disabled>−</button><button id="reset-map" type="button" aria-label="Reset map view" title="Reset map view" disabled>1×</button><button id="closer" type="button" aria-label="Zoom in" disabled>+</button></div>
           </figcaption>
-          <p class="map-tip">Start from any dot or use Find a paper. Choose a <a href="#neighbors-title">neighbor</a> to see why it turned up.</p>
+          <div class="mobile-comparison">
+            <a href="#neighbor-title"><span class="label"><i class="mark selected"></i>Read comparison ↓</span><strong id="map-neighbor"></strong></a>
+            <div id="mobile-steps"></div>
+          </div>
+          <div class="map-foot"><p class="map-tip">Pick a dot to start or a ring to compare.</p><details id="map-key"><summary>Color key</summary><ul></ul></details></div>
         </figure>
         <section class="reader" aria-label="Paper and its neighbors">
           <header class="seed">
             <p class="label"><i class="mark start"></i>Starting paper</p>
-            <h2 id="seed-title">Loading papers…</h2><p id="seed-cite"></p>
+            <h2 id="seed-title">Loading papers…</h2><div id="seed-cite"></div>
             <div class="seed-links"><a id="seed-link" hidden>Read paper ↗</a><button class="text-button" id="entry-toggle" type="button" aria-expanded="false" aria-controls="entry-note" hidden>Bibliography note</button></div>
             <div id="entry-note" hidden></div>
           </header>
-          <div class="neighbor-head"><h2 id="neighbors-title" tabindex="-1">Neighbors</h2><div id="modes" role="group" aria-label="Highlight neighbors by"></div></div>
+          <div id="neighbors-title" class="neighbor-head" tabindex="-1"><span class="sr-only">Compare neighbors by</span><div id="modes" role="group" aria-label="Highlight neighbors by"></div></div>
           <p id="mode-help"></p>
-          <ol id="neighbor-list" aria-label="Neighbor papers"></ol>
+          <div class="neighbor-bar">
+            <h2 class="label"><i class="mark selected"></i>Selected neighbor</h2>
+            <a class="back-to-map" href="#map-title">Back to map ↑</a>
+            <div class="steps" id="steps" aria-label="Browse neighbors" role="group">
+              <button id="previous" type="button" aria-label="Previous neighbor">←</button><span id="neighbor-position"></span><button id="next" type="button" aria-label="Next neighbor">→</button>
+            </div>
+          </div>
+          <article id="comparison" aria-labelledby="neighbor-title"><h3 id="neighbor-title" tabindex="-1"></h3><div id="neighbor-cite"></div><div id="neighbor-evidence"></div></article>
+          <div class="list-wrap"><details id="all-neighbors"><summary>All neighbors</summary><ol id="neighbor-list" aria-label="Neighbor papers"></ol></details></div>
+          <span class="sr-only" id="selection-status" role="status"></span>
         </section>
       </div>
       <details id="methods" class="methods">
         <summary>How the map works</summary>
         <div class="method-copy">
-          <p>I count words in each title and its available abstract. TF–IDF gives a word more weight if it recurs in one paper and less if it turns up everywhere. UMAP takes the cosine distances between those word vectors (15 neighbors, minimum distance 0.1, seed 42). Leland McInnes’s <a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a> draws the result.</p>
-          <p><strong>Wording</strong> gives the eight closest papers before projection. A paper can rank highly even when its dot is halfway across the map. <strong>References</strong> compares OpenAlex citation lists by cosine similarity, giving rare citations more weight. Each match shares at least two references. <strong>Notes</strong> links passages or figures I’ve checked in both papers.</p>
+          <p>I count words in each title and its available abstract. TF–IDF gives a word more weight if it recurs in one paper and less if it turns up everywhere. UMAP takes the cosine distances between those word vectors (15 neighbors, minimum distance 0.1, seed 42). Leland McInnes’s <a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a> draws the result. The contour lines show where papers are more densely packed in the projection. Choosing a different comparison changes the highlighted neighbors and leaves every dot in place.</p>
+          <p><strong>Wording</strong> gives the eight closest papers before projection. A paper can rank highly even when its dot is halfway across the map. <strong>References</strong> compares OpenAlex citation lists by cosine similarity, giving rare citations more weight. Each match shares at least two references. <strong>Reading notes</strong> links passages or figures I’ve checked in both papers.</p>
           <p><strong>Find a paper</strong> searches titles and authors, and can search the indexed full text. Each word in a passage query must occur on the same page or in the same section. BM25 ranks the passages, and each result links back to the source.</p>
           <p id="coverage-text"></p>
           <details id="missing-texts"><summary>Works without indexed full text</summary><ul></ul></details>
@@ -65,7 +78,7 @@
   <dialog id="finder" aria-labelledby="finder-title">
     <header class="finder-head"><h2 id="finder-title">Find a paper</h2><button type="button" id="close-search" aria-label="Close search">×</button></header>
     <form id="search-form"><label class="sr-only" for="query">Paper title, author, or words from a passage</label>
-      <div class="query-box"><i class="lens" aria-hidden="true"></i><input id="query" type="search" autocomplete="off" placeholder="Title, author or phrase" autofocus></div>
+      <div class="query-box"><i class="lens" aria-hidden="true"></i><input id="query" type="search" autocomplete="off" placeholder="Title, author or passage words" autofocus></div>
       <div class="query-actions"><p class="finder-hint">Titles and authors match as you type.</p><button type="submit" id="passage-submit" class="text-button" disabled>Search full text <span aria-hidden="true">↵</span></button></div>
     </form>
     <div class="finder-body"><div id="passages"></div><div id="catalog-results"></div></div>

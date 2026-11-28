@@ -24,17 +24,17 @@ from umap import UMAP
 
 from catalog import add_word_neighbors, save_json, word_counts, word_space
 
-BG = "#f8f6f0"
-INK = "#35433e"
+BG = "#102735"
+INK = "#dae6df"
 COLORS = {
-    "Embedding Methods": "#13796e",
-    "Scaling up": "#bd512b",
-    "Reading and comparing maps": "#7352a0",
-    "Optimization": "#ad790a",
-    "Evaluation": "#3478aa",
-    "Perplexity": "#785038",
-    "Costs and divergences": "#bb4880",
-    "Multiscale Embedding": "#598438",
+    "Embedding Methods": "#74cdb4",
+    "Scaling up": "#fa956f",
+    "Reading and comparing maps": "#c0a0ee",
+    "Optimization": "#e9c16c",
+    "Evaluation": "#84b9ee",
+    "Perplexity": "#caa798",
+    "Costs and divergences": "#ed8dbc",
+    "Multiscale Embedding": "#b1d77d",
 }
 # These are individual landmarks, so a label always points at the named paper.
 LANDMARKS = {
@@ -153,7 +153,7 @@ def main():
         xy[[ids.index(k) for k in landmarks]], np.ones(len(landmarks)),
         figsize=(10, 6), dpi=72, font_family="STIXGeneral", font_weight=400,
         label_font_size=12, label_margin_factor=1.08, label_text_colors=INK,
-        label_arrow_colors="#92958a", arrowprops={"lw": 0.65},
+        label_arrow_colors="#748d95", arrowprops={"lw": 0.65},
         force_matplotlib=True, use_system_fonts=True, add_glow=False,
         point_size=46, alpha=1,
     )
@@ -167,9 +167,9 @@ def main():
     density = density.reshape(grid_x.shape)
     levels = density.max() * np.array([0.14, 0.32, 0.55, 0.78, 1.01])
     ax.contourf(grid_x, grid_y, density, levels=levels, zorder=-2,
-                colors=["#f1f0e7", "#eeeee3", "#e9ebde", "#e4e8db"])
-    ax.contour(grid_x, grid_y, density, levels=levels[:-1], zorder=-1,
-               colors="#b6beb0", linewidths=0.6)
+                colors=["#132e3b", "#173541", "#193d47", "#1c4650"])
+    ax.contour(grid_x, grid_y, density, levels=density.max() * np.arange(0.10, 1, 0.075),
+               zorder=-1, colors="#33525c", linewidths=0.55)
     fig.set_facecolor(BG)
     ax.set_facecolor(BG)
     ax.set_axis_off()

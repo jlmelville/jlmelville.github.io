@@ -1,17 +1,27 @@
-import {button, createFinder, link, loadIndex, node, readJSON} from './finder.js?v=4';
+import {button, createFinder, link, loadIndex, node, readJSON} from './finder.js?v=5';
 
 const el = id => document.getElementById(id);
 const modes = {
-  words: ['Wording','Ranked by title and abstract wording. Even a close match can land across the map.'],
-  references: ['References','Ranked by shared references. Less common citations count for more. The dots stay in place.'],
-  checked: ['Notes','I’ve linked a passage or figure in each paper so you can check the connection.']
+  words: ['Wording','Closest in title and abstract wording, before projection.'],
+  references: ['References','Ranked by shared references, with more weight on rare citations.'],
+  checked: ['Reading notes','A passage or figure from each paper explains the connection.']
 };
 const papers = new Map();
 const checked = new Map();
 const points = new Map();
 let referenceTitles, referenceFrequency, finder, map, overlay, baseBox;
-let seed, mode, neighbor, linked, expanded, mapOrder, zoom = 1;
-const citation = p => p.authors + ' · ' + p.publication + ' · ' + p.year;
+let seed, mode, neighbor, linked, mapOrder, zoom = 1;
+function showCitation(host,p) {
+  // Long collaborations get the same one-line citation until the reader asks for all authors.
+  const authors = p.authors.split(', ');
+  if (authors.length <= 4) {
+    host.replaceChildren(node('p',p.authors+' · '+p.year),node('p',p.publication,'venue'));
+  } else {
+    const names = node('details',undefined,'author-list');
+    names.append(node('summary',p.cite+' · '+p.year+' · '+authors.length+' authors'),node('p',p.authors));
+    host.replaceChildren(names,node('p',p.publication,'venue'));
+  }
+}
 const edges = key => key === 'checked' ? checked.get(seed.id) || [] : seed.neighbors[key] || [];
 
 const tip = node('div',undefined,'paper-tooltip');
@@ -50,7 +60,7 @@ function rankOnMap(id) {
   return new Map(order.map(([key],i) => [key,i+1]));
 }
 async function loadMap() {
-  const response = await fetch('map.svg');
+  const response = await fetch('map.svg?v=5');
   if (!response.ok) throw Error('Could not load the map');
   const svg = new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement;
   if (svg.localName !== 'svg') throw Error('Invalid map');
@@ -74,7 +84,9 @@ async function loadMap() {
     if (dot && papers.has(dot.dataset.key) && event.pointerType !== 'touch') showTip(dot,papers.get(dot.dataset.key));
   });
   map.addEventListener('pointerout',hideTip);
+  const wasDragged = enablePanning(map);
   map.addEventListener('click',event => {
+    if (wasDragged()) return;
     let dot = event.target.closest('[data-key]');
     if (!dot && event.pointerType === 'touch') {
       const transform = map.getScreenCTM();
@@ -85,14 +97,30 @@ async function loadMap() {
         if (distance < nearest) { nearest = distance; dot = point; }
       }
     }
-    if (dot && papers.has(dot.dataset.key)) startAt(dot.dataset.key);
+    if (!dot || !papers.has(dot.dataset.key)) return;
+    if (currentRows().some(edge => edge.id === dot.dataset.key)) selectNeighbor(dot.dataset.key);
+    else if (dot.dataset.key !== seed.id) startAt(dot.dataset.key);
   });
   el('map').replaceChildren(map);
+  map.setAttribute('tabindex','0');
+  map.setAttribute('role','group');
+  map.setAttribute('aria-label','Paper map. Left and right arrows browse neighbors. Enter starts from the selected neighbor.');
+  map.addEventListener('keydown',event => {
+    if (!seed) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      stepNeighbor(event.key === 'ArrowRight' ? 1 : -1);
+    } else if (event.key === 'Enter' && neighbor) {
+      event.preventDefault();
+      startAt(neighbor);
+    }
+  });
 }
 function plot(rows) {
   if (!map) return;
   hideTip();
-  overlay.replaceChildren();
+  pinLines = ['start','selected'].map(kind => svgNode('line',{class:'pin-leader line-'+kind}));
+  overlay.replaceChildren(...pinLines);
   const a = points.get(seed.id), b = points.get(neighbor);
   if (!a) return;
   const cx = a.cx.baseVal.value, cy = a.cy.baseVal.value;
@@ -103,7 +131,7 @@ function plot(rows) {
   }
   if (b) overlay.append(svgNode('path',{d:'M 0 -6.8 L 6.8 0 L 0 6.8 L -6.8 0 Z',transform:'translate('+b.cx.baseVal.value+' '+b.cy.baseVal.value+')',class:'neighbor-marker','data-key':neighbor}));
   overlay.append(svgNode('circle',{cx,cy,r:6.6,class:'seed-marker','data-key':seed.id}),svgNode('circle',{cx,cy,r:2,class:'seed-center'}));
-  setZoom(zoom);
+  positionLabels();
 }
 function previewPaper(id) {
   if (!overlay) return;
@@ -113,22 +141,126 @@ function previewPaper(id) {
     cx:p.cx.baseVal.value, cy:p.cy.baseVal.value, r:9, class:'preview-ring'
   }));
 }
+let pinLines = [];
+const pinLabels = ['start','selected'].map(kind => {
+  const label = button('',() => {
+    const title = el(kind === 'start' ? 'seed-title' : 'neighbor-title');
+    title.focus({preventScroll:true});
+    title.scrollIntoView({block:'nearest'});
+  },'pin-label pin-'+kind);
+  const paper = () => kind === 'start' ? seed : papers.get(neighbor);
+  label.addEventListener('pointerenter',event => { if (event.pointerType !== 'touch') showTip(label,paper()); });
+  label.addEventListener('pointerleave',hideTip);
+  label.addEventListener('blur',hideTip);
+  label.hidden = true;
+  el('pin-labels').append(label);
+  return label;
+});
+function positionLabels() {
+  const frame = el('map').getBoundingClientRect();
+  const taken = [];
+  const pins = [seed.id,neighbor].map(key => points.get(key)?.getBoundingClientRect());
+  const landmarks = [...map.querySelectorAll('text')];
+  const landmarkBoxes = landmarks.map(label => label.getBoundingClientRect());
+  const markers = [...overlay.querySelectorAll('[data-key]')].map(marker => marker.getBoundingClientRect());
+  const overlap = (a,b) => Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))
+    * Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+  for (const [i,id] of [seed.id,neighbor].entries()) {
+    const label = pinLabels[i], pin = pins[i];
+    if (!pin) { label.hidden = true; continue; }
+    const x = (pin.left+pin.right)/2, y = (pin.top+pin.bottom)/2;
+    label.hidden = x<frame.left || x>frame.right || y<frame.top || y>frame.bottom;
+    const leader = pinLines[i];
+    if (leader) leader.style.display = label.hidden ? 'none' : '';
+    if (label.hidden) continue;
+    const p = papers.get(id);
+    const name = frame.width < 500 ? p.cite : p.cite+' · '+p.year;
+    if (label.textContent !== name) {
+      label.textContent = name;
+    }
+    label.setAttribute('aria-label','Read '+(i ? 'neighbor' : 'starting paper')+' details for '+p.title);
+    const w = label.offsetWidth, h = label.offsetHeight;
+    // Find a short leader that clears the other pin, its name, and the fixed landmarks.
+    let best, cost = Infinity;
+    const other = pins[1-i];
+    const distance = (px,py,r) => Math.hypot(Math.max(0,r.left-px,px-r.right),Math.max(0,r.top-py,py-r.bottom));
+    for (const gap of [8,22,36]) {
+      const positions = [[gap,-h/2],[-w-gap,-h/2],[-w/2,-h-gap],[-w/2,gap],
+        [gap,-h-gap],[-w-gap,-h-gap],[gap,gap],[-w-gap,gap]];
+      for (const [dx,dy] of positions) {
+        const left = Math.max(frame.left+4,Math.min(frame.right-w-4,x+dx));
+        const top = Math.max(frame.top+4,Math.min(frame.bottom-h-4,y+dy));
+        const rect = {left,top,right:left+w,bottom:top+h};
+        const pad = {left:left-3,top:top-3,right:rect.right+3,bottom:rect.bottom+3};
+        const covered = boxes => boxes.reduce((sum,box) => sum+overlap(pad,box),0);
+        const length = distance(x,y,rect);
+        const ambiguous = other ? Math.max(0,length+3-distance((other.left+other.right)/2,(other.top+other.bottom)/2,rect)) : 0;
+        const score = 1000*covered(taken) + 100*covered(markers) + 10*covered(landmarkBoxes) + 4*ambiguous + length;
+        if (score < cost) { best = rect; cost = score; }
+      }
+    }
+    label.style.left = (best.left-frame.left)+'px';
+    label.style.top = (best.top-frame.top)+'px';
+    if (leader) {
+      const ex = Math.max(best.left,Math.min(best.right,x)), ey = Math.max(best.top,Math.min(best.bottom,y));
+      const end = new DOMPoint(ex,ey).matrixTransform(map.getScreenCTM().inverse());
+      const point = points.get(id);
+      for (const [attr,value] of Object.entries({x1:point.getAttribute('cx'),y1:point.getAttribute('cy'),x2:end.x,y2:end.y})) leader.setAttribute(attr,value);
+    }
+    taken.push(best);
+  }
+  for (const [i,label] of landmarks.entries()) {
+    label.style.visibility = taken.some(rect => overlap(rect,landmarkBoxes[i])>0) ? 'hidden' : '';
+  }
+}
+function setView(left,top,w,h) {
+  const [x,y,width,height] = baseBox;
+  left = Math.max(x,Math.min(left,x+width-w));
+  top = Math.max(y,Math.min(top,y+height-h));
+  map.setAttribute('viewBox',[left,top,w,h].join(' '));
+  positionLabels();
+}
+function enablePanning(svg) {
+  let press, dragged = false;
+  svg.addEventListener('pointerdown',event => {
+    dragged = false;
+    if (zoom === 1 || !event.isPrimary || event.button !== 0) return;
+    const box = svg.viewBox.baseVal;
+    press = {id:event.pointerId,x:event.clientX,y:event.clientY,left:box.x,top:box.y,w:box.width,h:box.height,scale:svg.getScreenCTM().a};
+  });
+  svg.addEventListener('pointermove',event => {
+    if (!press || press.id !== event.pointerId) return;
+    const dx = event.clientX-press.x, dy = event.clientY-press.y;
+    if (!dragged && Math.hypot(dx,dy) < 5) return;
+    if (!dragged) svg.setPointerCapture(event.pointerId);
+    dragged = true;
+    hideTip();
+    setView(press.left-dx/press.scale,press.top-dy/press.scale,press.w,press.h);
+  });
+  const end = () => { press = undefined; };
+  svg.addEventListener('pointerup',end);
+  svg.addEventListener('pointercancel',end);
+  svg.addEventListener('pointerleave',() => { if (!dragged) end(); });
+  return () => dragged;
+}
 function setZoom(value) {
   if (!map) return;
   zoom = value;
-  const [x,y,w,h] = baseBox;
+  const [, , w,h] = baseBox;
   const dot = points.get(seed.id);
   const width = w/zoom, height = h/zoom;
-  const left = Math.max(x,Math.min(dot.cx.baseVal.value-width/2,x+w-width));
-  const top = Math.max(y,Math.min(dot.cy.baseVal.value-height/2,y+h-height));
-  map.setAttribute('viewBox',[left,top,width,height].join(' '));
+  setView(dot.cx.baseVal.value-width/2,dot.cy.baseVal.value-height/2,width,height);
+  map.classList.toggle('zoomed',zoom>1);
   el('closer').disabled = zoom >= 4;
   el('farther').disabled = zoom <= 1;
+  el('reset-map').disabled = zoom <= 1;
+  el('reset-map').textContent = zoom+'×';
   hideTip();
 }
 
-function save(method) {
+function save(method,clearAnchor=false) {
   const url = new URL(location.href);
+  if (clearAnchor) url.hash = '';
   url.searchParams.delete('layout');
   url.searchParams.delete('q');
   url.searchParams.set('paper',seed.id);
@@ -148,10 +280,9 @@ function chooseSeed(id,by,other) {
   linked = papers.has(other) && other !== seed.id && !edges(mode).some(e => e.id === other);
   if (linked) mode = 'words';
   neighbor = (linked || edges(mode).some(e => e.id === other)) ? other : edges(mode)[0]?.id;
-  expanded = true;
   mapOrder = rankOnMap(seed.id);
   el('seed-title').textContent = seed.title;
-  el('seed-cite').textContent = citation(seed);
+  showCitation(el('seed-cite'),seed);
   el('seed-link').href = seed.url;
   el('seed-link').hidden = false;
   const note = el('entry-note');
@@ -165,15 +296,18 @@ function chooseSeed(id,by,other) {
   for (const source of seed.noteLinks || []) sources.append(link(source.label,source.url));
   note.append(sources);
   renderNeighbors();
+  setZoom(zoom);
 }
 function startAt(id,fromFinder=false) {
   finder.hide();
   chooseSeed(id,mode);
-  save(fromFinder ? 'replaceState' : 'pushState');
-  if (fromFinder) {
-    el('seed-title').focus({preventScroll:true});
-    el('seed-title').scrollIntoView({block:'nearest'});
-  }
+  save(fromFinder ? 'replaceState' : 'pushState',true);
+  if (fromFinder) focusStartingPaper();
+}
+function focusStartingPaper() {
+  const target = matchMedia('(max-width: 730px)').matches && map ? map : el('seed-title');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'nearest'});
 }
 function fromURL() {
   const url = new URL(location.href);
@@ -197,7 +331,14 @@ function sharedRefs(edge) {
 function evidence(edge,p) {
   const box = node('div',undefined,'evidence');
   box.id = 'evidence-'+p.id;
-  if (edge.terms) box.append(node('p','The strongest matching words are '+edge.terms.join(', ')+'.','why'));
+  if (edge.terms) {
+    const terms = node('div',undefined,'shared-words');
+    terms.append(node('span','Strongest shared words','evidence-label'));
+    const words = node('ul');
+    for (const term of edge.terms) words.append(node('li',term));
+    terms.append(words);
+    box.append(terms);
+  }
   if (edge.count) box.append(node('p','Both papers cite '+edge.count+' of the same works.','why'),sharedRefs(edge));
   const note = edges('checked').find(e => e.id === p.id)?.record;
   if (note) {
@@ -207,19 +348,81 @@ function evidence(edge,p) {
     box.append(sources);
   }
   const wordRank = seed.wordRanks[p.position], mapRank = mapOrder.get(p.id);
-  const ranks = ['Wording rank '+wordRank];
-  if (mapRank) ranks.push('Map rank '+mapRank);
+  const ranks = ['Ranked '+wordRank+' by wording'];
+  if (mapRank) ranks.push(mapRank+' by distance on the map');
   box.append(node('p',ranks.join(' · '),'ranks'));
   const actions = node('div',undefined,'paper-links');
-  actions.append(link('Read paper ↗',p.url),button('Start here →',() => {
+  actions.append(link('Read paper ↗',p.url),button('Explore from here →',() => {
     startAt(p.id);
-    el('seed-title').focus({preventScroll:true});
-    el('seed-title').scrollIntoView({block:'nearest'});
+    focusStartingPaper();
   },'advance'));
   box.append(actions);
   return box;
 }
-function renderNeighbors(focusId) {
+function currentRows() {
+  return linked ? [{id:neighbor},...edges(mode)] : edges(mode);
+}
+function selectNeighbor(id) {
+  if (id !== neighbor) {
+    neighbor = id;
+    linked = false;
+    save('pushState');
+  }
+  renderSelection();
+}
+function stepNeighbor(direction) {
+  const rows = currentRows();
+  const next = rows[rows.findIndex(e => e.id === neighbor)+direction];
+  if (next) selectNeighbor(next.id);
+}
+function renderSelection() {
+  const rows = currentRows();
+  const i = rows.findIndex(edge => edge.id === neighbor);
+  const edge = rows[i];
+  el('previous').disabled = i <= 0;
+  el('next').disabled = i < 0 || i >= rows.length-1;
+  el('neighbor-position').textContent = edge ? (i+1)+' / '+rows.length : '0 / 0';
+  const selected = papers.get(neighbor);
+  el('neighbor-title').textContent = selected?.title || 'No matches';
+  el('map-neighbor').textContent = selected?.title || 'No matches';
+  el('neighbor-cite').replaceChildren();
+  el('neighbor-evidence').replaceChildren();
+  if (selected && edge) {
+    showCitation(el('neighbor-cite'),selected);
+    el('neighbor-evidence').append(evidence(edge,selected));
+    el('selection-status').textContent = seed.cite+' ('+seed.year+'), neighbor '+(i+1)+' of '+rows.length+': '+selected.title;
+  }
+  const list = el('neighbor-list');
+  const frag = document.createDocumentFragment();
+  for (const [rank,match] of rows.entries()) {
+    const p = papers.get(match.id);
+    const active = p.id === neighbor;
+    const li = node('li',undefined,active ? 'neighbor active' : 'neighbor');
+    const b = button('',() => {
+      selectNeighbor(p.id);
+      el('all-neighbors').open = false;
+      el('neighbor-title').focus({preventScroll:true});
+      el('neighbor-title').scrollIntoView({block:'nearest'});
+    },'row');
+    b.dataset.id = p.id;
+    b.setAttribute('aria-current',String(active));
+    b.addEventListener('pointerenter',event => { if (event.pointerType === 'mouse') previewPaper(p.id); });
+    b.addEventListener('pointerleave',() => previewPaper());
+    b.addEventListener('focus',() => previewPaper(p.id));
+    b.addEventListener('blur',() => previewPaper());
+    const identity = node('span');
+    identity.append(node('span',p.title,'title'),node('span',p.cite+' · '+p.year,'byline'));
+    b.append(node('span',String(rank+1),'ord'),identity);
+    li.append(b);
+    frag.append(li);
+  }
+  list.replaceChildren(frag);
+  el('all-neighbors').querySelector('summary').textContent = 'All '+rows.length+' neighbors';
+  el('mode-help').textContent = linked ? 'Your linked pair, followed by the closest wording matches.' : modes[mode][1];
+  for (const b of el('modes').children) b.setAttribute('aria-pressed',String(!linked && mode === b.dataset.mode));
+  plot(rows);
+}
+function renderNeighbors() {
   const group = el('modes');
   group.replaceChildren();
   for (const [key,[label]] of Object.entries(modes)) {
@@ -228,49 +431,14 @@ function renderNeighbors(focusId) {
       mode = key;
       linked = false;
       if (!edges(key).some(e => e.id === neighbor)) neighbor = edges(key)[0].id;
-      expanded = true;
       save('pushState');
-      renderNeighbors();
-      group.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      renderSelection();
     });
-    b.setAttribute('aria-pressed',String(!linked && mode === key));
+    b.dataset.mode = key;
     group.append(b);
   }
-  const rows = linked ? [{id:neighbor},...edges(mode)] : edges(mode);
-  el('mode-help').textContent = linked ? 'Your linked pair, followed by the closest wording matches.' : modes[mode][1];
-  const list = el('neighbor-list');
-  const frag = document.createDocumentFragment();
-  for (const [i,edge] of rows.entries()) {
-    const p = papers.get(edge.id), active = p.id === neighbor;
-    const li = node('li',undefined,active ? 'neighbor active' : 'neighbor');
-    const b = button('',() => {
-      expanded = neighbor !== p.id || !expanded;
-      neighbor = p.id;
-      if (linked && i > 0) linked = false;
-      save('pushState');
-      renderNeighbors(p.id);
-      document.activeElement.scrollIntoView({block:'nearest'});
-    },'row');
-    b.dataset.id = p.id;
-    b.addEventListener('pointerenter',event => { if (event.pointerType === 'mouse') previewPaper(p.id); });
-    b.addEventListener('pointerleave',() => previewPaper());
-    b.addEventListener('focus',() => { if (b.matches(':focus-visible')) previewPaper(p.id); });
-    b.addEventListener('blur',() => previewPaper());
-    b.setAttribute('aria-expanded',String(active && expanded));
-    if (active && expanded) b.setAttribute('aria-controls','evidence-'+p.id);
-    const symbol = active ? node('i',undefined,'mark selected') : node('span',String(linked ? i : i+1),'ord');
-    symbol.setAttribute('aria-hidden','true');
-    const title = node('span');
-    const byline = active && expanded ? citation(p) : p.cite+' · '+p.year;
-    title.append(node('span',p.title,'title'),node('span',byline,'byline'));
-    b.append(symbol,title);
-    li.append(b);
-    if (active && expanded) li.append(evidence(edge,p));
-    frag.append(li);
-  }
-  list.replaceChildren(frag);
-  plot(rows);
-  if (focusId) list.querySelector('[data-id="'+focusId+'"]')?.focus({preventScroll:true});
+  el('all-neighbors').open = false;
+  renderSelection();
 }
 
 async function showCoverage() {
@@ -321,7 +489,9 @@ async function init() {
     url.searchParams.set('q',q);
     history.replaceState(history.state,'',url);
   });
-  el('map-count').textContent = papers.size+' papers · TF–IDF of titles and abstracts';
+  el('map-count').textContent = papers.size+' papers · Title & abstract TF–IDF';
+  new ResizeObserver(() => { if (seed && map) positionLabels(); }).observe(el('map'));
+  document.fonts.ready.then(() => { if (seed && map) positionLabels(); });
   const n = catalog.papers.filter(p => p.hasAbstract).length;
   el('coverage-text').textContent = n+' of the '+papers.size+' works have an abstract. The other '+(papers.size-n)+' contribute their titles.';
   el('seed-title').tabIndex = -1;
@@ -338,6 +508,16 @@ async function init() {
     note.hidden = !note.hidden;
     el('entry-toggle').setAttribute('aria-expanded',String(!note.hidden));
   };
+  const phone = matchMedia('(max-width: 730px)');
+  const placeSteps = () => {
+    const host = phone.matches ? el('mobile-steps') : document.querySelector('.neighbor-bar');
+    host.append(el('steps'));
+  };
+  phone.addEventListener('change',placeSteps);
+  placeSteps();
+  el('previous').onclick = () => stepNeighbor(-1);
+  el('next').onclick = () => stepNeighbor(1);
+  el('reset-map').onclick = () => setZoom(1);
   el('closer').onclick = () => setZoom(Math.min(zoom*2,4));
   el('farther').onclick = () => setZoom(Math.max(zoom/2,1));
   el('missing-texts').addEventListener('toggle',() => { if (el('missing-texts').open) showCoverage(); });

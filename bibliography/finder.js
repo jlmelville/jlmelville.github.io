@@ -78,7 +78,11 @@ export function createFinder(papers, pick, close, changeQuery) {
 
   function result(p) {
     const b = button('',() => pick(p.id),'find-result');
-    b.append(node('strong',p.title),node('span',p.cite + ' · ' + p.year));
+    const queryWords = searchTerms(input.value);
+    const names = p.authors.split(', ').filter(name =>
+      searchTerms(name).some(t => queryWords.some(q => t.startsWith(q))));
+    const byline = names.length ? names.join(', ') : p.cite;
+    b.append(node('strong',p.title),node('span',byline+' · '+p.year));
     b.dataset.id = p.id;
     return b;
   }
@@ -89,7 +93,10 @@ export function createFinder(papers, pick, close, changeQuery) {
       row.append(result(p));
       catalog.append(row);
     }
-    if (matches.length > limit) catalog.append(button('Show more papers',() => listPapers(matches,limit+20),'text-button'));
+    if (matches.length > limit) catalog.append(button('Show more papers',() => {
+      listPapers(matches,limit+20);
+      catalog.querySelectorAll('.find-result')[limit]?.focus();
+    },'text-button'));
   }
   function renderTitles() {
     version++;
@@ -144,7 +151,15 @@ export function createFinder(papers, pick, close, changeQuery) {
   el('search-form').addEventListener('submit',event => { event.preventDefault(); searchPassages(); });
   el('close-search').onclick = close;
   dialog.addEventListener('keydown',event => {
-    if (event.key === 'Escape') { event.preventDefault(); close(); }
+    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+    if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
+    if (event.target !== input && !event.target.matches('.find-result')) return;
+    const buttons = [...dialog.querySelectorAll('.find-result')];
+    const index = buttons.indexOf(event.target);
+    event.preventDefault();
+    const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+    if (next < 0) input.focus();
+    else buttons[Math.min(next,buttons.length-1)]?.focus();
   });
   dialog.addEventListener('cancel',event => { event.preventDefault(); close(); });
   dialog.addEventListener('click',event => {
