@@ -109,7 +109,7 @@ figcaption { padding:10px 20px 12px; font-size:12px; color:#344b47; }
 .shared-list summary,.seed-notes summary,.extra-pages summary { cursor:pointer;color:var(--teal); }
 .shared-list ul { padding-left:18px; margin:6px 0; }
 .shared-list li { margin:4px 0; line-height:1.32; }
-.seed-notes p { color:var(--body); margin:6px 0; line-height:1.5; }
+.seed-notes p,.seed-notes .coverage-note { color:var(--body); margin:6px 0; line-height:1.5; }
 .seed-notes a { font-size:13px; }
 .more-pages { display:flex; flex-wrap:wrap;gap:4px 9px; }
 .hit-cite { color:var(--muted);font-size:12px;margin-bottom:3px; }

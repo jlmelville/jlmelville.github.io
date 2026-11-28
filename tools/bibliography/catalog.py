@@ -155,7 +155,8 @@ def make_records(entries, placements, features):
         year = entry["issued"]["date-parts"][0][0]
         url = entry.get("URL") or f'https://doi.org/{entry["DOI"]}'
         feature = features.get(key, {})
-        abstract = feature.get("abstract_terms", {})
+        abstract_text = entry.get("abstract")
+        abstract = word_counts(abstract_text) if abstract_text else feature.get("abstract_terms", {})
         papers[key] = {
             "id": key, "title": title, "authors": ", ".join(name(a, given=True) for a in authors),
             "cite": short, "year": year, "url": url,
@@ -164,7 +165,10 @@ def make_records(entries, placements, features):
             "noteLinks": [link for p in places for link in p["links"]],
             "hasAbstract": bool(abstract), "refCount": len(feature.get("refs", [])),
         }
-        if feature.get("abstract_excerpt"):
+        if abstract_text:
+            papers[key]["abstract"] = abstract_text
+            papers[key]["abstractCredit"] = entry.get("annote", "")
+        elif feature.get("abstract_excerpt"):
             papers[key]["abstractExcerpt"] = feature["abstract_excerpt"]
             papers[key]["abstractURL"] = feature["abstract_source"]
         counts = word_counts(title)

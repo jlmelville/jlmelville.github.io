@@ -164,7 +164,7 @@ function render() {
   notes.dataset.paper = p.id;
   notes.replaceChildren(node('summary','Bibliography entry'),node('p',p.authors + ' · ' + p.year));
   if (p.note) notes.append(node('p',p.note));
-  notes.append(node('p', '', 'coverage-note'));
+  notes.append(node('div', '', 'coverage-note'));
   notes.append(link('Open the annotated section ↗',p.bibliography));
   notes.open = opened;
   el('seed-link').after(notes);
@@ -310,6 +310,13 @@ async function ensureIndex() {
   return indexRequest;
 }
 function availableText(p) {
+  if (p.abstract) {
+    const abstract = node('details', undefined, 'text-available');
+    abstract.append(node('summary', 'Map abstract' + (p.abstractCredit ? ' · ' + p.abstractCredit : '')));
+    for (const paragraph of p.abstract.split('\n')) abstract.append(node('p', paragraph));
+    abstract.append(link('Read the source ↗', p.url));
+    return abstract;
+  }
   const detail = node('span', '', 'text-available');
   if (p.abstractExcerpt) {
     detail.append('The map uses the title and abstract. “' + p.abstractExcerpt + '” ', link('Read abstract ↗', p.abstractURL));

@@ -2,7 +2,7 @@
 
 The homepage serves the files in `bibliography/`. The canonical citations, annotations and
 headings come from [sneer](https://github.com/jlmelville/sneer). The current catalog follows
-commit `bb83e86`. URLs such as `/bibliography/?paper=damrich2026&by=checked&neighbor=lee2013`
+commit `0daa05c`. URLs such as `/bibliography/?paper=damrich2026&by=checked&neighbor=lee2013`
 use its BibTeX keys. The optional `q` parameter opens a search.
 
 Run these commands from the homepage repository. The catalog builder uses Pandoc and
@@ -16,6 +16,8 @@ python3 tools/bibliography/check.py
 ```
 
 `features.json.gz` supplies frozen abstract word counts and OpenAlex cited-work IDs.
+If the BibTeX entry supplies an `abstract`, the builder uses that text for the map and wording
+comparisons. Its `annotation` can credit the source when the explorer displays the abstract.
 An optional `abstract_excerpt` pairs a short passage with its `abstract_source` for the coverage list.
 When adding a paper, update this input for abstract or reference comparisons. A title
 and bibliography heading are enough for the catalog builder to include a new paper.
