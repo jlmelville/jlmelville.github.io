@@ -214,7 +214,7 @@ function highlight() {
   if (b) {
     const [bx,by] = xy(b);
     overlay.append(svgNode('line',{x1:ax,y1:ay,x2:bx,y2:by,class:'bridge'}));
-    const diamond = svgNode('path',{d:'M 0 -12 L 12 0 L 0 12 L -12 0 Z',
+    const diamond = svgNode('path',{d:'M 0 -8 L 8 0 L 0 8 L -8 0 Z',
       transform:'translate(' + bx + ' ' + by + ')',class:'neighbor-marker'});
     overlay.append(diamond);
   }
