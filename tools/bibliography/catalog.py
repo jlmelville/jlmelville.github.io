@@ -164,6 +164,9 @@ def make_records(entries, placements, features):
             "noteLinks": [link for p in places for link in p["links"]],
             "hasAbstract": bool(abstract), "refCount": len(feature.get("refs", [])),
         }
+        if feature.get("abstract_excerpt"):
+            papers[key]["abstractExcerpt"] = feature["abstract_excerpt"]
+            papers[key]["abstractURL"] = feature["abstract_source"]
         counts = word_counts(title)
         counts.update(abstract)
         map_inputs[key] = {

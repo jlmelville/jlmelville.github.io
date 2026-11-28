@@ -1,8 +1,8 @@
 # Rebuilding Paper neighbors
 
 The homepage serves the files in `bibliography/`. The canonical citations, annotations and
-headings come from [sneer](https://github.com/jlmelville/sneer). The initial explorer used
-commit `b3e808a`. URLs such as `/bibliography/?paper=damrich2026&by=checked&neighbor=lee2013`
+headings come from [sneer](https://github.com/jlmelville/sneer). The current catalog follows
+commit `bb83e86`. URLs such as `/bibliography/?paper=damrich2026&by=checked&neighbor=lee2013`
 use its BibTeX keys. The optional `q` parameter opens a search.
 
 Run these commands from the homepage repository. The catalog builder uses Pandoc and
@@ -16,6 +16,7 @@ python3 tools/bibliography/check.py
 ```
 
 `features.json.gz` supplies frozen abstract word counts and OpenAlex cited-work IDs.
+An optional `abstract_excerpt` pairs a short passage with its `abstract_source` for the coverage list.
 When adding a paper, update this input for abstract or reference comparisons. A title
 and bibliography heading are enough for the catalog builder to include a new paper.
 `bibliography/connections.json` records the explanations checked against both papers

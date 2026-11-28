@@ -54,6 +54,10 @@ def pdf_units(path, source):
             ["pdftotext", "-q", "-raw", "-enc", "UTF-8", str(path), "-"],
             check=True, stdout=subprocess.PIPE, encoding="utf-8",
         ).stdout
+    # Publisher download stamps can contain reader-specific identifiers.
+    raw = re.sub(r"(?im)^Downloaded from https?://[^\n\f]+ from IP address [^\n\f]+", "", raw)
+    if source.get("ends_before"):
+        raw = raw[:raw.index(source["ends_before"])]
     if source.get("starts_at"):
         # The Science reprints share a physical page with the preceding paper.
         start = raw.index(source["starts_at"])
@@ -108,11 +112,13 @@ def bioc_units(path, source):
             label = SECTION_NAMES[section]
         elif section in {"FIG", "TABLE"} and "caption" in meta.get("type", ""):
             ident = meta.get("id", "")
-            match = re.fullmatch(r"(?:[\w-]+-)?(?:fig(?:ure)?|tab(?:le)?|[ft])(\d+)", ident, re.I)
+            match = re.fullmatch(r"(?:[\w-]+-)?(?:fig(?:ure)?|tab(?:le)?|[ft])(\d+)(?:s(\d+))?", ident, re.I)
             if not match:
                 continue
             fragment = "#" + ident
             label = ("Fig. " if section == "FIG" else "Table ") + match[1]
+            if match[2]:
+                label += f", supplement {match[2]}"
         else:
             continue
         counts = terms(passage.findtext("text", ""))
@@ -133,7 +139,7 @@ def html_units(path, source):
         tag.decompose()
     url = source["url"]
     locator, label, counts = url, "Article", Counter()
-    for part in article.select("h2, h3, p, figcaption, td"):
+    for part in article.select("h2, h3, p, figcaption, td, pre"):
         if part.find_parent(["p", "td", "figcaption"]):
             continue
         text = " ".join(part.stripped_strings)

@@ -1,4 +1,21 @@
 {
+  "agrafiotis2002": {
+    "format": "pdf",
+    "url": "https://doi.org/10.1073/pnas.242424399",
+    "sha256": "084a5e9941f265ec7d37e7716cfba56cbd0957bdb6455cfddb924ffd94bfdc36",
+    "page_one": 15869,
+    "publisher_landing": true,
+    "ends_before": "1. Borg, I. & Groenen, P. J. F. (1997)"
+  },
+  "agrawal2021": {
+    "format": "pdf",
+    "url": "https://web.stanford.edu/~boyd/papers/pdf/min_dist_emb.pdf",
+    "sha256": "b2c06afe7e44cb612a254d22e17d8faf40d69b36ea925e479e8f798da42f263e",
+    "pdf_pages": [
+      5,
+      157
+    ]
+  },
   "akhmetova2026": {
     "format": "pdf",
     "url": "https://arxiv.org/pdf/2611.32402v1",
@@ -253,6 +270,13 @@
     "rights_source": "OpenAlex location",
     "sha256": "fc6eab55c7921237fd23b1a520340099e7083298db555fa9307da3980fc23ff8"
   },
+  "dzwinel2019": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/1902.01108v1",
+    "sha256": "5dc364b1111eef4b293366f718c5ba7fc02f368ab2e987c10525c37160a9581a",
+    "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+    "rights_source": "https://arxiv.org/abs/1902.01108v1"
+  },
   "essmann1995": {
     "format": "pdf",
     "url": "https://biomolmd.org/mw/images/e/e0/Spme.pdf",
@@ -354,6 +378,13 @@
     "url": "https://proceedings.neurips.cc/paper_files/paper/2002/file/6150ccc6069bea6b5716254057a194ef-Paper.pdf",
     "sha256": "fa83ef0b12ae1ed3cd7165fbafa7728dab03c325c50ca3089fdc680543bc27f5"
   },
+  "huang2022": {
+    "format": "pdf",
+    "url": "https://www.nature.com/articles/s42003-022-03628-x.pdf",
+    "sha256": "7a776a0e1e53b14553b549e6f49d0922ed532b2c2dd93e38324b5aab0b6d536b",
+    "rights": "CC BY 4.0",
+    "rights_source": "PDF license statement"
+  },
   "huang2024": {
     "format": "pdf",
     "url": "https://arxiv.org/pdf/2411.15894v1",
@@ -380,6 +411,13 @@
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1811.01247v1"
   },
+  "islam2026": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2503.09101v4",
+    "sha256": "604c7e0d43ce5407f499598b9177ed6d9f1be7ff235ae086e56185df891c7738",
+    "rights": "http://creativecommons.org/licenses/by/4.0/",
+    "rights_source": "https://arxiv.org/abs/2503.09101v4"
+  },
   "jacobs1988": {
     "format": "pdf",
     "ocr_sha256": "df7ee1c36a4d8cc51924676eafddc9fa6dc5dcae43529290f700cd6600976ca0",
@@ -401,6 +439,13 @@
     "rights": "cc-by-nc-nd",
     "rights_source": "OpenAlex location",
     "sha256": "4fde195ec166e6bbef95990cdf0faf98554720f0838e736ba200b6fb479baa84"
+  },
+  "jeon2025": {
+    "format": "pdf",
+    "url": "https://arxiv.org/pdf/2508.16227v1",
+    "sha256": "d3cb7dd04440c0ed1efb5b6b136a1db708747b83c1987f0b6ee9b1426ed0a4f4",
+    "rights": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "rights_source": "https://arxiv.org/abs/2508.16227v1"
   },
   "jiang2025": {
     "format": "pdf",
@@ -435,6 +480,13 @@
     "rights": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
     "rights_source": "https://arxiv.org/abs/1611.02568v3"
   },
+  "kitazono2016": {
+    "format": "pdf",
+    "url": "https://doi.org/10.1007/978-3-319-46675-0_14",
+    "sha256": "3308bf0a60579d82845ef810b85e7844592a112765c8c4eec259bf430fc6bbac",
+    "page_one": 119,
+    "publisher_landing": true
+  },
   "kobak2019": {
     "format": "pdf",
     "url": "https://www.nature.com/articles/s41467-019-13056-x.pdf",
@@ -455,6 +507,11 @@
     "rights": "cc-by-nc-nd",
     "rights_source": "OpenAlex location",
     "sha256": "6751e371e81bc1e4107e34bc4a17f91e864f996cfed5b490ddce465bdd602243"
+  },
+  "kruskal1964": {
+    "format": "pdf",
+    "url": "http://cda.psych.uiuc.edu/psychometrika_highly_cited_articles/kruskal_1964a.pdf",
+    "sha256": "640ad170b88685c070a8f4cd223f6b77d34a728c7ea553c2c8a1c11dab0c6d67"
   },
   "kury2026": {
     "format": "pdf",
@@ -524,6 +581,15 @@
     "publisher_landing": true,
     "sha256": "64b02c52e606efaf990a246f6c6a86d0492776f044fb24a5ef310e31d9bbf2ef"
   },
+  "lee2026": {
+    "format": "pdf",
+    "url": "https://pure.unamur.be/ws/portalfiles/portal/113897914/Lee2025_neurocom_preproof.pdf",
+    "sha256": "6dc83a8cc5602d445e0649e8062c7345b116c29d6bf851853ddf5a0449d6a6c2",
+    "pdf_pages": [
+      3,
+      35
+    ]
+  },
   "levina2004": {
     "format": "pdf",
     "url": "https://proceedings.neurips.cc/paper_files/paper/2004/file/74934548253bcab8490ebd74afed7031-Paper.pdf",
@@ -592,6 +658,17 @@
     "rights": "CC BY 4.0",
     "rights_source": "PDF first page"
   },
+  "melville2022-leopold": {
+    "format": "html",
+    "url": "https://jlmelville.github.io/uwot/articles/leopold.html",
+    "sha256": "78d423477cd98f142133a9b00d241b1dffeb5057608bbadfc713e7894e3f2ad3",
+    "article": "main#main"
+  },
+  "minch2023": {
+    "format": "pdf",
+    "url": "https://www.iccs-meeting.org/archive/iccs2023/papers/140740225.pdf",
+    "sha256": "c7b52ef153102b022425e3b362a111e3b45e3698788de0ea22b2f8c519bcf238"
+  },
   "moon2019": {
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7073148/",
     "format": "bioc",
@@ -599,6 +676,12 @@
     "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC7073148/unicode",
     "rights": "Text mining under PMC manuscript conditions",
     "rights_source": "PMC BioC license statement"
+  },
+  "nam2004": {
+    "format": "pdf",
+    "url": "http://mlg.postech.ac.kr/static/publications/inter_conf/2004/08_ijcnn04_kjnam.pdf",
+    "sha256": "c26eb0c9cf8b9234d39b94f8a4c83350d5ea5d97ac6e8d02ef7a4418c1489d44",
+    "resume_at_page": 6
   },
   "narayan2015": {
     "url": "https://proceedings.mlr.press/v37/narayan15.pdf",
@@ -711,6 +794,11 @@
     "starts_at": "Nonlinear Dimensionality",
     "sha256": "45f23283c05024390cf1f2aea6c755b5785fdd261e23ef7d9a8595cd9413f8f6"
   },
+  "sammon1969": {
+    "format": "pdf",
+    "url": "https://web.archive.org/web/20170808172524id_/http://studentnet.cs.manchester.ac.uk/pgt/COMP61021/reference/Sammon.pdf",
+    "sha256": "a991fb18a86abf8380fc561923e48017b219089bd049a224fbecab6eaa879cb6"
+  },
   "schnitzer2012": {
     "format": "pdf",
     "url": "https://www.jmlr.org/papers/volume13/schnitzer12a/schnitzer12a.pdf",
@@ -722,6 +810,14 @@
     "url": "https://web.archive.org/web/20260415152343id_/https://ds.ifi.uni-heidelberg.de/files/Team/eschubert/publications/SISAP17-itSNE-authorcopy.pdf",
     "format": "pdf",
     "sha256": "8125efb9617a026352ffee36f14672d21914fb26a6bfc3a51117ac9e6027010a"
+  },
+  "sidartaoliveira2026": {
+    "format": "bioc",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13331481/",
+    "sha256": "2493d977de81994e70038928f46f3faff337d57e53b2abc78665b49dd3b033e5",
+    "download": "https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_xml/PMC13331481/unicode",
+    "rights": "CC BY",
+    "rights_source": "PMC BioC license statement"
   },
   "skrodzki2024": {
     "format": "pdf",
@@ -964,5 +1060,11 @@
     "rights": "cc-by-nc-nd",
     "rights_source": "OpenAlex location",
     "sha256": "e0646dcb6f98633d4142b32d80091ff730d8b48e5ec14a7314c61263c1924726"
+  },
+  "zu2022": {
+    "format": "pdf",
+    "url": "https://proceedings.mlr.press/v162/zu22a/zu22a.pdf",
+    "sha256": "665eb8ed788235ee6738aa0d6b59ccdd095cb76690cbf54c7f4d79b81d255f94",
+    "resume_at_page": 13
   }
 }

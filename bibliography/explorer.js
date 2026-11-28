@@ -309,28 +309,47 @@ async function ensureIndex() {
   }
   return indexRequest;
 }
+function availableText(p) {
+  const detail = node('span', '', 'text-available');
+  if (p.abstractExcerpt) {
+    detail.append('The map uses the title and abstract. “' + p.abstractExcerpt + '” ', link('Read abstract ↗', p.abstractURL));
+  } else if (p.hasAbstract) {
+    detail.append('The map uses the title and abstract. ', link('Source ↗', p.url));
+  } else {
+    detail.append('The map uses the title alone.');
+    if (p.note) detail.append(' The bibliography adds, “' + p.note + '”');
+  }
+  return detail;
+}
 function setCoverage(sources) {
   const n = Object.keys(sources).length;
   const missing = [...papers.values()].filter(p => !sources[p.id]);
   const details = el('missing-texts');
   details.hidden = !missing.length;
-  details.querySelector('summary').textContent = 'Title and author search only · ' + missing.length + ' papers';
+  details.querySelector('summary').textContent = 'Works without indexed full text · ' + missing.length;
   const list = details.querySelector('ul');
   for (const p of missing) {
     const item = node('li');
     item.append(link(cite(p) + ' — ' + p.title, '?paper=' + encodeURIComponent(p.id)));
+    item.append(availableText(p));
     list.append(item);
   }
   if (location.hash === '#missing-texts') {
     details.closest('.methods').open = true;
     details.open = true;
   }
-  el('coverage').textContent = 'Search covers ' + n + ' of ' + papers.size + ' papers. All the words must occur on the same indexed page or passage. The index stores word counts and source locations. Follow a result to read the original text.';
+  el('coverage').textContent = 'Full-text search covers ' + n + ' of ' + papers.size + ' papers. All the words must occur on the same indexed page or passage. The index stores word counts and source locations. Follow a result to read the original text.';
 }
 function showPaperCoverage() {
   const note = document.querySelector('.coverage-note');
   if (!index || !state.paper || !note) return;
-  note.textContent = index.sources[state.paper.id] ? 'Included in full-text search.' : 'Only the title and authors are available in search for this paper.';
+  if (index.sources[state.paper.id]) {
+    note.textContent = 'Included in full-text search.';
+  } else {
+    note.replaceChildren('You can find this work by title or author. Its full text is outside the search index.');
+    if (state.paper.hasAbstract) note.append(availableText(state.paper));
+    else note.append(' The map uses the title alone.');
+  }
 }
 function titleMatches(terms) {
   const root = el('title-matches');

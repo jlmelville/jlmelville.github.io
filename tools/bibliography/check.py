@@ -42,6 +42,8 @@ for term, key, label, fragment in [
     ("frey", "chen2009", "p. 9", "#page=9"),
     ("trustworthiness", "venna2001", "p. 6", "#page=6"),
     ("variances", "narayan2021", "Fig. 2", "#F2"),
+    ("usps", "nam2004", "p. 6", "#page=6"),
+    ("localr", "melville2022-leopold", "Conclusions", "#conclusions"),
 ]:
     expected = [key, manifest[key]["url"] + fragment, label]
     assert any(index["units"][i][:3] == expected for i in index["terms"][term][::2]), expected
