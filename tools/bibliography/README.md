@@ -29,6 +29,10 @@ The catalog ranks wording and reference matches by cosine similarity using smoot
 weight is `1 + log(count)`; each distinct cited work has local weight one. For references,
 `referenceFrequency` gives the number of bibliography records that cite each shared work.
 The browser computes the separate map-distance ranking from the plotted coordinates in `map.svg`.
+Every record's `wordRanks` array follows the order of the `papers` array. It holds the ranks
+of the cosine distances supplied to UMAP, with 1 for closest, 0 for self and equal ranks for
+tied distances. The wording list shows up to eight papers with positive cosine similarity.
+The full-text postings are used only for search.
 
 `search-sources.json` lists the indexed versions, download locations, checksums, and
 rights statements where available. The search builder reads a private cache of PDFs,

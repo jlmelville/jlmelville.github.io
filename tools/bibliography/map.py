@@ -19,10 +19,9 @@ matplotlib.use("Agg")
 import numpy as np
 from datamapplot.plot_rendering import render_plot
 from scipy.stats import gaussian_kde
-from sklearn.feature_extraction import DictVectorizer
-from sklearn.feature_extraction.text import TfidfTransformer
-from sklearn.metrics.pairwise import cosine_distances
 from umap import UMAP
+
+from catalog import word_space
 
 BG = "#f8f6f0"
 INK = "#35433e"
@@ -52,11 +51,7 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 
 
 def layout(papers):
-    counts = DictVectorizer().fit_transform(paper["terms"] for paper in papers)
-    features = TfidfTransformer(sublinear_tf=True).fit_transform(counts)
-    distances = cosine_distances(features)
-    distances = (distances + distances.T) / 2
-    np.fill_diagonal(distances, 0)
+    _, _, distances = word_space(papers)
     xy = UMAP(metric="precomputed", n_neighbors=15, min_dist=0.1, random_state=42,
               n_jobs=1, compatibility_layout=True).fit_transform(distances)
     # Rotate the long axis into the available width; retain all map distances.

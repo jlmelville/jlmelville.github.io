@@ -15,12 +15,18 @@ def read(name):
 
 catalog = read("papers.json")
 papers = {p["id"]: p for p in catalog["papers"]}
+position = {p["id"]: i for i, p in enumerate(catalog["papers"])}
 with gzip.open(ROOT.parent / "tools/bibliography/features.json.gz", "rt", encoding="utf-8") as source:
     features = json.load(source)["papers"]
 frequency = Counter(work for key in papers for work in set(features.get(key, {}).get("refs", [])))
 points = [p.get("data-key") for p in ElementTree.parse(ROOT / "map.svg").iter() if p.get("data-key")]
 assert Counter(points) == Counter(papers.keys())
 for key, paper in papers.items():
+    ranks = paper["wordRanks"]
+    assert paper["publication"] and len(ranks) == len(papers) and ranks[position[key]] == 0
+    assert all(1 <= rank < len(papers) for i, rank in enumerate(ranks) if i != position[key])
+    listed = [ranks[position[match["id"]]] for match in paper["neighbors"]["words"]]
+    assert listed == sorted(rank for rank in ranks if rank)[:len(listed)]
     neighbors = paper["neighbors"]
     assert any(neighbors.values()), key
     for mode, matches in neighbors.items():

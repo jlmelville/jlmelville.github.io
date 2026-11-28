@@ -190,5 +190,15 @@
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8195812/#F2"
       }
     ]
+  },
+  {
+    "a": "hughes2002",
+    "b": "damrich2026",
+    "relation": "What shape does MDS give uninformative data?",
+    "evidence": "Hughes and Lowe sampled uniformly from a high-dimensional cube. Switching from STRESS to SSTRESS produced a conspicuous ring. Damrich and Kobak ask what ordinary metric stress does when all the input distances are nearly equal. Their prediction is a filled disk with more points near the rim. The two figures are worth comparing with the choice of stress in mind.",
+    "sources": [
+      {"label": "Hughes & Lowe · Figs. 1–2", "url": "https://proceedings.neurips.cc/paper_files/paper/2002/file/487d4c6a324446b3fa45b30cfcee5337-Paper.pdf#page=4"},
+      {"label": "Damrich & Kobak · Fig. 1", "url": "https://arxiv.org/html/2611.28985v1#S4.F1.fig1"}
+    ]
   }
 ]

@@ -14,9 +14,13 @@ from pathlib import Path
 import re
 import subprocess
 import unicodedata
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+import numpy as np
+from scipy.stats import rankdata
+from sklearn.feature_extraction import DictVectorizer
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfTransformer
+from sklearn.metrics.pairwise import cosine_distances
 
 HERE = Path(__file__).resolve().parent
 BIBLIOGRAPHY = "https://jlmelville.github.io/sneer/references.html"
@@ -154,12 +158,19 @@ def make_records(entries, placements, features):
         title = html.unescape(re.sub(r"<[^>]*>", "", entry["title"]))
         year = entry["issued"]["date-parts"][0][0]
         url = entry.get("URL") or f'https://doi.org/{entry["DOI"]}'
+        publication = entry.get("container-title") or entry.get("publisher") or urlsplit(url).netloc
+        if entry.get("volume"):
+            publication += " " + entry["volume"]
+        if entry.get("issue"):
+            publication += " (" + entry["issue"] + ")"
+        if entry.get("page"):
+            publication += ", " + entry["page"].replace("-", "–")
         feature = features.get(key, {})
         abstract_text = entry.get("abstract")
         abstract = word_counts(abstract_text) if abstract_text else feature.get("abstract_terms", {})
         papers[key] = {
             "id": key, "title": title, "authors": ", ".join(name(a, given=True) for a in authors),
-            "cite": short, "year": year, "url": url,
+            "cite": short, "year": year, "publication": publication, "url": url,
             "topic": first["topic"], "section": first["section"],
             "bibliography": BIBLIOGRAPHY + "#" + first["anchor"], "note": " ".join(notes),
             "noteLinks": [link for p in places for link in p["links"]],
@@ -180,14 +191,43 @@ def make_records(entries, placements, features):
     return papers, map_inputs
 
 
-def rank_pairs(groups, minimum, maximum, reference=False):
-    """Cosine-normalized TF-IDF and the highest-contributing shared features for each pair."""
+def word_space(papers):
+    """The same vectors and cosine distances drive the UMAP and the displayed input ranks."""
+    vocabulary = DictVectorizer()
+    counts = vocabulary.fit_transform(p["terms"] for p in papers)
+    vectors = TfidfTransformer(sublinear_tf=True).fit_transform(counts)
+    distances = cosine_distances(vectors)
+    distances = (distances + distances.T) / 2
+    np.fill_diagonal(distances, 0)
+    return vocabulary.feature_names_, vectors, distances
+
+
+def add_word_neighbors(papers, maps):
+    keys = sorted(papers)
+    terms, vectors, distances = word_space([maps[k] for k in keys])
+    np.fill_diagonal(distances, np.inf)
+    ranks = rankdata(distances, axis=1, method="min").astype(int)
+    np.fill_diagonal(ranks, 0)
+    for i, key in enumerate(keys):
+        papers[key]["wordRanks"] = ranks[i].tolist()
+        neighbors = []
+        for j in np.argsort(distances[i], kind="stable")[:min(8, len(keys)-1)]:
+            common = vectors[i].multiply(vectors[j]).tocoo()
+            if not common.nnz:
+                break
+            contributions = sorted(zip(common.data, common.col), key=lambda pair: (-pair[0], terms[pair[1]]))
+            neighbors.append({"id": keys[j], "terms": [format_term(terms[col]) for _, col in contributions[:3]]})
+        papers[key]["neighbors"]["words"] = neighbors
+
+
+def reference_neighbors(groups):
+    """Cosine similarity of binary, IDF-weighted reference lists."""
     df = Counter(term for counts in groups.values() if counts for term in counts)
     nonempty = sum(bool(counts) for counts in groups.values())
     weights = {term: 1 + math.log((1 + nonempty) / (1 + freq)) for term, freq in df.items()}
     vectors = {}
     for key, counts in groups.items():
-        vector = {term: (1 + math.log(tf)) * weights[term] for term, tf in counts.items()}
+        vector = {term: weights[term] for term in counts}
         norm = math.sqrt(sum(x*x for x in vector.values()))
         vectors[key] = {t: x/norm for t, x in vector.items()}
     candidates = {key: [] for key in groups}
@@ -197,19 +237,16 @@ def rank_pairs(groups, minimum, maximum, reference=False):
         for other in keys[i+1:]:
             b = vectors[other]
             common = a.keys() & b.keys()
-            if len(common) < minimum:
+            if len(common) < 2:
                 continue
             strength = {t: a[t] * b[t] for t in common}
             ordered = sorted(common, key=lambda t: (-strength[t], t))
-            if reference:
-                info = {"shared": ordered, "count": len(ordered)}
-            else:
-                info = {"terms": [format_term(term) for term in ordered[:3]]}
+            info = {"shared": ordered, "count": len(ordered)}
             score = sum(strength[t] for t in ordered)
             candidates[key].append((score, other, info))
             candidates[other].append((score, key, info))
     return {key: [{"id": other, **info} for _, other, info in
-                  sorted(values, key=lambda v: (-v[0], v[1]))[:maximum]]
+                  sorted(values, key=lambda v: (-v[0], v[1]))[:8]]
             for key, values in candidates.items()}
 
 
@@ -249,16 +286,16 @@ def main():
     papers, maps = make_records(entries, placements, features["papers"])
     if args.map_input:
         save_json(args.map_input, {"papers": maps})
-    text = rank_pairs({k: d["terms"] for k, d in maps.items()}, 2, 8)
     references = {key: dict.fromkeys(features["papers"].get(key, {}).get("refs", []), 1) for key in papers}
-    refs = rank_pairs(references, 2, 8, reference=True)
+    refs = reference_neighbors(references)
     topics = topic_neighbors(papers, placements)
     for k, paper in papers.items():
-        paper["neighbors"] = {"words": text[k], "references": refs[k], "topic": topics[k]}
+        paper["neighbors"] = {"references": refs[k], "topic": topics[k]}
+    add_word_neighbors(papers, maps)
     used_ids = {work for neighbors in refs.values() for pair in neighbors for work in pair["shared"]}
     titles = {key: title for key, title in features["reference_labels"].items() if key in used_ids}
     frequency = Counter(work for refs in references.values() for work in refs if work in used_ids)
-    save_json(args.output, {"papers": list(papers.values()), "referenceTitles": titles,
+    save_json(args.output, {"papers": [papers[k] for k in sorted(papers)], "referenceTitles": titles,
                             "referenceFrequency": dict(sorted(frequency.items()))})
 
 

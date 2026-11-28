@@ -1,13 +1,14 @@
 const el = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
 const modes = {
-  words: ['Similar wording', 'Ranked by words in the titles and available abstracts. A distinctive shared word counts more than a common one. UMAP can move these neighbors apart.'],
-  map: ['Closest on the map', 'Ranked by straight-line distance from the starting paper on this UMAP.'],
+  words: ['Title and abstract wording', 'The eight closest papers by cosine distance in the word vectors supplied to UMAP.'],
+  map: ['Closest on the map', 'The eight closest dots by straight-line distance in the finished plot. Compare their ranks before and after UMAP.'],
   references: ['Shared references', 'Ranked by similarity of the weighted reference lists. A work cited by only a few papers in this bibliography carries more weight.'],
   checked: ['Checked connections', 'Comparisons I checked in the papers, listed in editorial order. Follow the links to see the evidence.'],
   topic: ['Bibliography headings', 'Papers under the same heading come first, followed by papers in the same section. Within each group, the closest publication years come first.']
 };
 const papers = new Map();
+const paperIndex = new Map();
 const checked = new Map();
 let referenceTitles = {};
 let referenceFrequency = {};
@@ -46,6 +47,32 @@ async function readJSON(path) {
   return res.json();
 }
 const cite = p => p.cite + ' (' + p.year + ')';
+const publication = p => [p.publication, p.year].filter(Boolean).join(' · ');
+const citationTip = node('div',undefined,'paper-tooltip');
+citationTip.id = 'paper-tooltip';
+citationTip.setAttribute('role','tooltip');
+citationTip.hidden = true;
+document.body.append(citationTip);
+let tipAnchor;
+function hideCitation() {
+  if (tipAnchor) tipAnchor.removeAttribute('aria-describedby');
+  tipAnchor = undefined;
+  citationTip.hidden = true;
+}
+function showCitation(anchor, paper) {
+  if (!paper || anchor === tipAnchor) return;
+  hideCitation();
+  const tip = citationTip;
+  tip.replaceChildren(node('strong',paper.title),node('span',paper.authors),node('span',publication(paper),'tip-publication'));
+  tip.hidden = false;
+  tipAnchor = anchor;
+  anchor.setAttribute('aria-describedby',tip.id);
+  const box = anchor.getBoundingClientRect();
+  const width = document.documentElement.clientWidth;
+  const left = box.right + 10 + tip.offsetWidth <= width ? box.right + 10 : box.left - 10 - tip.offsetWidth;
+  tip.style.left = (window.scrollX + Math.max(6,Math.min(left,width-tip.offsetWidth-6))) + 'px';
+  tip.style.top = (window.scrollY + Math.max(6,Math.min(box.top,window.innerHeight-tip.offsetHeight-6))) + 'px';
+}
 function edges(mode) {
   if (mode === 'map') return state.mapOrder.slice(0,8);
   return mode === 'checked' ? checked.get(state.paper.id) || [] : state.paper.neighbors[mode] || [];
@@ -124,13 +151,22 @@ function renderComparison(rows) {
   const label = node('span', undefined, 'section-label');
   label.append(node('i', '', 'key-dot neighbor-dot'), document.createTextNode('Why this neighbor?'));
   const title = node('h3', target.title);
-  const byline = node('p', target.authors + ' · ' + target.year, 'citation');
+  const byline = node('p', target.authors + ' · ' + publication(target), 'citation');
   const text = node('p', undefined, 'why');
   const sources = node('div', undefined, 'sources');
   const rank = node('p',modes[state.mode][0] + ' · ' + (position+1) + ' of ' + rows.length,'match-rank');
   panel.append(label, rank, byline, title, text);
   const mapRank = state.mapOrder.findIndex(e => e.id === target.id) + 1;
-  if (mapRank && state.mode !== 'map') panel.append(node('p','Distance on the map · ' + mapRank + ' of ' + state.mapOrder.length + ' (1 is closest)', 'map-rank'));
+  const wordRank = state.paper.wordRanks?.[paperIndex.get(target.id)];
+  if (wordRank && mapRank) {
+    const ranks = node('dl',undefined,'pair-ranks');
+    for (const [label,value] of [['Wording rank before UMAP',wordRank],['Distance rank on the map',mapRank]]) {
+      const row = node('div');
+      row.append(node('dt',label),node('dd',value + ' of ' + state.mapOrder.length));
+      ranks.append(row);
+    }
+    panel.append(ranks);
+  }
   if (state.mode === 'checked') {
     text.textContent = edge.record.evidence;
     for (const s of edge.record.sources) sources.append(link(s.label + ' ↗', s.url));
@@ -154,7 +190,8 @@ function renderComparison(rows) {
       const fields = state.paper.hasAbstract && target.hasAbstract ? 'titles and abstracts' : 'available titles and abstracts';
       text.textContent = 'The strongest matching words in their ' + fields + ' are ' + edge.terms.join(', ') + '.';
     } else if (state.mode === 'map') {
-      text.textContent = 'Of the ' + state.mapOrder.length + ' other dots, this one ranks ' + mapRank + ' by distance from ' + cite(state.paper) + ' on the map.';
+      const reverse = target.wordRanks?.[paperIndex.get(state.paper.id)];
+      text.textContent = reverse ? 'Looking back from ' + cite(target) + ', ' + cite(state.paper) + ' ranks ' + reverse + ' of ' + state.mapOrder.length + ' by wording.' : 'These dots lie close together on the two-dimensional map.';
     } else {
       text.textContent = 'The annotated bibliography puts both papers under “' + edge.label + '”.';
     }
@@ -175,6 +212,7 @@ function renderComparison(rows) {
   panel.append(button('Start from ' + cite(target) + ' →', () => startAt(target.id), 'switch'));
 }
 function render() {
+  hideCitation();
   const p = state.paper;
   el('start').value = p.id;
   el('seed-cite').textContent = cite(p) + ' · ' + p.topic;
@@ -184,7 +222,7 @@ function render() {
   const notes = document.querySelector('.seed-notes') || node('details',undefined,'seed-notes');
   const opened = notes.open && notes.dataset.paper === p.id;
   notes.dataset.paper = p.id;
-  notes.replaceChildren(node('summary','Bibliography entry'),node('p',p.authors + ' · ' + p.year));
+  notes.replaceChildren(node('summary','Bibliography entry'),node('p',p.authors + ' · ' + publication(p)));
   if (p.note) notes.append(node('p',p.note));
   notes.append(node('div', '', 'coverage-note'));
   notes.append(link('Open the annotated section ↗',p.bibliography));
@@ -241,19 +279,13 @@ function highlight(rows) {
       const point = points.get(match.id);
       const [cx,cy] = xy(point);
       const ring = svgNode('circle',{cx,cy,r:5.7,class:'match-marker','data-key':match.id});
-      const title = svgNode('title',{});
-      title.textContent = papers.get(match.id).title;
-      ring.append(title);
       overlay.append(ring);
     }
     const diamond = svgNode('path',{d:'M 0 -8 L 8 0 L 0 8 L -8 0 Z',
       transform:'translate(' + bx + ' ' + by + ')',class:'neighbor-marker','data-key':state.neighbor});
-    const title = svgNode('title',{});
-    title.textContent = papers.get(state.neighbor).title;
-    diamond.append(title);
     overlay.append(diamond);
   }
-  overlay.append(svgNode('circle',{cx:ax,cy:ay,r:6.6,class:'seed-marker'}));
+  overlay.append(svgNode('circle',{cx:ax,cy:ay,r:6.6,class:'seed-marker','data-key':state.paper.id}));
   overlay.append(svgNode('circle',{cx:ax,cy:ay,r:2,class:'seed-center'}));
   adjustZoom();
 }
@@ -280,7 +312,10 @@ async function loadMap() {
   if (xml.querySelector('parsererror')) throw new Error('Invalid map');
   map = document.importNode(xml.documentElement,true);
   baseBox = map.getAttribute('viewBox').trim().split(/[ ,]+/).map(Number);
-  for (const point of map.querySelectorAll('circle[data-key]')) points.set(point.dataset.key,point);
+  for (const point of map.querySelectorAll('circle[data-key]')) {
+    points.set(point.dataset.key,point);
+    point.querySelector('title')?.remove();
+  }
   const colors = new Map([...points.values()].map(p => [p.dataset.section,p.getAttribute('fill')]));
   const key = el('map-key').querySelector('ul');
   for (const [section,color] of [...colors].sort()) {
@@ -290,6 +325,13 @@ async function loadMap() {
   }
   overlay = svgNode('g',{class:'overlay','aria-hidden':'true'});
   map.append(overlay);
+  map.addEventListener('pointerover',event => {
+    const point = event.target.closest('[data-key]');
+    if (point && event.pointerType !== 'touch') showCitation(point,papers.get(point.dataset.key));
+  });
+  map.addEventListener('pointerout',event => {
+    if (event.target.closest('[data-key]') === tipAnchor) hideCitation();
+  });
   map.addEventListener('click',event => {
     const point = event.target.closest('[data-key]');
     if (point && papers.has(point.dataset.key)) startAt(point.dataset.key);
@@ -379,7 +421,8 @@ function setCoverage(sources) {
     details.closest('.methods').open = true;
     details.open = true;
   }
-  el('coverage').textContent = 'Full-text search covers ' + n + ' of ' + papers.size + ' papers. All the words must occur on the same indexed page or passage. The index stores word counts and source locations. Follow a result to read the original text.';
+  const count = el('coverage-count');
+  if (count) count.textContent = n + ' of ' + papers.size + ' works';
 }
 function showPaperCoverage() {
   const note = document.querySelector('.coverage-note');
@@ -473,6 +516,13 @@ async function updateSearch() {
 }
 function bind() {
   el('comparison').tabIndex = -1;
+  el('neighbor-list').addEventListener('focusin',event => {
+    const row = event.target.closest('button[data-id]');
+    if (row?.matches(':focus-visible')) showCitation(row,papers.get(row.dataset.id));
+  });
+  el('neighbor-list').addEventListener('focusout',hideCitation);
+  window.addEventListener('keydown',event => { if (event.key === 'Escape') hideCitation(); });
+  window.addEventListener('resize',hideCitation);
   el('start').addEventListener('change',event => startAt(event.target.value,true));
   el('closer').onclick = () => { zoom = Math.min(4, zoom*2); adjustZoom(); };
   el('farther').onclick = () => { zoom = Math.max(1, zoom/2); adjustZoom(); };
@@ -498,13 +548,16 @@ function bind() {
   window.addEventListener('popstate',fromURL);
 }
 async function init() {
-  const [catalog,relations] = await Promise.all([readJSON('papers.json'),readJSON('connections.json'),
+  const [catalog,relations] = await Promise.all([readJSON('papers.json?v=2'),readJSON('connections.json?v=2'),
     loadMap().catch(() => { el('map').textContent = 'The map could not be loaded. Use the paper menu and neighbor lists to explore.'; })]);
   const records = catalog.papers;
   referenceTitles = catalog.referenceTitles;
   referenceFrequency = catalog.referenceFrequency || {};
   referenceCoverage = records.filter(p => p.refCount > 0).length;
-  for (const p of records) papers.set(p.id,p);
+  for (const [i,p] of records.entries()) {
+    papers.set(p.id,p);
+    paperIndex.set(p.id,i);
+  }
   for (const record of relations) {
     for (const [id,other] of [[record.a,record.b],[record.b,record.a]]) {
       if (!checked.has(id)) checked.set(id,[]);
@@ -518,6 +571,9 @@ async function init() {
   }
   selector.disabled = false;
   el('map-count').textContent = papers.size + ' papers';
+  const nAbstract = records.filter(p => p.hasAbstract).length;
+  const coverage = el('word-coverage');
+  if (coverage) coverage.textContent = nAbstract + ' works supply a title and abstract, and ' + (papers.size-nAbstract) + ' supply their title alone.';
   bind();
   fromURL();
   // Fetch page postings after the map request so browsing the catalog works independently.
