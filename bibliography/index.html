@@ -7,8 +7,8 @@
   <meta name="description" content="A UMAP of the neighbor embedding bibliography. Pick a paper to explore its neighbors or search the papers for a passage.">
   <title>Paper neighbors · James Melville</title>
   <link rel="stylesheet" href="../site/profile.css">
-  <link rel="stylesheet" href="explorer.css?v=6">
-  <script type="module" src="explorer.js?v=6"></script>
+  <link rel="stylesheet" href="explorer.css?v=7">
+  <script type="module" src="explorer.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to the explorer</a>
@@ -17,16 +17,17 @@
     <main id="main">
       <header class="intro">
         <h1>Paper <em>neighbors</em></h1>
-        <p>My <a href="https://jlmelville.github.io/sneer/references.html">bibliography of neighbor embedding papers</a> has grown large enough to need a map. A UMAP of papers about making maps seemed appropriate.</p>
+        <p>My <a href="https://jlmelville.github.io/sneer/references.html">bibliography of neighbor embedding papers</a> has grown large enough to need a map. What could be more appropriate (or more self-referential) than a UMAP of the papers, drawn with Leland McInnes’s <a href="https://github.com/TutteInstitute/datamapplot">DataMapPlot</a>?</p>
       </header>
       <noscript><p><a href="map.svg">View the map</a> or <a href="https://jlmelville.github.io/sneer/references.html">read the annotated bibliography</a>. The interactive explorer uses JavaScript.</p></noscript>
       <p id="error" role="alert" hidden></p>
       <div class="study">
         <figure class="atlas" aria-labelledby="map-title">
           <header class="map-head">
-            <div><h2 id="map-title">Bibliography map</h2><p id="map-count">UMAP of title and abstract TF–IDF</p></div>
+            <h2 id="map-title">Bibliography map</h2>
             <button id="open-search" class="find" type="button" aria-keyshortcuts="Meta+k Control+k" disabled><i class="lens" aria-hidden="true"></i>Find a paper <kbd id="find-shortcut" aria-hidden="true"></kbd></button>
           </header>
+          <p class="map-guide"><span id="mode-help">Click a dot to find that paper’s nearest neighbor in title and abstract TF–IDF space.</span> Use the arrows to move the diamond through that paper’s neighbors, or click a ring to pick one.</p>
           <div class="map-field">
             <div id="map"></div>
             <div id="pin-labels"></div>
@@ -40,7 +41,7 @@
             <div id="mobile-steps"></div>
             <a href="#neighbor-title"><span class="label"><i class="mark selected"></i>Read comparison ↓</span><strong id="map-neighbor"></strong></a>
           </div>
-          <div class="map-foot"><p class="map-tip">Pick a dot to start or a ring to compare.</p><details id="map-key"><summary>Color key</summary><div class="key-panel"><p>Highlight a bibliography section</p><ul></ul></div></details></div>
+          <div class="map-foot"><details id="map-key"><summary>Color key</summary><div class="key-panel"><p>Highlight a bibliography section</p><ul></ul></div></details></div>
         </figure>
         <section class="reader" aria-label="Paper and its neighbors">
           <header class="seed">
@@ -52,7 +53,6 @@
           <div id="reader-modes">
             <div id="neighbors-title" class="neighbor-head" tabindex="-1">
               <div class="mode-line"><span class="mode-label" id="mode-label">Compare by</span><div id="modes" role="group" aria-labelledby="mode-label" aria-describedby="mode-help"></div></div>
-              <p id="mode-help"></p>
             </div>
           </div>
           <div class="neighbor-sheet">

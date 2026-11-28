@@ -2,9 +2,9 @@ import {button, createFinder, link, loadIndex, node, readJSON} from './finder.js
 
 const el = id => document.getElementById(id);
 const modes = {
-  words: ['Wording','Closest in title and abstract wording, before projection.'],
-  references: ['References','Ranked by shared references, with more weight on rare citations.'],
-  checked: ['Reading notes','A passage or figure from each paper explains the connection.']
+  words: ['Wording',el('mode-help').textContent],
+  references: ['References','Click a dot to find papers that cite the same work, with rarer references counting for more.'],
+  checked: ['Reading notes','Choose a paper with reading notes to see the passages or figures that connect it to its neighbors.']
 };
 const papers = new Map();
 const checked = new Map();
@@ -471,7 +471,7 @@ function renderSelection() {
   }
   list.replaceChildren(frag);
   el('all-neighbors').querySelector('summary').textContent = 'All '+rows.length+' neighbors';
-  el('mode-help').textContent = linked ? 'Your linked pair, followed by the closest wording matches.' : modes[mode][1];
+  el('mode-help').textContent = linked ? 'This linked pair is followed by the starting paper’s closest matches by wording.' : modes[mode][1];
   for (const b of el('modes').children) b.setAttribute('aria-pressed',String(!linked && mode === b.dataset.mode));
   plot(rows);
 }
