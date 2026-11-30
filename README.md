@@ -19,8 +19,14 @@ npm run test:browser
 `npm run check` verifies formatting, JavaScript, CSS, HTML, local links, the LEOPOLD download, and
 bibliography data and parser fixtures. `npm run format` formats authored code. The browser tests
 start a loopback server and exercise keyboard selection, focus, hover, history, retries, search,
-accessibility, and reflow at 320, 768, and 1280 CSS pixels. GitHub Actions runs both sets of
-checks.
+accessibility, and reflow at 320, 768, and 1280 CSS pixels. Each Playwright test gets a fresh
+Chromium context. Tests hold individual requests to exercise slow loading and advance the browser
+clock for tooltip dismissal. CI retains traces from failed tests for seven days. Open an extracted
+trace with `npx playwright show-trace path/to/trace.zip`.
+
+GitHub Pages uses GitHub Actions as its publishing source. Pushes and pull requests run the checks.
+A successful push to `main` unlocks the deployment job, which publishes a clean checkout of that
+same commit. A failed check leaves the previous deployment live.
 
 ## Edit or regenerate
 

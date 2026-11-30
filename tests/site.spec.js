@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 test('choose any Austen passage, retrace it and return to its card', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#writing article')).toHaveCount(3);
-  const card = page.locator('#card-austen');
+  const card = page.getByRole('link', { name: /Jane Austen’s nearest neighbors/ });
   await card.press('Enter');
   await expect(page.locator('#austen-question')).toBeFocused();
   for (const [book, passage] of [
@@ -32,9 +32,25 @@ test('failed experiment downloads can be retried in place', async ({ page }) => 
   await expect(page.locator('#chosen-method')).toHaveText(/FFT/);
   await page.locator('#jump-switch').click();
   await expect(page.locator('#chosen-method')).toContainText(/tree/i);
-  await page.locator('#force-inspector summary').first().click();
-  await page.locator('#point-number').fill('4200');
-  await page.locator('#point-number').press('Enter');
+});
+
+test('the force point field becomes usable only after the inspector loads', async ({ page }) => {
+  const dataRequest = Promise.withResolvers();
+  await page.route('**/study/forces-data.js', (route) => dataRequest.resolve(route));
+  await page.goto('/#forces');
+  const inspector = page.locator('#force-inspector');
+  // A closed <details> hides even an uninitialized field. Check the stage's own initial
+  // state before the browser opens the disclosure and queues its toggle event.
+  await expect(inspector.locator('.stage')).toHaveAttribute('hidden', '');
+  await inspector
+    .getByText('How close are Barnes–Hut and FFT to the exact force?', { exact: true })
+    .press('Enter');
+  await expect(inspector.getByRole('status')).toHaveText('Loading the experiment…');
+  await expect(inspector.getByRole('spinbutton', { name: 'Point' })).toHaveCount(0);
+  await (await dataRequest.promise).continue();
+  const point = inspector.getByRole('spinbutton', { name: 'Point' });
+  await point.fill('4200');
+  await point.press('Enter');
   await expect(page.locator('#point-label')).toContainText('4,200');
 });
 
@@ -47,52 +63,57 @@ test('a failed shared map module can be loaded again without reloading the page'
   await expect(page.locator('#word-list button')).toHaveCount(5);
 });
 
-test('paper search ignores stale queries and focuses the first added passage result', async ({
+test('editing a search while the passage index loads keeps results for the current query', async ({
   page
 }) => {
-  await page.goto('/bibliography/');
+  const indexRequest = Promise.withResolvers();
+  await page.route('**/search-index.json*', (route) => indexRequest.resolve(route));
+  // Coverage and search share the index. The coverage list is a visible completion
+  // signal for the held response, even when the finder discards its stale results.
+  await page.goto('/bibliography/#missing-texts');
+  const coverage = page.locator('#missing-texts');
+  await expect(coverage.getByText('Loading coverage…')).toBeVisible();
   await page.getByRole('button', { name: /Find a paper/ }).click();
-  let release;
-  const hold = new Promise((resolve) => {
-    release = resolve;
-  });
-  await page.route('**/search-index.json*', async (route) => {
-    await hold;
-    await route.continue();
-  });
   const query = page.getByRole('searchbox');
   await query.fill('the');
-  const request = page.waitForRequest(/search-index\.json/);
   await query.press('Enter');
-  await request;
+  const status = page.getByRole('dialog').getByRole('status');
+  await expect(status).toHaveText('Looking up passages.');
   await query.fill('isotonic');
-  const finished = page.waitForResponse(/search-index\.json/);
-  release();
-  await (await finished).finished();
-  await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
-  );
+  await (await indexRequest.promise).continue();
+  await expect(coverage.getByText('Loading coverage…')).toHaveCount(0);
+  await expect(coverage.getByText(/Coverage is unavailable/)).toHaveCount(0);
+  await expect(status).toHaveText(/matching titles or authors/);
   await expect(page.locator('#passages')).toBeEmpty();
+});
+
+test('expanding passage matches focuses the first additional result', async ({ page }) => {
+  await page.goto('/bibliography/');
+  await page.getByRole('button', { name: /Find a paper/ }).click();
+  const query = page.getByRole('searchbox');
   await query.fill('the');
   await query.press('Enter');
-  await page.getByRole('button', { name: 'Show more passage matches' }).press('Enter');
-  const hits = page.locator('#passages .find-result');
-  await expect(hits).toHaveCount(18);
-  await expect(hits.nth(8)).toBeFocused();
+  const more = page.getByRole('button', { name: 'Show more passage matches' });
+  await expect(more).toBeVisible();
+  const hits = page.locator('#passages article').getByRole('button');
+  const previousCount = await hits.count();
+  await more.press('Enter');
+  await expect(hits.nth(previousCount)).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /Find a paper/ })).toBeFocused();
 });
 
 test('paper tooltip stays open under the pointer and dismisses with Escape', async ({ page }) => {
   await page.goto('/bibliography/');
-  const label = page.locator('.pin-start');
+  await page.clock.install();
+  const label = page.getByRole('button', { name: /Read starting paper details/ });
   await label.hover();
   const tip = page.getByRole('tooltip');
   await expect(tip).toBeVisible();
   await tip.hover();
   await expect.poll(() => tip.evaluate((el) => el.matches(':hover'))).toBe(true);
-  // Wait past the dismissal delay before checking the pointer made it across the gap.
-  await page.waitForTimeout(300);
+  // Advance past the tooltip's dismissal delay while the pointer stays on its text.
+  await page.clock.fastForward(1000);
   await expect(tip).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(tip).toBeHidden();
@@ -112,11 +133,11 @@ for (const width of [320, 768, 1280]) {
   test('homepage and paper reader reflow at ' + width + ' CSS pixels', async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const [url, ready] of [
-      ['/#austen', '#bookline'],
-      ['/bibliography/', '#neighbor-title']
+      ['/#austen', page.locator('#word-list').getByRole('button').first()],
+      ['/bibliography/', page.getByRole('button', { name: /Find a paper/ })]
     ]) {
       await page.goto(url);
-      await expect(page.locator(ready)).toBeVisible();
+      await expect(ready).toBeEnabled();
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         .toBe(true);
@@ -128,14 +149,18 @@ test('opened experiments, bibliography and finder pass automated accessibility c
   page
 }) => {
   for (const [url, ready] of [
-    ['/#austen', '#bookline'],
-    ['/#forces', '#fft-time'],
-    ['/#density', 'iframe.leopold-explorer'],
-    ['/bibliography/', '#neighbor-title'],
-    ['/bibliography/?q=isotonic', '#passages .hit']
+    ['/#austen', page.locator('#word-list').getByRole('button').first()],
+    ['/#forces', page.locator('#jump-switch')],
+    [
+      '/#density',
+      page.frameLocator('.leopold-explorer').locator('input[type=range][aria-valuetext]')
+    ],
+    ['/bibliography/', page.getByRole('button', { name: /Find a paper/ })],
+    ['/bibliography/?q=isotonic', page.locator('#passages article').getByRole('button').first()]
   ]) {
     await page.goto(url);
-    await expect(page.locator(ready).first()).toBeVisible();
+    await expect(ready).toBeVisible();
+    await expect(ready).toBeEnabled();
     const audit = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
