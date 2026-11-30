@@ -1,31 +1,41 @@
 (() => {
   const cards = new Map(
-    Array.from(document.querySelectorAll('[data-experiment]'), card => [card.dataset.experiment, card])
+    Array.from(document.querySelectorAll('[data-experiment]'), (card) => [
+      card.dataset.experiment,
+      card
+    ])
   );
   const assets = {
-    austen: ['study/austen-data.js', 'site/point-map.js', 'site/austen.js'],
-    forces: ['study/crossover-data.js', 'site/crossover.js'],
-    'force-inspector': ['study/forces-data.js', 'site/point-map.js', 'site/forces.js']
+    austen: { dataset: 'austen', module: 'austen', data: 'AUSTEN', map: true },
+    forces: { dataset: 'crossover', module: 'crossover', data: 'CROSSOVER' },
+    'force-inspector': { dataset: 'forces', module: 'forces', data: 'FORCES', map: true }
   };
-  const scripts = new Map();
+  const attempts = new Map();
+  // A browser can cache a failed module request. Give a retry a fresh URL.
+  async function loadModule(name) {
+    const attempt = attempts.get(name) || 0;
+    try {
+      return await import('./' + name + '.js' + (attempt ? '?retry=' + attempt : ''));
+    } catch (error) {
+      attempts.set(name, attempt + 1);
+      throw error;
+    }
+  }
   const studies = new Map();
   let current = '';
 
-  function loadScript(path) {
-    if (!scripts.has(path)) {
-      scripts.set(path, new Promise((resolve, reject) => {
-        const tag = document.createElement('script');
-        tag.onload = resolve;
-        tag.onerror = () => {
-          scripts.delete(path);
-          tag.remove();
-          reject(new Error('Could not load ' + path));
-        };
-        tag.src = path;
-        document.head.append(tag);
-      }));
-    }
-    return scripts.get(path);
+  function loadData(asset) {
+    if (window[asset.data]) return Promise.resolve(window[asset.data]);
+    return new Promise((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.onload = () => resolve(window[asset.data]);
+      tag.onerror = () => {
+        tag.remove();
+        reject(new Error('Could not load ' + asset.dataset));
+      };
+      tag.src = 'study/' + asset.dataset + '-data.js';
+      document.head.append(tag);
+    });
   }
 
   async function prepare(panel) {
@@ -42,7 +52,13 @@
     stage.before(status);
     stage.hidden = true;
     try {
-      for (const path of assets[panel.id]) await loadScript(path);
+      const asset = assets[panel.id];
+      const data = await loadData(asset);
+      const [experiment, map] = await Promise.all([
+        loadModule(asset.module),
+        asset.map && loadModule('point-map')
+      ]);
+      experiment.init(data, map);
       stage.hidden = false;
       status.remove();
     } catch {
@@ -77,24 +93,24 @@
     }
   }
 
-  function goTo(element, {focus = false, smooth = false, block = 'start'} = {}) {
+  function goTo(element, { focus = false, smooth = false, block = 'start' } = {}) {
     if (!element) return;
-    if (focus) element.focus({preventScroll:true});
+    if (focus) element.focus({ preventScroll: true });
     const animate = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    element.scrollIntoView({behavior:animate ? 'smooth' : 'instant', block});
+    element.scrollIntoView({ behavior: animate ? 'smooth' : 'instant', block });
   }
 
   function show(key, smooth) {
     setOpen(key);
     const panel = document.getElementById(key);
-    panel.querySelector('h2').focus({preventScroll:true});
-    goTo(panel, {smooth});
+    panel.querySelector('h2').focus({ preventScroll: true });
+    goTo(panel, { smooth });
   }
 
   function close(key) {
     history.pushState(null, '', '#experiments');
     setOpen('');
-    goTo(cards.get(key), {focus:true, smooth:true, block:'nearest'});
+    goTo(cards.get(key), { focus: true, smooth: true, block: 'nearest' });
   }
 
   function readLocation() {
@@ -105,13 +121,20 @@
       const former = current;
       setOpen('');
       if (id) goTo(document.getElementById(id));
-      else if (former) goTo(cards.get(former), {focus:true, block:'nearest'});
+      else if (former) goTo(cards.get(former), { focus: true, block: 'nearest' });
     }
   }
 
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey) return;
+  document.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     const closeControl = event.target.closest('[data-close]');
     if (closeControl) {
       event.preventDefault();
@@ -131,7 +154,7 @@
     }
   });
 
-  document.addEventListener('keydown', event => {
+  document.addEventListener('keydown', (event) => {
     if (event.key === ' ' && event.target.matches('[data-experiment]')) {
       event.preventDefault();
       event.target.click();

@@ -1,0 +1,5 @@
+Published in this repository on 2026-11-26.
+Generator at publication: https://github.com/jlmelville/jlmelville.github.io/blob/65592eea3eb25e5807919333044a2d12ed3c388f/tools/build-leopold.R
+Seed: 42
+R 4.5.2, uwot 0.2.4. Single-threaded fits.
+The original output did not record package Git revisions or a generation timestamp.

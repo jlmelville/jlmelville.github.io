@@ -58,3 +58,7 @@ cat("window.FORCES=", toJSON(data, auto_unbox = TRUE, digits = NA), ";", sep = "
     file = "study/forces-data.js")
 print(data$ms)
 print(data$error)
+
+source("tools/study-provenance.R")
+write_provenance("forces", "study/forces.R",
+                 c("smallvis", "zufft", "jsonlite"), 27)

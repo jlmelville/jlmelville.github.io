@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["beautifulsoup4==4.14.3"]
+# ///
 """Build the browser's word-count index from a private cache of PDFs, BioC XML and HTML.
 
 Usage: python3 search_index.py CACHE --output ../../bibliography/search-index.json

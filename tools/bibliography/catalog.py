@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import subprocess
 import unicodedata
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlsplit
 
 import numpy as np
 from scipy.stats import rankdata
@@ -22,8 +22,9 @@ from sklearn.feature_extraction import DictVectorizer
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfTransformer
 from sklearn.metrics.pairwise import cosine_distances
 
+from pandoc_text import BIBLIOGRAPHY, inline_text
+
 HERE = Path(__file__).resolve().parent
-BIBLIOGRAPHY = "https://jlmelville.github.io/sneer/references.html"
 # A paragraph following a run of citations sometimes describes only the last paper.
 LAST_ONLY = {
     ("yang2009", "vandermaaten2009"),
@@ -43,34 +44,6 @@ def pandoc(path, source_format, target_format):
     return json.loads(subprocess.check_output([
         "pandoc", "-f", source_format, "-t", target_format, str(path),
     ]))
-
-
-def inline_text(inlines, links=None):
-    parts = []
-    for node in inlines:
-        kind = node["t"]
-        content = node.get("c")
-        if kind in {"Space", "SoftBreak", "LineBreak"}:
-            parts.append(" ")
-        elif kind == "Str":
-            parts.append(content)
-        elif kind in {"Emph", "Strong"}:
-            parts.append(inline_text(content, links))
-        elif kind == "Code":
-            parts.append(content[1])
-        elif kind == "Math":
-            formula = content[1]
-            for word, symbol in {"alpha":"α", "beta":"β", "gamma":"γ", "theta":"θ"}.items():
-                formula = formula.replace("\\" + word, symbol)
-            parts.append(formula.replace(r"\mathbf ", "").replace("\\", "").replace("{", "").replace("}", ""))
-        elif kind == "Link":
-            label = inline_text(content[1])
-            parts.append(label)
-            if links is not None:
-                links.append({"label": label, "url": urljoin(BIBLIOGRAPHY, content[2][0])})
-        else:
-            raise ValueError(f"Unsupported bibliography inline: {kind}")
-    return "".join(parts)
 
 
 def annotations(path):

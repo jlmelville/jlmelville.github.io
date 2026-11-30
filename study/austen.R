@@ -40,3 +40,7 @@ data <- list(books = novels, book = book, passage = passage,
              words = five(nn$idx), map = five(plane$idx))
 cat("window.AUSTEN=", toJSON(data, digits = 7), ";", sep = "",
     file = "study/austen-data.js")
+
+source("tools/study-provenance.R")
+write_provenance("austen", "study/austen.R",
+                 c("uwot", "rnndescent", "Matrix", "tm", "janeaustenr", "jsonlite"), 42)

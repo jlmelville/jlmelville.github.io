@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["Pillow==12.3.0", "tesserocr==2.13.0"]
+# ///
 """Make the page-aligned private text sidecar used for a scanned paper."""
 
 import argparse

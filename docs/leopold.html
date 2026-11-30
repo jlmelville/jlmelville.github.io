@@ -13,7 +13,7 @@
         color-scheme: light;
         background: #f8f6ee;
         color: #172c31;
-        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        font-family: Inter, 'Segoe UI', Arial, sans-serif;
       }
       body {
         margin: 0;
@@ -60,7 +60,7 @@
       h1 {
         font:
           normal clamp(39px, 5.6vw, 72px) / 1.04 Georgia,
-          "Times New Roman",
+          'Times New Roman',
           serif;
         letter-spacing: -0.045em;
         color: #1c3438;
@@ -111,7 +111,7 @@
       .range-wrap {
         padding: 0 3px;
       }
-      input[type="range"] {
+      input[type='range'] {
         display: block;
         width: 100%;
         margin: 0;
@@ -195,7 +195,7 @@
       #ratio {
         font:
           normal 46px/1.1 Georgia,
-          "Times New Roman",
+          'Times New Roman',
           serif;
         color: #174f68;
         letter-spacing: -0.045em;
@@ -218,7 +218,7 @@
       #curve text {
         font:
           12px Inter,
-          "Segoe UI",
+          'Segoe UI',
           Arial,
           sans-serif;
         fill: #445b60;
@@ -378,8 +378,7 @@
               >
             </div>
             <div class="legend">
-              <span><i></i>More diffuse in 50D</span
-              ><span><i class="dense"></i>Denser in 50D</span>
+              <span><i></i>More diffuse in 50D</span><span><i class="dense"></i>Denser in 50D</span>
             </div>
             <canvas
               class="plot"
@@ -409,8 +408,8 @@
         <summary>How I measured the radii</summary>
         <p>
           For each group I measured the root mean square distance from a point to the group’s
-          center. I divided the blue group’s radius by the orange group’s radius. I used all
-          5,000 points per group, in all 50 dimensions for the input and in both dimensions for the
+          center. I divided the blue group’s radius by the orange group’s radius. I used all 5,000
+          points per group, in all 50 dimensions for the input and in both dimensions for the
           embeddings. This measures the overall size of a group. LEOPOLD adjusts local density, so
           matching the input ratio here is a useful check on this example.
         </p>
@@ -422,7 +421,8 @@
           neighbors, <code>min_dist = 0.1</code>, 700 epochs and a single optimizer thread. Scale
           zero runs ordinary UMAP. The response chart uses a logarithmic scale: equal vertical steps
           multiply the radius ratio by the same factor. Each dot is a setting I actually ran.
-          <a href="https://github.com/jlmelville/jlmelville.github.io/blob/main/tools/build-leopold.R"
+          <a
+            href="https://github.com/jlmelville/jlmelville.github.io/blob/main/tools/build-leopold.R"
             >Rebuild the experiment in R</a
           >.
         </p>
@@ -433,6 +433,7 @@
         scale 0.5, and 66.9× at scale 1.</noscript
       >
     </main>
+    <!-- prettier-ignore -->
     <script type="application/json" id="leopold-data">
 {
   "n": 5000,
@@ -544,36 +545,36 @@
     </script>
     <script>
       (() => {
-        const root = document.getElementById("leopold");
-        if (new URLSearchParams(location.search).has("embed")) {
-          document.documentElement.classList.add("embedded");
-          root.querySelector("#density").value = "0";
-          const base = document.createElement("base");
-          base.target = "_top";
+        const root = document.getElementById('leopold');
+        if (new URLSearchParams(location.search).has('embed')) {
+          document.documentElement.classList.add('embedded');
+          root.querySelector('#density').value = '0';
+          const base = document.createElement('base');
+          base.target = '_top';
           document.head.append(base);
 
           // On the homepage, let the experiment grow when the methods are opened.
           const frame = window.frameElement;
           if (frame) {
-            document.documentElement.style.overflow = "hidden";
+            document.documentElement.style.overflow = 'hidden';
             const fitFrame = () => {
-              frame.style.height = Math.ceil(root.getBoundingClientRect().height) + "px";
+              frame.style.height = Math.ceil(root.getBoundingClientRect().height) + 'px';
             };
             fitFrame();
             new ResizeObserver(fitFrame).observe(root);
           }
         }
-        const el = (id) => root.querySelector("#" + id);
-        const data = JSON.parse(document.getElementById("leopold-data").textContent);
-        const canvas = el("cloud"),
-          curve = el("curve"),
-          input = el("density"),
-          layout = el("view");
-        const ctx = canvas.getContext("2d");
-        const blue = "#256687",
-          orange = "#cb5829",
-          ink = "#174f68";
-        const ratioText = (n) => n.toFixed(1) + "×";
+        const el = (id) => root.querySelector('#' + id);
+        const data = JSON.parse(document.getElementById('leopold-data').textContent);
+        const canvas = el('cloud'),
+          curve = el('curve'),
+          input = el('density'),
+          layout = el('view');
+        const ctx = canvas.getContext('2d');
+        const blue = '#256687',
+          orange = '#cb5829',
+          ink = '#174f68';
+        const ratioText = (n) => n.toFixed(1) + '×';
         const byIndex = (i) => data.fits[i];
         const index = () => Math.round(Number(input.value) * 10);
         const coords = new Map();
@@ -598,11 +599,11 @@
           canvas.width = Math.round(w * dpr);
           canvas.height = Math.round(h * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const centered = layout.value === "centered";
+          const centered = layout.value === 'centered';
           let scale = Math.min(w / 8.4, (h - 40) / 3.8);
           let centers = [
             [w * 0.25, h * 0.5],
-            [w * 0.75, h * 0.5],
+            [w * 0.75, h * 0.5]
           ];
           if (!centered) {
             let x0 = Infinity,
@@ -621,12 +622,12 @@
             scale = Math.min((w - 34) / (x1 - x0), (h - 32) / (y1 - y0));
             centers = fit.centers.map((c) => [
               w / 2 + (c[0] - (x0 + x1) / 2) * scale,
-              h / 2 - (c[1] - (y0 + y1) / 2) * scale,
+              h / 2 - (c[1] - (y0 + y1) / 2) * scale
             ]);
           }
           centers.forEach(([cx, cy], g) => {
             if (centered) {
-              ctx.strokeStyle = "#c4cabe";
+              ctx.strokeStyle = '#c4cabe';
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.moveTo(cx - 7, cy);
@@ -646,26 +647,26 @@
             }
             ctx.globalAlpha = 1;
             if (centered) {
-              ctx.textAlign = "center";
-              ctx.font = "13px Inter, Segoe UI, sans-serif";
-              ctx.fillStyle = "#465e62";
-              ctx.fillText(g === 0 ? "More diffuse in 50D" : "Denser in 50D", cx, h - 5);
+              ctx.textAlign = 'center';
+              ctx.font = '13px Inter, Segoe UI, sans-serif';
+              ctx.fillStyle = '#465e62';
+              ctx.fillText(g === 0 ? 'More diffuse in 50D' : 'Denser in 50D', cx, h - 5);
             }
           });
           canvas.setAttribute(
-            "aria-label",
-            (centered ? "Centered groups" : "Original embedding") +
-              " at density scale " +
+            'aria-label',
+            (centered ? 'Centered groups' : 'Original embedding') +
+              ' at density scale ' +
               fit.scale +
-              ". Blue radius divided by orange radius: " +
+              '. Blue radius divided by orange radius: ' +
               ratioText(fit.ratio) +
-              ".",
+              '.'
           );
-          el("plot-note").textContent = centered
-            ? "The groups are centered separately. The blue group’s radius sets the scale in each pair."
-            : "All 10,000 points in their fitted positions. Each view is scaled to fit the panel.";
+          el('plot-note').textContent = centered
+            ? 'The groups are centered separately. The blue group’s radius sets the scale in each pair.'
+            : 'All 10,000 points in their fitted positions. Each view is scaled to fit the panel.';
         }
-        const ns = "http://www.w3.org/2000/svg",
+        const ns = 'http://www.w3.org/2000/svg',
           L = 38,
           R = 268,
           T = 12,
@@ -680,62 +681,62 @@
           return item;
         }
         function drawCurve() {
-          el("curve-desc").textContent =
-            "Measured ratios at eleven fitted settings, on a logarithmic vertical scale. " +
-            "The input reference is " +
+          el('curve-desc').textContent =
+            'Measured ratios at eleven fitted settings, on a logarithmic vertical scale. ' +
+            'The input reference is ' +
             ratioText(data.input) +
-            ". Use the density slider to select a point.";
+            '. Use the density slider to select a point.';
           for (const r of [1, 10, 100]) {
-            mark("line", { x1: L, x2: R, y1: py(r), y2: py(r), stroke: "#ced6c9" });
-            mark("text", { x: L - 6, y: py(r) + 4, "text-anchor": "end" }, r + "×");
+            mark('line', { x1: L, x2: R, y1: py(r), y2: py(r), stroke: '#ced6c9' });
+            mark('text', { x: L - 6, y: py(r) + 4, 'text-anchor': 'end' }, r + '×');
           }
           const ref = py(data.input);
-          mark("line", {
+          mark('line', {
             x1: L,
             x2: R,
             y1: ref,
             y2: ref,
-            stroke: "#99623e",
-            "stroke-dasharray": "4 3",
+            stroke: '#99623e',
+            'stroke-dasharray': '4 3'
           });
-          mark("text", { x: L + 4, y: ref - 6, class: "input-label" }, "50D input");
+          mark('text', { x: L + 4, y: ref - 6, class: 'input-label' }, '50D input');
           for (const n of [0, 0.5, 1])
-            mark("text", { x: px(n), y: B + 16, "text-anchor": "middle" }, String(n));
+            mark('text', { x: px(n), y: B + 16, 'text-anchor': 'middle' }, String(n));
           mark(
-            "text",
-            { x: (L + R) / 2, y: B + 35, "text-anchor": "middle", class: "axis-name" },
-            "Density scale",
+            'text',
+            { x: (L + R) / 2, y: B + 35, 'text-anchor': 'middle', class: 'axis-name' },
+            'Density scale'
           );
-          mark("polyline", {
-            points: data.fits.map((f) => px(f.scale) + "," + py(f.ratio)).join(" "),
-            fill: "none",
+          mark('polyline', {
+            points: data.fits.map((f) => px(f.scale) + ',' + py(f.ratio)).join(' '),
+            fill: 'none',
             stroke: ink,
-            "stroke-width": 2.3,
+            'stroke-width': 2.3
           });
           for (const [i, fit] of data.fits.entries()) {
-            mark("circle", { cx: px(fit.scale), cy: py(fit.ratio), r: 3.3, fill: ink });
-            const hit = mark("circle", {
+            mark('circle', { cx: px(fit.scale), cy: py(fit.ratio), r: 3.3, fill: ink });
+            const hit = mark('circle', {
               cx: px(fit.scale),
               cy: py(fit.ratio),
               r: 10,
-              fill: "transparent",
-              class: "hit",
-              "aria-hidden": "true",
+              fill: 'transparent',
+              class: 'hit',
+              'aria-hidden': 'true'
             });
-            const title = document.createElementNS(ns, "title");
-            title.textContent = "Scale " + fit.scale.toFixed(1) + " · " + ratioText(fit.ratio);
+            const title = document.createElementNS(ns, 'title');
+            title.textContent = 'Scale ' + fit.scale.toFixed(1) + ' · ' + ratioText(fit.ratio);
             hit.appendChild(title);
-            hit.addEventListener("click", () => {
+            hit.addEventListener('click', () => {
               input.value = fit.scale;
               update();
             });
           }
-          return mark("circle", {
+          return mark('circle', {
             r: 6,
-            fill: "#fffef9",
+            fill: '#fffef9',
             stroke: ink,
-            "stroke-width": 3,
-            "pointer-events": "none",
+            'stroke-width': 3,
+            'pointer-events': 'none'
           });
         }
         const selected = drawCurve();
@@ -743,25 +744,25 @@
           const fit = byIndex(index()),
             s = fit.scale.toFixed(1),
             r = ratioText(fit.ratio);
-          el("setting").textContent = s;
-          el("ratio").textContent = r;
-          el("method").textContent =
+          el('setting').textContent = s;
+          el('ratio').textContent = r;
+          el('method').textContent =
             fit.scale === 0
-              ? "Ordinary UMAP · no density scaling"
-              : "LEOPOLD · one fitted embedding per setting";
-          el("compared").textContent = "Original 50D data: " + ratioText(data.input);
+              ? 'Ordinary UMAP · no density scaling'
+              : 'LEOPOLD · one fitted embedding per setting';
+          el('compared').textContent = 'Original 50D data: ' + ratioText(data.input);
           input.setAttribute(
-            "aria-valuetext",
-            s + (fit.scale === 0 ? ", ordinary UMAP" : ", LEOPOLD"),
+            'aria-valuetext',
+            s + (fit.scale === 0 ? ', ordinary UMAP' : ', LEOPOLD')
           );
-          selected.setAttribute("cx", px(fit.scale));
-          selected.setAttribute("cy", py(fit.ratio));
-          el("announcement").textContent =
-            "Density scale " + s + ". Cluster radius ratio " + r + ".";
+          selected.setAttribute('cx', px(fit.scale));
+          selected.setAttribute('cy', py(fit.ratio));
+          el('announcement').textContent =
+            'Density scale ' + s + '. Cluster radius ratio ' + r + '.';
           drawClouds();
         }
-        input.addEventListener("input", update);
-        layout.addEventListener("change", drawClouds);
+        input.addEventListener('input', update);
+        layout.addEventListener('change', drawClouds);
         new ResizeObserver(drawClouds).observe(canvas);
         update();
       })();

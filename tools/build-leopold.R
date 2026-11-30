@@ -148,3 +148,7 @@ draw_figure <- function(path, mobile = FALSE) {
 }
 draw_figure("images/leopold-spread.png")
 draw_figure("images/leopold-spread-mobile.png", mobile = TRUE)
+
+source("tools/study-provenance.R")
+write_provenance("density", "tools/build-leopold.R",
+                 c("uwot", "snedata", "FNN", "jsonlite", "ragg"), 42)

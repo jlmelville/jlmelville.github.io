@@ -75,3 +75,7 @@ writeLines(c(
   '<text x="200" y="101" text-anchor="end">4×</text></g></g></svg>'
 ), "images/crossover.svg")
 print(rows)
+
+source("tools/study-provenance.R")
+write_provenance("crossover", "study/crossover.R",
+                 c("smallvis", "zufft", "jsonlite"), 27)
