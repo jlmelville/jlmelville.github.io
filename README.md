@@ -25,8 +25,8 @@ clock for tooltip dismissal. CI retains traces from failed tests for seven days.
 trace with `npx playwright show-trace path/to/trace.zip`.
 
 GitHub Pages uses GitHub Actions as its publishing source. Pushes and pull requests run the checks.
-A successful push to `main` unlocks the deployment job, which publishes a clean checkout of that
-same commit. A failed check leaves the previous deployment live.
+When the checks pass on a push to `main`, CI uploads an archive of that commit. The deployment job
+then publishes the archive. A failed check leaves the previous deployment live.
 
 ## Edit or regenerate
 
