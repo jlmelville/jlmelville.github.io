@@ -1,0 +1,8 @@
+line-length = 99
+target-version = "py310"
+
+[lint]
+extend-select = ["I"]
+
+[lint.isort]
+known-first-party = ["catalog", "pandoc_text", "search_index"]

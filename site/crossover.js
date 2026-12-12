@@ -2,9 +2,8 @@ export function init(data) {
   const { n, samples } = data;
   const plot = document.getElementById('crossover-chart');
   const slider = document.getElementById('layout-scale');
-  const jump = document.getElementById('jump-switch');
   const firstTree = samples.findIndex((sample) => sample.choice === 'tree');
-  const switchScale = samples[firstTree].scale.toFixed(1) + '×';
+  const firstFaster = samples.findIndex((sample) => sample.tree < sample.fft);
   const methods = { fft: 'FFT', tree: 'Mutual tree' };
   const maxTime = Math.ceil(Math.max(...samples.map((p) => Math.max(p.fft, p.tree))) / 20) * 20;
   const left = 31,
@@ -12,7 +11,6 @@ export function init(data) {
     top = 28,
     bottom = 167;
   slider.max = samples.length - 1;
-  jump.textContent = 'Go to the switch at ' + switchScale + ' →';
 
   function mark(tag, attributes, label) {
     const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -87,11 +85,17 @@ export function init(data) {
   }
 
   slider.addEventListener('input', update);
-  jump.addEventListener('click', () => {
-    slider.value = firstTree;
-    update();
-    slider.focus({ preventScroll: true });
-  });
+  function addJump(id, index, label) {
+    const button = document.getElementById(id);
+    button.textContent = label + samples[index].scale.toFixed(1) + '× →';
+    button.addEventListener('click', () => {
+      slider.value = index;
+      update();
+      slider.focus({ preventScroll: true });
+    });
+  }
+  addJump('jump-switch', firstTree, 'Hybrid switches at ');
+  addJump('jump-faster', firstFaster, 'Tree pulls ahead at ');
   plot.addEventListener('click', (event) => {
     const offset = event.clientX - plot.getBoundingClientRect().left - left;
     slider.value = Math.round((offset / (plot.clientWidth - left - right)) * (samples.length - 1));

@@ -1,0 +1,2 @@
+air-formatter==0.11.0
+ruff==0.14.10

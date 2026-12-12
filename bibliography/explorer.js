@@ -1,4 +1,5 @@
-import { button, createFinder, link, loadIndex, node, readJSON } from './finder.js?v=6';
+import { button, createFinder, link, loadIndex, node, readJSON } from './finder.js?v=7';
+import { selectPair, pairURL } from './selection.js';
 
 const el = (id) => document.getElementById(id);
 const modes = {
@@ -17,6 +18,7 @@ const checked = new Map();
 const points = new Map();
 let referenceTitles, referenceFrequency, finder, map, overlay, baseBox;
 let seed,
+  matches,
   mode,
   neighbor,
   linked,
@@ -36,7 +38,6 @@ function showCitation(host, p) {
     host.replaceChildren(names, node('p', p.publication, 'venue'));
   }
 }
-const edges = (key) => (key === 'checked' ? checked.get(seed.id) || [] : seed.neighbors[key] || []);
 
 const tip = node('div', undefined, 'paper-tooltip');
 tip.id = 'paper-tooltip';
@@ -101,10 +102,13 @@ function svgNode(tag, attrs) {
   return item;
 }
 function rankOnMap(id) {
-  const a = points.get(id);
-  if (!a) return new Map();
+  const origin = points.get(id);
+  if (!origin) return new Map();
   const d = (p) =>
-    Math.hypot(p.cx.baseVal.value - a.cx.baseVal.value, p.cy.baseVal.value - a.cy.baseVal.value);
+    Math.hypot(
+      p.cx.baseVal.value - origin.cx.baseVal.value,
+      p.cy.baseVal.value - origin.cy.baseVal.value
+    );
   const order = [...points]
     .filter(([key]) => key !== id)
     .sort((a, b) => d(a[1]) - d(b[1]) || a[0].localeCompare(b[0]));
@@ -474,27 +478,11 @@ function setZoom(value) {
 }
 
 function save(method, clearAnchor = false) {
-  const url = new URL(location.href);
-  if (clearAnchor) url.hash = '';
-  url.searchParams.delete('layout');
-  url.searchParams.delete('q');
-  url.searchParams.set('paper', seed.id);
-  url.searchParams.set('by', linked ? 'paper' : mode);
-  if (neighbor) url.searchParams.set('neighbor', neighbor);
-  else url.searchParams.delete('neighbor');
+  const url = pairURL(location.href, { seed, mode, neighbor, linked }, clearAnchor);
   if (url.href !== location.href) history[method](null, '', url);
 }
-function chooseSeed(id, by, other) {
-  seed = papers.get(id) || papers.get('damrich2026');
-  const available = Object.keys(modes).filter((key) => edges(key).length);
-  mode = available.includes(by) ? by : available[0];
-  // Old links from either layout can still open a particular pair.
-  if (other && !edges(mode).some((e) => e.id === other)) {
-    mode = available.find((key) => edges(key).some((e) => e.id === other)) || mode;
-  }
-  linked = papers.has(other) && other !== seed.id && !edges(mode).some((e) => e.id === other);
-  if (linked) mode = 'words';
-  neighbor = linked || edges(mode).some((e) => e.id === other) ? other : edges(mode)[0]?.id;
+function chooseSeed(request) {
+  ({ seed, matches, mode, neighbor, linked } = selectPair(papers, checked, request));
   mapOrder = rankOnMap(seed.id);
   el('seed-title').textContent = seed.title;
   showCitation(el('seed-cite'), seed);
@@ -515,7 +503,7 @@ function chooseSeed(id, by, other) {
 }
 function startAt(id, fromFinder = false) {
   finder.hide();
-  chooseSeed(id, mode);
+  chooseSeed({ paper: id, by: mode });
   save(fromFinder ? 'replaceState' : 'pushState', true);
   if (fromFinder) focusStartingPaper();
 }
@@ -526,11 +514,7 @@ function focusStartingPaper() {
 }
 function fromURL() {
   const url = new URL(location.href);
-  chooseSeed(
-    url.searchParams.get('paper'),
-    url.searchParams.get('by'),
-    url.searchParams.get('neighbor')
-  );
+  chooseSeed(Object.fromEntries(url.searchParams));
   if (url.searchParams.has('q')) finder.open(url.searchParams.get('q'));
   else finder.hide();
 }
@@ -582,7 +566,7 @@ function evidence(edge, p) {
     box.append(terms);
   }
   if (edge.count) box.append(sharedRefs(edge));
-  const note = edges('checked').find((e) => e.id === p.id)?.record;
+  const note = matches.checked.find((e) => e.id === p.id)?.record;
   if (note) {
     box.append(node('p', note.evidence, 'why'));
     const sources = node('div', undefined, 'sources');
@@ -610,7 +594,7 @@ function evidence(edge, p) {
   return box;
 }
 function currentRows() {
-  return linked ? [{ id: neighbor }, ...edges(mode)] : edges(mode);
+  return linked ? [{ id: neighbor }, ...matches[mode]] : matches[mode];
 }
 function selectNeighbor(id) {
   if (id !== neighbor) {
@@ -697,11 +681,11 @@ function renderNeighbors() {
   const group = el('modes');
   group.replaceChildren();
   for (const [key, [label]] of Object.entries(modes)) {
-    if (!edges(key).length) continue;
+    if (!matches[key].length) continue;
     const b = button(label, () => {
       mode = key;
       linked = false;
-      if (!edges(key).some((e) => e.id === neighbor)) neighbor = edges(key)[0].id;
+      if (!matches[key].some((e) => e.id === neighbor)) neighbor = matches[key][0].id;
       save('pushState');
       renderSelection();
     });
@@ -743,7 +727,12 @@ async function showCoverage() {
 async function init() {
   const [catalog, relations] = await Promise.all([
     readJSON('papers.json?v=2'),
-    readJSON('connections.json?v=3'),
+    readJSON('connections.json?v=3').catch(() => {
+      el('error').hidden = false;
+      el('error').textContent =
+        'Reading notes are unavailable. You can still search the papers and compare their wording and references.';
+      return [];
+    }),
     loadMap().catch(() => {
       el('map').append(
         node(

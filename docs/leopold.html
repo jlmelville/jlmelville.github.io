@@ -713,7 +713,7 @@
             stroke: ink,
             'stroke-width': 2.3
           });
-          for (const [i, fit] of data.fits.entries()) {
+          for (const fit of data.fits) {
             mark('circle', { cx: px(fit.scale), cy: py(fit.ratio), r: 3.3, fill: ink });
             const hit = mark('circle', {
               cx: px(fit.scale),

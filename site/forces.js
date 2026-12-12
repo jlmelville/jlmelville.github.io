@@ -54,8 +54,8 @@ export function init(data, { pointMap, limits, dot }) {
       ns = 'http://www.w3.org/2000/svg';
     svg.replaceChildren();
     const node = (tag, attrs) => {
-      let e = document.createElementNS(ns, tag);
-      for (let [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      const e = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
       svg.append(e);
       return e;
     };
@@ -142,7 +142,7 @@ export function init(data, { pointMap, limits, dot }) {
         [true, err[key], Math.max(...Object.values(err))]
       ]) {
         const td = row.insertCell();
-        let span = document.createElement('span');
+        const span = document.createElement('span');
         span.className = 'numberline';
         span.textContent = isError
           ? (n ? n.toPrecision(2) : '0') + '%'
@@ -190,7 +190,7 @@ export function init(data, { pointMap, limits, dot }) {
     selectHighError();
     update();
   };
-  let pointInput = el('point-number');
+  const pointInput = el('point-number');
   pointInput.onchange = () => {
     if (pointInput.value && pointInput.checkValidity()) {
       idx = Number(pointInput.value) - 1;

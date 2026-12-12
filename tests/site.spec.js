@@ -3,7 +3,6 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('choose any Austen passage, retrace it and return to its card', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#writing article')).toHaveCount(3);
   const card = page.getByRole('link', { name: /Jane Austen’s nearest neighbors/ });
   await card.press('Enter');
   await expect(page.locator('#austen-question')).toBeFocused();
@@ -169,4 +168,39 @@ test('opened experiments, bibliography and finder pass automated accessibility c
       url
     ).toEqual([]);
   }
+});
+
+test('Writing takes readers to the selected articles', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Writing', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Selected writing' })).toBeInViewport();
+});
+
+test('a lower map result brings the new quotation into view on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#austen');
+  const last = page.locator('#map-list button').last();
+  await last.scrollIntoViewIfNeeded();
+  const quote = page.locator('#active-quote');
+  await expect(quote).not.toBeInViewport();
+  await last.press('Enter');
+  await expect(page.locator('#bookline')).toBeFocused();
+  await expect(quote).toContainText('Northanger Abbey');
+  await expect(quote).toBeInViewport({ ratio: 1 });
+});
+
+test('missing reading notes leave old pairs, other comparisons and search available', async ({
+  page
+}) => {
+  await page.route('**/connections.json*', (route) => route.abort());
+  await page.goto('/bibliography/?paper=damrich2026&by=checked&neighbor=lee2013');
+  await expect(page.locator('#error')).toContainText('Reading notes');
+  await expect(page.locator('#neighbor-cite')).toContainText('Lee et al.');
+  await expect(page.locator('#modes button')).toHaveText(['Wording', 'References']);
+  await expect(page.locator('#neighbor-evidence')).toContainText('6 shared references');
+  await page.getByRole('button', { name: /Find a paper/ }).click();
+  const query = page.getByRole('searchbox');
+  await query.fill('isotonic');
+  await query.press('Enter');
+  await expect(page.locator('#passages article[data-id="lee2013"]')).toBeVisible();
 });

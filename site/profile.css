@@ -11,16 +11,40 @@
   --page: #fcfbf7;
   --ink: #172f36;
   --body: #344b50;
-  --link: #185976;
-  --line: #c9d1c9;
+  --teal: #145e59;
+  --orange: #9f431f;
+  --link: var(--teal);
+  --line: #c5cec6;
   --serif: 'STIX Two Text', Georgia, serif;
-  font-family: Inter, system-ui, sans-serif;
+  --sans: Inter, system-ui, sans-serif;
+  font-family: var(--sans);
   color: var(--ink);
   background: var(--page);
 }
 
 * {
   box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
 }
 body,
 h1,
@@ -47,6 +71,7 @@ a:hover {
   scroll-margin-top: 20px;
 }
 .skip {
+  z-index: 4;
   position: absolute;
   left: 1rem;
   top: -10rem;
@@ -64,7 +89,7 @@ a:hover {
   border-bottom: 1px solid var(--ink);
 }
 .wordmark {
-  font: 600 25px/1.1 var(--serif);
+  font: 600 27px/1.1 var(--serif);
   letter-spacing: -0.04em;
   color: var(--ink);
   text-decoration: none;

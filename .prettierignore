@@ -6,3 +6,5 @@ study/*-data.js
 bibliography/*.json
 **/*.svg
 tools/bibliography/*.json
+.venv/
+.ruff_cache/

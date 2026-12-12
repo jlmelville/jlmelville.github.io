@@ -1,8 +1,8 @@
 """Check the links between the map, its rankings, the search index and the checked connections."""
 
-from collections import Counter
 import gzip
 import json
+from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -15,7 +15,9 @@ def read(name):
 
 catalog = read("papers.json")
 papers = {p["id"]: p for p in catalog["papers"]}
-with gzip.open(ROOT.parent / "tools/bibliography/features.json.gz", "rt", encoding="utf-8") as source:
+with gzip.open(
+    ROOT.parent / "tools/bibliography/features.json.gz", "rt", encoding="utf-8"
+) as source:
     features = json.load(source)["papers"]
 frequency = Counter(work for key in papers for work in set(features.get(key, {}).get("refs", [])))
 
@@ -38,14 +40,15 @@ def check_map(filename, records):
         assert len({m["id"] for m in matches}) == len(matches)
         assert all(m["terms"] for m in matches)
         listed = [ranks[position[m["id"]]] for m in matches]
-        assert listed == sorted(rank for rank in ranks if rank)[:len(listed)]
+        assert listed == sorted(rank for rank in ranks if rank)[: len(listed)]
 
 
 check_map("map.svg", catalog["papers"])
 for key, paper in papers.items():
     assert paper["publication"]
     neighbors = paper["neighbors"]
-    assert any(neighbors.values()), key
+    # A paper needs a comparison even if the separate reading notes fail to load.
+    assert neighbors["words"] or neighbors["references"], key
     for mode, matches in neighbors.items():
         assert len(matches) == len({m["id"] for m in matches})
         for match in matches:
@@ -87,4 +90,6 @@ locations = {(index["units"][i][0], index["units"][i][1]) for i in matches}
 for page in (10, 12):
     assert any(key == "lee2013" and url.endswith(f"#page={page}") for key, url in locations)
 assert any(key == "damrich2026" for key, _ in locations)
-print(f"{len(papers)} papers, {len(index['sources'])} indexed texts, {len(checked)} checked pairs.")
+print(
+    f"{len(papers)} papers, {len(index['sources'])} indexed texts, {len(checked)} checked pairs."
+)

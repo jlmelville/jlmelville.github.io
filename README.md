@@ -6,23 +6,37 @@ From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and
 
 ## Check a change
 
-Use Node 22.22+ (22.x) or Node 24.8+, npm, and Python 3. Run the following commands from the
-repository root on Linux or WSL.
+Use Node 22.22+ (22.x) or Node 24.8+, npm and Python 3.10 or later. From the repository root on
+macOS, Linux or WSL, install the web tools and put the two formatters for Python and R in a virtual
+environment. You can run the checks without installing R or rebuilding any of the studies.
 
 ```sh
 npm ci
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r tools/requirements-check.txt
 npm run check
-npx playwright install --with-deps chromium
+npx playwright install chromium --only-shell
 npm run test:browser
 ```
 
-`npm run check` verifies formatting, JavaScript, CSS, HTML, local links, the LEOPOLD download, and
-bibliography data and parser fixtures. `npm run format` formats authored code. The browser tests
-start a loopback server and exercise keyboard selection, focus, hover, history, retries, search,
-accessibility, and reflow at 320, 768, and 1280 CSS pixels. Each Playwright test gets a fresh
-Chromium context. Tests hold individual requests to exercise slow loading and advance the browser
-clock for tooltip dismissal. CI retains traces from failed tests for seven days. Open an extracted
-trace with `npx playwright show-trace path/to/trace.zip`.
+In a new shell, run `. .venv/bin/activate` before checking or formatting. On a fresh Linux machine
+use `npx playwright install --with-deps chromium` to include system libraries.
+
+`npm run check` runs four steps. You can repeat any one of them.
+
+| Command                | What it checks                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm run format:check` | Prettier for the web files and documentation, Ruff for Python and Air for R. Run `npm run format` to apply fixes.        |
+| `npm run lint`         | JavaScript, CSS, HTML and Python. `npm run lint:html` includes the script and styles inside the standalone LEOPOLD page. |
+| `npm run test:catalog` | Paper IDs, rankings, map points, references, reading notes and search coverage.                                          |
+| `npm run test:unit`    | Shared links, search spellings, parser examples, local files, fragment targets and the contents of the ZIP.              |
+
+Run `npm run test:browser` separately. Playwright starts a loopback server. To check just the
+published examples against the data, run `npm run test:browser -- tests/experiments.spec.js`.
+`tests/site.spec.js` covers keyboard navigation, focus, history, retries, search, automated
+accessibility checks and reflow at 320, 768 and 1280 CSS pixels. CI retains failed test traces for
+seven days. Open an extracted trace with `npx playwright show-trace path/to/trace.zip`.
 
 GitHub Pages uses GitHub Actions as its publishing source. Pushes and pull requests run the checks.
 When the checks pass on a push to `main`, CI uploads an archive of that commit. The deployment job
@@ -47,7 +61,7 @@ a tool that records `RemoteSha` makes that revision available to the generator. 
 details link to the published generator and identify what was recorded at the time.
 
 Edit the LEOPOLD interface directly in `docs/leopold.html`. The generator replaces only the
-`leopold-data` script contents. After an interface-only edit, run
+`leopold-data` script contents. After editing and formatting the interface, run
 `zip -qjX docs/leopold.zip docs/leopold.html` to refresh the offline download. The regular checks
 compare the archive contents with the standalone page.
 
@@ -57,8 +71,9 @@ With the preview server running, use `node tools/measure.js http://127.0.0.1:800
 Chromium at a 390 × 844 viewport, 4× CPU slowdown, 80 ms network latency, and 10 Mbit/s download.
 Each page gets a fresh browser context. A second passage or search uses the data already in memory.
 
-One local run on November 29, 2026 measured 0.5 s for the homepage, 4.6 s for the first Austen
-passage, and 0.1 s for the next passage. Opening the bibliography took 1.3 s. The first full-text
-search took 4.0 s and the second took 0.1 s. Python’s preview server sent the uncompressed data.
-The script reports elapsed interaction time and resource bytes, excluding the HTML navigation.
-Production compression and visitor hardware affect these figures.
+In one local run on December 11, 2026, the homepage took 0.5 s. The comparison of the first two
+passages is in that HTML. Opening the interactive Austen map took another 4.1 s and choosing a
+neighbor took 0.1 s. The bibliography took 1.2 s. The first full-text search took 3.8 s and the
+second took 0.1 s. Python’s preview server sent the uncompressed data. The script reports elapsed
+interaction time and resource bytes, excluding the HTML navigation. Production compression and
+visitor hardware affect these figures.

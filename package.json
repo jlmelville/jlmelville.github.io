@@ -6,11 +6,17 @@
     "node": "^22.22.0 || >=24.8.0"
   },
   "scripts": {
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "eslint site bibliography tests tools/*.js *.config.js && stylelint \"site/*.css\" \"bibliography/*.css\" && html-validate index.html bibliography/index.html docs/leopold.html",
-    "check": "npm run format:check && npm run lint && python3 tools/bibliography/check.py && python3 -m unittest discover -s tools/bibliography && python3 -m unittest discover -s tests",
-    "test:browser": "playwright test"
+    "format": "prettier --write . && ruff format tools tests && air format study tools",
+    "format:check": "prettier --check . && ruff format --check tools tests && air format study tools --check",
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:html && npm run lint:python",
+    "lint:js": "eslint site bibliography tests tools/*.js *.config.js",
+    "lint:css": "stylelint \"site/*.css\" \"bibliography/*.css\"",
+    "lint:html": "html-validate index.html bibliography/index.html docs/leopold.html && node tools/lint-leopold.js",
+    "lint:python": "ruff check tools tests",
+    "test:catalog": "python3 tools/bibliography/check.py",
+    "test:unit": "node --test tests/*.test.js && python3 -m unittest discover -s tools/bibliography && python3 -m unittest discover -s tests",
+    "test:browser": "playwright test",
+    "check": "npm run format:check && npm run lint && npm run test:catalog && npm run test:unit"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

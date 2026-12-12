@@ -21,7 +21,7 @@ export async function readJSON(path) {
   return res.json();
 }
 
-function searchTerms(query) {
+export function searchTerms(query) {
   const text = query
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')

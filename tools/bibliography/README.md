@@ -6,7 +6,8 @@ come from [sneer](https://github.com/jlmelville/sneer). The current catalog foll
 BibTeX keys. The explorer shows one map, based on titles and available abstracts. `by=words`,
 `by=references` and `by=checked` select wording matches, shared citations and reading notes. An
 older link to a particular pair still opens that pair on the map. The optional `q` parameter opens
-the finder and searches the passage index.
+the finder and searches the passage index. The public `papers.json` download also includes topic
+matches. The explorer uses only wording, references and reading notes.
 
 Run these commands from the homepage repository. Pandoc 3.7.0.2 with Python 3.14 and the packages
 in `requirements.txt` reproduce the published catalog byte for byte from that source revision.

@@ -1,32 +1,45 @@
 export function init(data, { pointMap, limits, dot }) {
-  const d = data,
-    el = (id) => document.getElementById(id);
+  const el = (id) => document.getElementById(id);
+  const passages = data.books.map(() => new Map());
+  data.book.forEach((book, i) => passages[book].set(data.passage[i], i));
+  const passage = (book, number) => passages[data.books.indexOf(book)].get(number);
+  const first = passage('Pride & Prejudice', 1);
+  const second = passage('Pride & Prejudice', 2);
+  const endNote = passage('Northanger Abbey', 786);
+  const compare = el('compare-passage');
   const starts = new Map([
     [
-      1263,
+      first,
       [
         'A famous opening',
         'It is a truth universally acknowledged, that a single man in possession…'
       ]
     ],
-    [7292, ['Wentworth’s letter', 'You pierce my soul. I am half agony, half hope.']],
+    [second, ['The rest of the sentence', '…of a good fortune, must be in want of a wife.']],
     [
-      5816,
+      passage('Persuasion', 782),
+      ['Wentworth’s letter', 'You pierce my soul. I am half agony, half hope.']
+    ],
+    [
+      passage('Northanger Abbey', 92),
       [
         'A taste for horrid novels',
         'Yes, pretty well; but are they all horrid, are you sure they are all horrid?'
       ]
     ],
     [
-      5357,
+      passage('Emma', 1257),
       [
         'Knightley has had enough',
         'Her situation should secure your compassion. It was badly done, indeed!'
       ]
     ],
-    [285, ['Marianne remembers Norland', 'The woods and walks thickly covered with dead leaves.']],
     [
-      2784,
+      passage('Sense & Sensibility', 286),
+      ['Elinor describes Norland', 'The woods and walks thickly covered with dead leaves.']
+    ],
+    [
+      passage('Mansfield Park', 219),
       [
         'Miss Crawford excuses herself',
         'Selfishness must always be forgiven, you know, because there is no hope of a cure.'
@@ -35,12 +48,12 @@ export function init(data, { pointMap, limits, dot }) {
   ]);
   const select = el('start-passage'),
     back = el('previous-passage');
-  starts.forEach(([label], i) => select.add(new Option(label + ' · ' + d.books[d.book[i]], i)));
+  starts.forEach(([label], i) =>
+    select.add(new Option(label + ' · ' + data.books[data.book[i]], i))
+  );
   const bookPicker = el('passage-book'),
     numberPicker = el('passage-number');
-  const passages = d.books.map(() => new Map());
-  d.book.forEach((book, i) => passages[book].set(d.passage[i], i));
-  d.books.forEach((book, i) => bookPicker.add(new Option(book, i)));
+  data.books.forEach((book, i) => bookPicker.add(new Option(book, i)));
   function setBook(book, number) {
     bookPicker.value = book;
     numberPicker.max = Math.max(...passages[book].keys());
@@ -51,26 +64,31 @@ export function init(data, { pointMap, limits, dot }) {
     event.preventDefault();
     const index = passages[bookPicker.value].get(numberPicker.valueAsNumber);
     if (index !== undefined) {
-      go(index);
-      el('bookline').focus();
+      focusPassage(index);
     }
   };
-  let current = 1263,
-    history = [];
-  const all = limits(d.xy);
+  let current = first;
+  const previous = [];
+  const all = limits(data.xy);
   const clean = (t) => t.replace(/_/g, '').replace(/--/g, '—');
   const snippet = (t, n) => (t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, '') + '…');
-  function go(i, remember = true) {
-    if (remember && i !== current) history.push(current);
+  function selectPassage(i, remember = true) {
+    if (remember && i !== current) previous.push(current);
     current = i;
     update();
   }
+  function focusPassage(index) {
+    selectPassage(index);
+    el('bookline').focus({ preventScroll: true });
+    el('bookline').closest('.austen-reader').scrollIntoView({ block: 'nearest' });
+  }
+  compare.onclick = () => focusPassage(current === first ? second : first);
   const draw = pointMap(
     el('austen-canvas'),
-    d.xy,
+    data.xy,
     (ctx, pts) => {
-      const w = d.words[current],
-        m = d.map[current],
+      const w = data.words[current],
+        m = data.map[current],
         [x, y] = pts[current];
       const neighbors = [...new Set([...w, ...m])];
       neighbors.forEach((i) => {
@@ -103,24 +121,24 @@ export function init(data, { pointMap, limits, dot }) {
         }
       }
       dot(ctx, x, y, 6.5, '#192f35', '#fffefa', 2);
-      if (current === 1263 && el('map-view').value === 'near') {
+      if (current === first && el('map-view').value === 'near') {
         const width = ctx.canvas.clientWidth,
           height = ctx.canvas.clientHeight;
         const compact = width < 415;
-        const short = [
-          'Sense & S.',
-          'Pride & P.',
-          'Mansfield P.',
-          'Emma',
-          'Northanger A.',
-          'Persuasion'
-        ];
-        const caption = (i) =>
-          i === 6510 ? 'End note' : compact ? short[d.book[i]] : d.books[d.book[i]];
+        const caption = (i) => {
+          if (i === endNote) return 'End note';
+          const book = data.books[data.book[i]];
+          return compact ? book.replace(/ (\w)\w+$/, ' $1.') : book;
+        };
         ctx.font = '12px system-ui, sans-serif';
         ctx.lineWidth = 0.8;
-        const left = [2566, 6511, 4101, 5725],
-          right = [0, current, 6510];
+        const left = [
+            passage('Mansfield Park', 1),
+            passage('Persuasion', 1),
+            passage('Emma', 1),
+            passage('Northanger Abbey', 1)
+          ],
+          right = [passage('Sense & Sensibility', 1), current, endNote];
         for (const [ids, align] of [
           [left, 'left'],
           [right, 'right']
@@ -152,13 +170,13 @@ export function init(data, { pointMap, limits, dot }) {
         }
       }
     },
-    go
+    selectPassage
   );
   function redraw() {
     let bounds = all;
     if (el('map-view').value === 'near') {
-      const near = [current, ...d.words[current], ...d.map[current]].map((i) => d.xy[i]);
-      let [x0, x1, y0, y1] = limits(near),
+      const near = [current, ...data.words[current], ...data.map[current]].map((i) => data.xy[i]);
+      const [x0, x1, y0, y1] = limits(near),
         pad = Math.max(x1 - x0, y1 - y0, 0.001) * 0.15;
       bounds = [x0 - pad, x1 + pad, y0 - pad, y1 + pad];
     }
@@ -166,30 +184,34 @@ export function init(data, { pointMap, limits, dot }) {
   }
   function update() {
     const i = current,
-      w = d.words[i],
-      m = d.map[i],
-      book = d.books[d.book[i]],
-      full = clean(d.text[i]);
+      w = data.words[i],
+      m = data.map[i],
+      book = data.books[data.book[i]],
+      full = clean(data.text[i]);
     select.querySelector('[data-dynamic]')?.remove();
     if (!starts.has(i)) {
-      const opt = new Option(book + ' · passage ' + d.passage[i], i);
+      const opt = new Option(book + ' · passage ' + data.passage[i], i);
       opt.dataset.dynamic = '';
       select.add(opt);
     }
-    setBook(d.book[i], d.passage[i]);
+    setBook(data.book[i], data.passage[i]);
     select.value = i;
-    back.disabled = !history.length;
-    el('bookline').textContent = book + ' · Passage ' + d.passage[i];
+    back.disabled = !previous.length;
+    el('bookline').textContent = book + ' · Passage ' + data.passage[i];
     el('active-quote').textContent =
       '“' + (starts.get(i)?.[1] || snippet(full.replace(/^"/, ''), 170).replace(/"$/, '')) + '”';
     el('full-passage').textContent = full;
     el('passage-details').open = false;
+    compare.hidden = i !== first && i !== second;
+    compare.textContent = i === first ? 'Read passage 2 →' : '← Read passage 1';
     const count = w.filter((j) => m.includes(j)).length;
     el('overlap').textContent = count + ' of 5 neighbors appear in both lists.';
     el('passage-note').textContent =
-      i === 1263
-        ? 'All five word neighbors are the opening passages of other novels. The title and byline are part of this passage, too.'
-        : 'Select a neighbor to read it and see where its own neighbors fall.';
+      i === first
+        ? 'All five matches by word use are the first passages of the other novels.'
+        : i === second
+          ? 'This is much more typical. For 4,601 of the 7,344 passages the two lists have nothing in common.'
+          : 'Select a neighbor to read it and see where its own neighbors fall.';
     for (const [key, ids] of [
       ['word-list', w],
       ['map-list', m]
@@ -204,7 +226,7 @@ export function init(data, { pointMap, limits, dot }) {
         rank.textContent = k + 1;
         const s = document.createElement('span');
         s.className = 'excerpt';
-        s.textContent = snippet(clean(d.text[j]), 78);
+        s.textContent = snippet(clean(data.text[j]), 78);
         b.append(rank, ' ', s);
         const matched = w.includes(j) && m.includes(j);
         if (matched) {
@@ -213,21 +235,18 @@ export function init(data, { pointMap, limits, dot }) {
           a.textContent = 'In both';
           b.append(' ', a);
         }
-        const identity = d.books[d.book[j]] + ' · passage ' + d.passage[j];
+        const identity = data.books[data.book[j]] + ' · passage ' + data.passage[j];
         b.title = identity + ' — ' + s.textContent;
         b.setAttribute('aria-description', identity);
-        b.onclick = () => {
-          go(j);
-          el('bookline').focus({ preventScroll: true });
-        };
+        b.onclick = () => focusPassage(j);
         li.append(b);
         list.append(li);
       });
     }
     redraw();
   }
-  select.onchange = () => go(Number(select.value));
-  back.onclick = () => go(history.pop(), false);
+  select.onchange = () => selectPassage(Number(select.value));
+  back.onclick = () => selectPassage(previous.pop(), false);
   el('map-view').onchange = redraw;
   new ResizeObserver(redraw).observe(el('austen-canvas'));
   update();
