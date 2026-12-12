@@ -5,15 +5,15 @@ The optional --map-input writes the same title/abstract word counts used by the 
 """
 
 import argparse
-from collections import Counter, defaultdict
 import gzip
 import html
 import json
 import math
-from pathlib import Path
 import re
 import subprocess
 import unicodedata
+from collections import Counter, defaultdict
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import numpy as np
@@ -36,14 +36,24 @@ LAST_ONLY = {
 
 
 def save_json(path, data):
-    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n",
-                    encoding="utf-8")
+    path.write_text(
+        json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
+    )
 
 
 def pandoc(path, source_format, target_format):
-    return json.loads(subprocess.check_output([
-        "pandoc", "-f", source_format, "-t", target_format, str(path),
-    ]))
+    return json.loads(
+        subprocess.check_output(
+            [
+                "pandoc",
+                "-f",
+                source_format,
+                "-t",
+                target_format,
+                str(path),
+            ]
+        )
+    )
 
 
 def annotations(path):
@@ -54,11 +64,15 @@ def annotations(path):
     def flush():
         for key in group:
             use_note = tuple(group) not in LAST_ONLY or key == group[-1]
-            records[key].append({
-                "section": section, "topic": topic, "anchor": anchor,
-                "note": " ".join(paragraphs) if use_note else "",
-                "links": list(links) if use_note else [],
-            })
+            records[key].append(
+                {
+                    "section": section,
+                    "topic": topic,
+                    "anchor": anchor,
+                    "note": " ".join(paragraphs) if use_note else "",
+                    "links": list(links) if use_note else [],
+                }
+            )
         group.clear()
         paragraphs.clear()
         links.clear()
@@ -81,7 +95,9 @@ def annotations(path):
                 paragraph_links = []
                 text = inline_text(content, paragraph_links)
                 # This transition introduces the subsequent group of tree approximations.
-                if not (group == ["dong2011"] and text.startswith("For the repulsion calculation,")):
+                if not (
+                    group == ["dong2011"] and text.startswith("For the repulsion calculation,")
+                ):
                     paragraphs.append(text)
                     links.extend(paragraph_links)
     flush()
@@ -93,12 +109,17 @@ def word_counts(title):
     text = "".join(c for c in text if not unicodedata.combining(c))
     text = re.sub(r"[‐‑–—]", "-", text)
     for pattern, replacement in [
-        (r"\bt[- ]?sne\b", "tsne"), (r"\bfit[- ]sne\b", "fitsne"),
-        (r"\bnon[- ]metric", "nonmetric"), (r"\bmulti[- ]dimensional", "multidimensional"),
-        (r"\bneighbour", "neighbor"), (r"\bvisualis", "visualiz"),
+        (r"\bt[- ]?sne\b", "tsne"),
+        (r"\bfit[- ]sne\b", "fitsne"),
+        (r"\bnon[- ]metric", "nonmetric"),
+        (r"\bmulti[- ]dimensional", "multidimensional"),
+        (r"\bneighbour", "neighbor"),
+        (r"\bvisualis", "visualiz"),
     ]:
         text = re.sub(pattern, replacement, text)
-    return Counter(t for t in re.findall(r"\b[a-z][a-z0-9]+\b", text) if t not in ENGLISH_STOP_WORDS)
+    return Counter(
+        t for t in re.findall(r"\b[a-z][a-z0-9]+\b", text) if t not in ENGLISH_STOP_WORDS
+    )
 
 
 def name(person, given=False):
@@ -109,10 +130,25 @@ def name(person, given=False):
 
 
 def format_term(word):
-    return {"tsne":"t-SNE", "fitsne":"FIt-SNE", "mds":"MDS", "pca":"PCA", "umap":"UMAP",
-            "rna":"RNA", "sne":"SNE", "kl":"KL", "fft":"FFT", "mnist":"MNIST",
-            "nerv":"NeRV", "jse":"JSE", "pacmap":"PaCMAP", "lle":"LLE", "dna":"DNA",
-            "knn":"kNN", "nonmetric":"non-metric"}.get(word, word)
+    return {
+        "tsne": "t-SNE",
+        "fitsne": "FIt-SNE",
+        "mds": "MDS",
+        "pca": "PCA",
+        "umap": "UMAP",
+        "rna": "RNA",
+        "sne": "SNE",
+        "kl": "KL",
+        "fft": "FFT",
+        "mnist": "MNIST",
+        "nerv": "NeRV",
+        "jse": "JSE",
+        "pacmap": "PaCMAP",
+        "lle": "LLE",
+        "dna": "DNA",
+        "knn": "kNN",
+        "nonmetric": "non-metric",
+    }.get(word, word)
 
 
 def make_records(entries, placements, features):
@@ -130,8 +166,10 @@ def make_records(entries, placements, features):
             short += " et al."
         title = html.unescape(re.sub(r"<[^>]*>", "", entry["title"]))
         year = entry["issued"]["date-parts"][0][0]
-        url = entry.get("URL") or f'https://doi.org/{entry["DOI"]}'
-        publication = entry.get("container-title") or entry.get("publisher") or urlsplit(url).netloc
+        url = entry.get("URL") or f"https://doi.org/{entry['DOI']}"
+        publication = (
+            entry.get("container-title") or entry.get("publisher") or urlsplit(url).netloc
+        )
         if entry.get("volume"):
             publication += " " + entry["volume"]
         if entry.get("issue"):
@@ -140,14 +178,24 @@ def make_records(entries, placements, features):
             publication += ", " + entry["page"].replace("-", "–")
         feature = features.get(key, {})
         abstract_text = entry.get("abstract")
-        abstract = word_counts(abstract_text) if abstract_text else feature.get("abstract_terms", {})
+        abstract = (
+            word_counts(abstract_text) if abstract_text else feature.get("abstract_terms", {})
+        )
         papers[key] = {
-            "id": key, "title": title, "authors": ", ".join(name(a, given=True) for a in authors),
-            "cite": short, "year": year, "publication": publication, "url": url,
-            "topic": first["topic"], "section": first["section"],
-            "bibliography": BIBLIOGRAPHY + "#" + first["anchor"], "note": " ".join(notes),
+            "id": key,
+            "title": title,
+            "authors": ", ".join(name(a, given=True) for a in authors),
+            "cite": short,
+            "year": year,
+            "publication": publication,
+            "url": url,
+            "topic": first["topic"],
+            "section": first["section"],
+            "bibliography": BIBLIOGRAPHY + "#" + first["anchor"],
+            "note": " ".join(notes),
             "noteLinks": [link for p in places for link in p["links"]],
-            "hasAbstract": bool(abstract), "refCount": len(feature.get("refs", [])),
+            "hasAbstract": bool(abstract),
+            "refCount": len(feature.get("refs", [])),
         }
         if abstract_text:
             papers[key]["abstract"] = abstract_text
@@ -158,8 +206,12 @@ def make_records(entries, placements, features):
         counts = word_counts(title)
         counts.update(abstract)
         map_inputs[key] = {
-            "title": title, "abstract_terms": abstract, "terms": dict(counts), "year": year,
-            "section": first["section"], "topic": first["topic"],
+            "title": title,
+            "abstract_terms": abstract,
+            "terms": dict(counts),
+            "year": year,
+            "section": first["section"],
+            "topic": first["topic"],
         }
     return papers, map_inputs
 
@@ -184,12 +236,16 @@ def add_word_neighbors(papers, maps):
     for i, key in enumerate(keys):
         papers[key]["wordRanks"] = ranks[i].tolist()
         neighbors = []
-        for j in np.argsort(distances[i], kind="stable")[:min(8, len(keys)-1)]:
+        for j in np.argsort(distances[i], kind="stable")[: min(8, len(keys) - 1)]:
             common = vectors[i].multiply(vectors[j]).tocoo()
             if not common.nnz:
                 break
-            contributions = sorted(zip(common.data, common.col), key=lambda pair: (-pair[0], terms[pair[1]]))
-            neighbors.append({"id": keys[j], "terms": [format_term(terms[col]) for _, col in contributions[:3]]})
+            contributions = sorted(
+                zip(common.data, common.col), key=lambda pair: (-pair[0], terms[pair[1]])
+            )
+            neighbors.append(
+                {"id": keys[j], "terms": [format_term(terms[col]) for _, col in contributions[:3]]}
+            )
         papers[key]["neighbors"]["words"] = neighbors
 
 
@@ -201,13 +257,13 @@ def reference_neighbors(groups):
     vectors = {}
     for key, counts in groups.items():
         vector = {term: weights[term] for term in counts}
-        norm = math.sqrt(sum(x*x for x in vector.values()))
-        vectors[key] = {t: x/norm for t, x in vector.items()}
+        norm = math.sqrt(sum(x * x for x in vector.values()))
+        vectors[key] = {t: x / norm for t, x in vector.items()}
     candidates = {key: [] for key in groups}
     keys = sorted(vectors)
     for i, key in enumerate(keys):
         a = vectors[key]
-        for other in keys[i+1:]:
+        for other in keys[i + 1 :]:
             b = vectors[other]
             common = a.keys() & b.keys()
             if len(common) < 2:
@@ -218,9 +274,13 @@ def reference_neighbors(groups):
             score = sum(strength[t] for t in ordered)
             candidates[key].append((score, other, info))
             candidates[other].append((score, key, info))
-    return {key: [{"id": other, **info} for _, other, info in
-                  sorted(values, key=lambda v: (-v[0], v[1]))[:8]]
-            for key, values in candidates.items()}
+    return {
+        key: [
+            {"id": other, **info}
+            for _, other, info in sorted(values, key=lambda v: (-v[0], v[1]))[:8]
+        ]
+        for key, values in candidates.items()
+    }
 
 
 def topic_neighbors(papers, placements):
@@ -247,7 +307,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sneer", type=Path, help="checkout containing docs/references.{bib,md}")
     parser.add_argument("--map-input", type=Path)
-    parser.add_argument("--output", type=Path, default=HERE.parents[1] / "bibliography/papers.json")
+    parser.add_argument(
+        "--output", type=Path, default=HERE.parents[1] / "bibliography/papers.json"
+    )
     args = parser.parse_args()
     with gzip.open(HERE / "features.json.gz", "rt", encoding="utf-8") as inp:
         features = json.load(inp)
@@ -259,17 +321,27 @@ def main():
     papers, maps = make_records(entries, placements, features["papers"])
     if args.map_input:
         save_json(args.map_input, {"papers": maps})
-    references = {key: dict.fromkeys(features["papers"].get(key, {}).get("refs", []), 1) for key in papers}
+    references = {
+        key: dict.fromkeys(features["papers"].get(key, {}).get("refs", []), 1) for key in papers
+    }
     refs = reference_neighbors(references)
     topics = topic_neighbors(papers, placements)
     for k, paper in papers.items():
         paper["neighbors"] = {"references": refs[k], "topic": topics[k]}
     add_word_neighbors(papers, maps)
-    used_ids = {work for neighbors in refs.values() for pair in neighbors for work in pair["shared"]}
+    used_ids = {
+        work for neighbors in refs.values() for pair in neighbors for work in pair["shared"]
+    }
     titles = {key: title for key, title in features["reference_labels"].items() if key in used_ids}
     frequency = Counter(work for refs in references.values() for work in refs if work in used_ids)
-    save_json(args.output, {"papers": [papers[k] for k in sorted(papers)], "referenceTitles": titles,
-                            "referenceFrequency": dict(sorted(frequency.items()))})
+    save_json(
+        args.output,
+        {
+            "papers": [papers[k] for k in sorted(papers)],
+            "referenceTitles": titles,
+            "referenceFrequency": dict(sorted(frequency.items())),
+        },
+    )
 
 
 if __name__ == "__main__":

@@ -24,9 +24,14 @@ def inline_text(inlines, links=None):
             parts.append(content[1])
         elif kind == "Math":
             formula = content[1]
-            for word, symbol in {"alpha":"α", "beta":"β", "gamma":"γ", "theta":"θ"}.items():
+            for word, symbol in {"alpha": "α", "beta": "β", "gamma": "γ", "theta": "θ"}.items():
                 formula = formula.replace("\\" + word, symbol)
-            parts.append(formula.replace(r"\mathbf ", "").replace("\\", "").replace("{", "").replace("}", ""))
+            parts.append(
+                formula.replace(r"\mathbf ", "")
+                .replace("\\", "")
+                .replace("{", "")
+                .replace("}", "")
+            )
         elif kind == "Link":
             label = inline_text(content[1])
             parts.append(label)

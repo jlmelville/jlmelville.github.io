@@ -7,15 +7,17 @@
 Run catalog.py with --map-input features.json, then run:
     uv run map.py features.json map.svg
 """
+
 import argparse
-from collections import Counter
-from io import BytesIO
 import json
-from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter
+from io import BytesIO
+from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import numpy as np
 from datamapplot.plot_rendering import render_plot
@@ -53,8 +55,14 @@ ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 
 def layout(papers):
     _, _, distances = word_space(papers)
-    xy = UMAP(metric="precomputed", n_neighbors=15, min_dist=0.1, random_state=42,
-              n_jobs=1, compatibility_layout=True).fit_transform(distances)
+    xy = UMAP(
+        metric="precomputed",
+        n_neighbors=15,
+        min_dist=0.1,
+        random_state=42,
+        n_jobs=1,
+        compatibility_layout=True,
+    ).fit_transform(distances)
     # Rotate the long axis into the available width; retain all map distances.
     xy = xy - xy.mean(axis=0)
     _, _, axes = np.linalg.svd(xy, full_matrices=False)
@@ -65,8 +73,9 @@ def export(fig, ax, ids, papers, output, description, id_prefix):
     # Matplotlib reuses one SVG marker path. Give each marker a circle of its own
     # so the page can highlight a paper and connect it to a paper in another region.
     buf = BytesIO()
-    fig.savefig(buf, format="svg", dpi=72, bbox_inches="tight", pad_inches=0.16,
-                metadata={"Date": None})
+    fig.savefig(
+        buf, format="svg", dpi=72, bbox_inches="tight", pad_inches=0.16, metadata={"Date": None}
+    )
     svg = ET.fromstring(buf.getvalue())
     ns = {"s": SVG}
     group = svg.find(".//s:g[@id='paper-points']", ns)
@@ -77,11 +86,21 @@ def export(fig, ax, ids, papers, output, description, id_prefix):
     group.clear()
     group.set("id", "paper-points")
     for key, paper, (x, y) in zip(ids, papers, coords):
-        dot = ET.SubElement(group, f"{{{SVG}}}circle", {
-            "data-key": key, "data-section": paper["section"], "cx": x, "cy": y, "r": "3.4",
-            "fill": COLORS.get(paper["section"], "#68736e"), "stroke": BG, "stroke-width": ".65",
-            "pointer-events": "all",
-        })
+        dot = ET.SubElement(
+            group,
+            f"{{{SVG}}}circle",
+            {
+                "data-key": key,
+                "data-section": paper["section"],
+                "cx": x,
+                "cy": y,
+                "r": "3.4",
+                "fill": COLORS.get(paper["section"], "#68736e"),
+                "stroke": BG,
+                "stroke-width": ".65",
+                "pointer-events": "all",
+            },
+        )
         ET.SubElement(dot, f"{{{SVG}}}title").text = paper["title"]
     svg.set("preserveAspectRatio", "xMidYMid meet")
     svg.set("role", "img")
@@ -124,15 +143,22 @@ def full_text_inputs(index, records):
         for word in word_counts(term):
             for unit, count in zip(postings[::2], postings[1::2]):
                 counts[owners[unit]][word] += count
-    return {p["id"]: {"title": p["title"], "section": p["section"], "terms": counts[p["id"]]}
-            for p in records if p["id"] in counts}
+    return {
+        p["id"]: {"title": p["title"], "section": p["section"], "terms": counts[p["id"]]}
+        for p in records
+        if p["id"] in counts
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("features", type=Path)
     parser.add_argument("svg", type=Path)
-    parser.add_argument("--full-text-index", type=Path, help="Aggregate indexed passages by paper; use papers.json as the first argument")
+    parser.add_argument(
+        "--full-text-index",
+        type=Path,
+        help="Aggregate indexed passages by paper; use papers.json as the first argument",
+    )
     args = parser.parse_args()
     catalog = json.loads(args.features.read_text())["papers"]
     description = "Map of neighbor embedding papers based on their titles and available abstracts"
@@ -149,13 +175,25 @@ def main():
     colors = [COLORS.get(p["section"], "#68736e") for p in papers]
     matplotlib.rcParams.update({"svg.fonttype": "none", "svg.hashsalt": "bibliography"})
     fig, ax = render_plot(
-        xy, colors, [LANDMARKS[k] for k in landmarks],
-        xy[[ids.index(k) for k in landmarks]], np.ones(len(landmarks)),
-        figsize=(10, 6), dpi=72, font_family="STIXGeneral", font_weight=400,
-        label_font_size=12, label_margin_factor=1.08, label_text_colors=INK,
-        label_arrow_colors="#82938b", arrowprops={"lw": 0.65},
-        force_matplotlib=True, use_system_fonts=True, add_glow=False,
-        point_size=46, alpha=1,
+        xy,
+        colors,
+        [LANDMARKS[k] for k in landmarks],
+        xy[[ids.index(k) for k in landmarks]],
+        np.ones(len(landmarks)),
+        figsize=(10, 6),
+        dpi=72,
+        font_family="STIXGeneral",
+        font_weight=400,
+        label_font_size=12,
+        label_margin_factor=1.08,
+        label_text_colors=INK,
+        label_arrow_colors="#82938b",
+        arrowprops={"lw": 0.65},
+        force_matplotlib=True,
+        use_system_fonts=True,
+        add_glow=False,
+        point_size=46,
+        alpha=1,
     )
     ax.collections[0].set_gid("paper-points")
     for annotation in ax.texts:
@@ -167,10 +205,23 @@ def main():
     density = density.reshape(grid_x.shape)
     # Start inside the displayed field so its edge does not cut the outer contour in half.
     levels = density.max() * np.array([0.28, 0.49, 0.70, 0.84, 1.01])
-    ax.contourf(grid_x, grid_y, density, levels=levels, zorder=-2,
-                colors=["#f3f4e9", "#eaf0e3", "#dfeadd", "#d2e4d7"])
-    ax.contour(grid_x, grid_y, density, levels=density.max() * np.arange(0.28, 1, 0.07),
-               zorder=-1, colors="#b2c4b5", linewidths=0.6)
+    ax.contourf(
+        grid_x,
+        grid_y,
+        density,
+        levels=levels,
+        zorder=-2,
+        colors=["#f3f4e9", "#eaf0e3", "#dfeadd", "#d2e4d7"],
+    )
+    ax.contour(
+        grid_x,
+        grid_y,
+        density,
+        levels=density.max() * np.arange(0.28, 1, 0.07),
+        zorder=-1,
+        colors="#b2c4b5",
+        linewidths=0.6,
+    )
     fig.set_facecolor(BG)
     ax.set_facecolor(BG)
     ax.set_axis_off()

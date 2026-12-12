@@ -20,8 +20,8 @@ import subprocess
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
-from xml.etree import ElementTree
 from urllib.parse import quote
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 DASHES = str.maketrans({c: "-" for c in "‐‑‒–—−"})
@@ -31,8 +31,12 @@ SPELLINGS = {
     r"\bnon[\s-]*metric\b": "nonmetric",
     r"\bcoil[\s-]*20\b": "coil20",
 }
-REFERENCES = re.compile(r"(?:(?:\d+\.?|[ivx]+\.)\s+)?(?:references(?: and notes)?|bibliography)", re.I)
-APPENDIX = re.compile(r"(?i:appendi(?:x|ces)\b|supplement(?:ary|al)?\b)|A(?:\.\d+)?\s+[A-Z][A-Z -]{3,}$")
+REFERENCES = re.compile(
+    r"(?:(?:\d+\.?|[ivx]+\.)\s+)?(?:references(?: and notes)?|bibliography)", re.I
+)
+APPENDIX = re.compile(
+    r"(?i:appendi(?:x|ces)\b|supplement(?:ary|al)?\b)|A(?:\.\d+)?\s+[A-Z][A-Z -]{3,}$"
+)
 
 
 def terms(text):
@@ -53,6 +57,7 @@ def pdf_units(path, source):
             raise ValueError(f"OCR text differs from manifest: {path.stem}")
         raw = sidecar.decode("utf-8")
     else:
+
         def extract(*options):
             return subprocess.check_output(
                 ["pdftotext", "-q", "-raw", "-enc", "UTF-8", *options, str(path), "-"],
@@ -64,12 +69,14 @@ def pdf_units(path, source):
         n_pages = int(re.search(rb"^Pages:\s+(\d+)", info, re.M)[1])
         # Some PDF fonts emit literal form feeds inside figures. Preserve physical page links.
         if raw.count("\f") != n_pages:
-            pages = (extract("-f", str(i), "-l", str(i), "-nopgbrk") for i in range(1, n_pages + 1))
+            pages = (
+                extract("-f", str(i), "-l", str(i), "-nopgbrk") for i in range(1, n_pages + 1)
+            )
             raw = "\f".join(page.replace("\f", " ") for page in pages)
     # Publisher download stamps can contain reader-specific identifiers.
     raw = re.sub(r"(?im)^Downloaded from https?://[^\n\f]+ from IP address [^\n\f]+", "", raw)
     if source.get("ends_before"):
-        raw = raw[:raw.index(source["ends_before"])]
+        raw = raw[: raw.index(source["ends_before"])]
     if source.get("starts_at"):
         # The Science reprints share a physical page with the preceding paper.
         start = raw.index(source["starts_at"])
@@ -78,7 +85,7 @@ def pdf_units(path, source):
     first, last = source.get("pdf_pages", (1, len(pages)))
     if not 1 <= first <= last <= len(pages):
         raise ValueError(f"Invalid PDF page range: {path.stem}")
-    pages = pages[first - 1:last]
+    pages = pages[first - 1 : last]
     margins = Counter(line.strip() for page in pages for line in set(page[:4] + page[-4:]))
     in_references = False
     for number, lines in enumerate(pages, first):
@@ -108,9 +115,14 @@ def pdf_units(path, source):
 
 
 SECTION_NAMES = {
-    "ABSTRACT": "Abstract", "INTRO": "Introduction", "RESULTS": "Results",
-    "DISCUSS": "Discussion", "METHODS": "Methods", "SUPPL": "Supplement",
-    "CONCL": "Conclusions", "CASE": "Case report",
+    "ABSTRACT": "Abstract",
+    "INTRO": "Introduction",
+    "RESULTS": "Results",
+    "DISCUSS": "Discussion",
+    "METHODS": "Methods",
+    "SUPPL": "Supplement",
+    "CONCL": "Conclusions",
+    "CASE": "Case report",
 }
 
 
@@ -124,7 +136,9 @@ def bioc_units(path, source):
             label = SECTION_NAMES[section]
         elif section in {"FIG", "TABLE"} and "caption" in meta.get("type", ""):
             ident = meta.get("id", "")
-            match = re.fullmatch(r"(?:[\w-]+-)?(?:fig(?:ure)?|tab(?:le)?|[ft])(\d+)(?:s(\d+))?", ident, re.I)
+            match = re.fullmatch(
+                r"(?:[\w-]+-)?(?:fig(?:ure)?|tab(?:le)?|[ft])(\d+)(?:s(\d+))?", ident, re.I
+            )
             if not match:
                 continue
             fragment = "#" + ident
@@ -175,13 +189,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cache", type=Path)
     parser.add_argument("--manifest", type=Path, default=HERE / "search-sources.json")
-    parser.add_argument("--output", type=Path, default=HERE.parent.parent / "bibliography" / "search-index.json")
+    parser.add_argument(
+        "--output", type=Path, default=HERE.parent.parent / "bibliography" / "search-index.json"
+    )
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
     sources, units, postings = {}, [], defaultdict(list)
     for key, source in sorted(manifest.items()):
-        extension, reader = {"pdf": ("pdf", pdf_units), "bioc": ("xml", bioc_units),
-                             "html": ("html", html_units)}[source["format"]]
+        extension, reader = {
+            "pdf": ("pdf", pdf_units),
+            "bioc": ("xml", bioc_units),
+            "html": ("html", html_units),
+        }[source["format"]]
         path = args.cache / f"{key}.{extension}"
         if hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
             raise ValueError(f"Source version differs from manifest: {path.name}")
@@ -194,12 +213,22 @@ def main():
         if len(units) == start:
             raise ValueError(f"No searchable material for {key}")
         sources[key] = {
-            "url": source["url"], "kind": "pdf" if extension == "pdf" and not source.get("publisher_landing") else "html",
+            "url": source["url"],
+            "kind": "pdf"
+            if extension == "pdf" and not source.get("publisher_landing")
+            else "html",
             "units": len(units) - start,
         }
     # Insertion order could otherwise reveal the order in which rare words appeared.
-    index = {"version": 1, "sources": sources, "units": units, "terms": dict(sorted(postings.items()))}
-    args.output.write_text(json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    index = {
+        "version": 1,
+        "sources": sources,
+        "units": units,
+        "terms": dict(sorted(postings.items())),
+    }
+    args.output.write_text(
+        json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(f"{len(sources)} papers, {len(units)} pages or sections, {len(postings)} terms")
 
 
