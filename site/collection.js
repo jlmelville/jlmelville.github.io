@@ -23,6 +23,17 @@ async function loadModule(name) {
 const studies = new Map();
 let current = '';
 
+// Follow a passage across the two rankings, even where the lines cross.
+const comparison = document.getElementById('figure-austen');
+for (const line of comparison.querySelectorAll('line[data-match]')) {
+  const group = comparison.querySelectorAll(`[data-match="${line.dataset.match}"]`);
+  const highlight = (active) => group.forEach((mark) => mark.classList.toggle('highlight', active));
+  for (const mark of group) {
+    mark.addEventListener('pointerenter', () => highlight(true));
+    mark.addEventListener('pointerleave', () => highlight(false));
+  }
+}
+
 function loadData(asset) {
   if (window[asset.data]) return Promise.resolve(window[asset.data]);
   return new Promise((resolve, reject) => {

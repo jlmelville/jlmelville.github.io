@@ -47,7 +47,7 @@ then publishes the archive. A failed check leaves the previous deployment live.
 | Output                                                      | Source                                                                                                                                                                               |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Homepage and exhibits                                       | `index.html` and `site/`. Both pages use `site/profile.css` for the font, colors, masthead, and focus styles.                                                                        |
-| Austen passages and map                                     | `Rscript study/austen.R` writes `study/austen-data.js`.                                                                                                                              |
+| Austen passages and map                                     | `Rscript study/austen.R` writes `study/austen-data.js`. The two opening rankings in `index.html` are transcribed from that file and styled in `site/opening.css`.                    |
 | Force crossover chart and timing curves                     | `Rscript study/crossover.R` writes `study/crossover-data.js` and `images/crossover.svg`.                                                                                             |
 | Detailed force inspector                                    | `Rscript study/forces.R` writes `study/forces-data.js`.                                                                                                                              |
 | Standalone LEOPOLD explorer, ZIP, and density illustrations | `Rscript tools/build-leopold.R` updates the embedded data and exports the assets.                                                                                                    |
@@ -72,7 +72,7 @@ Chromium at a 390 × 844 viewport, 4× CPU slowdown, 80 ms network latency, and 
 Each page gets a fresh browser context. A second passage or search uses the data already in memory.
 
 In one local run on December 11, 2026, the homepage took 0.5 s. The comparison of the first two
-passages is in that HTML. Opening the interactive Austen map took another 4.1 s and choosing a
+passages is in that HTML. Opening the interactive Austen map took another 4.0 s and choosing a
 neighbor took 0.1 s. The bibliography took 1.2 s. The first full-text search took 3.8 s and the
 second took 0.1 s. Python’s preview server sent the uncompressed data. The script reports elapsed
 interaction time and resource bytes, excluding the HTML navigation. Production compression and

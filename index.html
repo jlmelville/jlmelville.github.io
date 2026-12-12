@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="site/profile.css" />
     <link rel="stylesheet" href="site/exhibits.css" />
     <link rel="stylesheet" href="site/collection.css" />
+    <link rel="stylesheet" href="site/opening.css" />
     <noscript
       ><style>
         #card-austen,
@@ -41,7 +42,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <div class="page">
       <header class="masthead">
-        <a class="wordmark" href="#main">James Melville</a>
+        <h1><a class="wordmark" href="#main">James Melville</a></h1>
         <nav aria-label="Main navigation">
           <a href="#experiments">Experiments</a>
           <a href="#writing">Writing</a>
@@ -50,80 +51,162 @@
         </nav>
       </header>
       <main id="main">
-        <div class="opening">
-          <section class="intro" aria-labelledby="intro-title">
-            <h1 id="intro-title">I think about dimensionality reduction <em>a lot.</em></h1>
-            <p>
-              I wrote and maintain <a href="https://github.com/jlmelville/uwot">uwot</a>, an
-              implementation of UMAP in R and C++. If you’ve made a UMAP plot of single-cell data
-              with <a href="https://satijalab.org/seurat/reference/runumap">Seurat</a>, you’ve
-              probably used it.
-            </p>
-            <p>
-              I was trying to work out how UMAP differed from t‑SNE, so I read the Python code and
-              asked Leland McInnes about the bits I couldn’t follow. I ended up coauthoring the
-              <a href="https://arxiv.org/abs/1802.03426v2">second version of the UMAP paper</a>
-              with Leland and John Healy.
-            </p>
-          </section>
-          <section class="lead" id="experiments" aria-labelledby="title-austen">
-            <h2 id="title-austen">Jane Austen’s nearest neighbors</h2>
-            <p id="summary-austen">
-              I cut up six novels into ten-line passages and found each passage’s five nearest
-              neighbors by word use. How many do I get back if I repeat the exercise on a UMAP plot?
-            </p>
-            <table class="opening-lines" id="figure-austen">
-              <thead>
-                <tr>
-                  <th scope="col">Pride and Prejudice, passages 1&nbsp;and&nbsp;2</th>
-                  <th scope="col">Neighbors kept</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">
-                    “It is a truth universally acknowledged, that a single man in possession
-                  </th>
-                  <td>
-                    <span class="dots" aria-hidden="true"
-                      ><i class="kept"></i><i class="kept"></i><i class="kept"></i
-                      ><i class="kept"></i><i></i></span
-                    >4 of 5
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">of a good fortune, must be in want of a wife.”</th>
-                  <td>
-                    <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span
-                    >0 of 5
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-            <p>
-              Of the 7,344 passages, only 21 kept at least four neighbors in this run. That includes
-              the opening passage of every novel. Mind you, I did leave “by Jane Austen” in all six.
-            </p>
-            <a
-              id="card-austen"
-              data-experiment="austen"
-              href="#austen"
-              aria-labelledby="action-austen title-austen"
-              aria-controls="austen"
-              aria-expanded="false"
-            >
-              <span id="action-austen" data-action="Compare the passages"
-                >Compare the passages</span
-              >
-              <span aria-hidden="true">→</span>
-            </a>
-            <noscript
-              ><a href="https://jlmelville.github.io/rnndescent/articles/sparse-example.html"
-                >Read the Austen experiment</a
-              ></noscript
-            >
-          </section>
+        <div class="intro">
+          <p id="intro-title">I think about dimensionality reduction a lot.</p>
+          <p>
+            I wrote and maintain <a href="https://github.com/jlmelville/uwot">uwot</a>, an
+            implementation of UMAP in R and C++. If you’ve made a UMAP plot of single-cell data with
+            <a href="https://satijalab.org/seurat/reference/runumap">Seurat</a>, you’ve probably
+            used it.
+          </p>
+          <p>
+            I was trying to work out how UMAP differed from t‑SNE, so I read the Python code and
+            asked Leland McInnes about the bits I couldn’t follow. I ended up coauthoring the
+            <a href="https://arxiv.org/abs/1802.03426v2">second version of the UMAP paper</a>
+            with Leland and John Healy.
+          </p>
         </div>
+        <section class="lead" id="experiments" aria-labelledby="title-austen">
+          <h2 id="title-austen">Jane Austen’s nearest neighbors</h2>
+          <p id="summary-austen">
+            I cut up six novels into ten-line passages and found each passage’s five nearest
+            neighbors by word use. How many do I get back if I repeat the exercise on a UMAP plot?
+          </p>
+          <div class="opening-comparison" id="figure-austen">
+            <fieldset id="opening-choice">
+              <legend>Pride and Prejudice</legend>
+              <label>
+                <input type="radio" name="opening" value="1" aria-controls="ranks-1" checked />
+                <span class="quote"
+                  ><span class="sr-only">Passage 1. </span>“It is a truth universally acknowledged,
+                  that a single man in possession</span
+                >
+                <span class="count">4 of 5<span class="sr-only"> neighbors kept</span></span>
+              </label>
+              <label>
+                <input type="radio" name="opening" value="2" aria-controls="ranks-2" />
+                <span class="quote"
+                  ><span class="sr-only">Passage 2. </span>of a good fortune, must be in want of a
+                  wife.”</span
+                >
+                <span class="count">0 of 5<span class="sr-only"> neighbors kept</span></span>
+              </label>
+            </fieldset>
+            <figure id="ranks-1" aria-label="Neighbors of passage 1">
+              <div class="rank-head">
+                <span id="by-words-1">Closest by word use</span>
+                <span id="by-map-1">Closest on the map</span>
+              </div>
+              <div class="rank-lists">
+                <ol aria-labelledby="by-words-1">
+                  <li data-match="sense">
+                    <span>Sense &amp; Sensibility <b>1</b></span>
+                  </li>
+                  <li data-match="persuasion">
+                    <span>Persuasion <b>1</b></span>
+                  </li>
+                  <li>
+                    <span>Mansfield Park <b>1</b></span>
+                  </li>
+                  <li data-match="emma">
+                    <span>Emma <b>1</b></span>
+                  </li>
+                  <li data-match="northanger">
+                    <span>Northanger Abbey <b>1</b></span>
+                  </li>
+                </ol>
+                <svg aria-hidden="true">
+                  <line data-match="sense" x1="0" y1="10%" x2="100%" y2="50%" />
+                  <line data-match="persuasion" x1="0" y1="30%" x2="100%" y2="70%" />
+                  <line data-match="emma" x1="0" y1="70%" x2="100%" y2="30%" />
+                  <line data-match="northanger" x1="0" y1="90%" x2="100%" y2="10%" />
+                </svg>
+                <ol aria-labelledby="by-map-1">
+                  <li data-match="northanger">
+                    <span>Northanger Abbey <b>1</b></span>
+                  </li>
+                  <li data-match="emma">
+                    <span>Emma <b>1</b></span>
+                  </li>
+                  <li data-match="sense">
+                    <span>Sense &amp; Sensibility <b>1</b></span>
+                  </li>
+                  <li data-match="persuasion">
+                    <span>Persuasion <b>1</b></span>
+                  </li>
+                  <li>
+                    <span>Northanger Abbey <b>786</b></span>
+                  </li>
+                </ol>
+              </div>
+              <figcaption>Lines join entries with the same title and passage number.</figcaption>
+            </figure>
+            <figure id="ranks-2" aria-label="Neighbors of passage 2">
+              <div class="rank-head">
+                <span id="by-words-2">Closest by word use</span>
+                <span id="by-map-2">Closest on the map</span>
+              </div>
+              <div class="rank-lists">
+                <ol aria-labelledby="by-words-2">
+                  <li>
+                    <span>Pride &amp; Prejudice <b>1102</b></span>
+                  </li>
+                  <li>
+                    <span>Sense &amp; Sensibility <b>654</b></span>
+                  </li>
+                  <li>
+                    <span>Pride &amp; Prejudice <b>233</b></span>
+                  </li>
+                  <li>
+                    <span>Pride &amp; Prejudice <b>1286</b></span>
+                  </li>
+                  <li>
+                    <span>Pride &amp; Prejudice <b>1097</b></span>
+                  </li>
+                </ol>
+
+                <ol aria-labelledby="by-map-2">
+                  <li>
+                    <span>Pride &amp; Prejudice <b>787</b></span>
+                  </li>
+                  <li>
+                    <span>Pride &amp; Prejudice <b>944</b></span>
+                  </li>
+                  <li>
+                    <span>Pride &amp; Prejudice <b>704</b></span>
+                  </li>
+                  <li>
+                    <span>Emma <b>853</b></span>
+                  </li>
+                  <li>
+                    <span>Sense &amp; Sensibility <b>1064</b></span>
+                  </li>
+                </ol>
+              </div>
+              <figcaption>I get both novels back, but none of the five passages.</figcaption>
+            </figure>
+          </div>
+          <p>
+            Of the 7,344 passages, only 21 kept at least four neighbors in this run. That includes
+            the opening passage of every novel. Mind you, I did leave “by Jane Austen” in all six.
+          </p>
+          <a
+            id="card-austen"
+            data-experiment="austen"
+            href="#austen"
+            aria-labelledby="action-austen title-austen"
+            aria-controls="austen"
+            aria-expanded="false"
+          >
+            <span id="action-austen" data-action="Compare the passages">Compare the passages</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <noscript
+            ><a href="https://jlmelville.github.io/rnndescent/articles/sparse-example.html"
+              >Read the Austen experiment</a
+            ></noscript
+          >
+        </section>
         <section class="reveal" id="austen" aria-labelledby="austen-question" hidden>
           <div class="top-actions">
             <a
@@ -149,7 +232,7 @@
                   openings of the other five novels. On the UMAP plot I made with
                   <a href="https://github.com/jlmelville/uwot">uwot</a>, a note at the
                   <em>end</em> of <em>Northanger Abbey</em> has taken the place of
-                  <em>Mansfield Park</em>. Now try the rest of the sentence.
+                  <em>Mansfield Park</em>.
                 </p>
               </div>
             </div>
@@ -263,11 +346,9 @@
                   about the same size. Halfway along the LEOPOLD slider I get my factor of ten back,
                   more or less. At the other end I get 66.9.</span
                 >
-                <span class="card-action"
-                  ><span id="action-density" data-action="Adjust the density scale"
-                    >Adjust the density scale</span
-                  ><i class="toggle-mark" aria-hidden="true"></i
-                ></span>
+                <span class="card-action" id="action-density" data-action="Adjust the density scale"
+                  >Adjust the density scale</span
+                >
               </div>
               <span hidden id="figure-density"
                 >In these fits the radius ratio is 1.0 with UMAP and 9.7 with LEOPOLD at density
@@ -336,11 +417,9 @@
                   switched from FFT to a mutual tree. FFT was still quicker. The tree first edged
                   ahead at 2.5× in this run.</span
                 >
-                <span class="card-action"
-                  ><span id="action-forces" data-action="Compare the timings"
-                    >Compare the timings</span
-                  ><i class="toggle-mark" aria-hidden="true"></i
-                ></span>
+                <span class="card-action" id="action-forces" data-action="Compare the timings"
+                  >Compare the timings</span
+                >
               </div>
               <span hidden id="figure-forces"
                 >FFT is quicker on the original layout. The mutual tree is quicker when the

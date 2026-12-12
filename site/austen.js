@@ -5,6 +5,9 @@ export function init(data, { pointMap, limits, dot }) {
   const passage = (book, number) => passages[data.books.indexOf(book)].get(number);
   const first = passage('Pride & Prejudice', 1);
   const second = passage('Pride & Prejudice', 2);
+  const openings = el('opening-choice');
+  const selectedOpening = () =>
+    passage('Pride & Prejudice', Number(openings.querySelector(':checked').value));
   const endNote = passage('Northanger Abbey', 786);
   const compare = el('compare-passage');
   const starts = new Map([
@@ -67,7 +70,7 @@ export function init(data, { pointMap, limits, dot }) {
       focusPassage(index);
     }
   };
-  let current = first;
+  let current = selectedOpening();
   const previous = [];
   const all = limits(data.xy);
   const clean = (t) => t.replace(/_/g, '').replace(/--/g, '—');
@@ -83,6 +86,7 @@ export function init(data, { pointMap, limits, dot }) {
     el('bookline').closest('.austen-reader').scrollIntoView({ block: 'nearest' });
   }
   compare.onclick = () => focusPassage(current === first ? second : first);
+  openings.addEventListener('change', () => selectPassage(selectedOpening()));
   const draw = pointMap(
     el('austen-canvas'),
     data.xy,
@@ -203,6 +207,7 @@ export function init(data, { pointMap, limits, dot }) {
     el('full-passage').textContent = full;
     el('passage-details').open = false;
     compare.hidden = i !== first && i !== second;
+    if (!compare.hidden) openings.querySelector(`[value="${data.passage[i]}"]`).checked = true;
     compare.textContent = i === first ? 'Read passage 2 →' : '← Read passage 1';
     const count = w.filter((j) => m.includes(j)).length;
     el('overlap').textContent = count + ' of 5 neighbors appear in both lists.';

@@ -1,0 +1,202 @@
+.opening-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.17fr);
+  align-items: start;
+  gap: clamp(30px, 4vw, 53px);
+  margin: 22px 0 18px;
+}
+.opening-comparison fieldset,
+.opening-comparison figure {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+/* Share a grid cell so a longer caption or title won't shift the page on selection. */
+.opening-comparison:has(:checked) figure {
+  grid-area: 1 / 2;
+}
+.opening-comparison:has([value='1']:checked) #ranks-2,
+.opening-comparison:has([value='2']:checked) #ranks-1 {
+  visibility: hidden;
+}
+.opening-comparison legend,
+.rank-head {
+  color: var(--ink);
+  font: 600 14px/1.3 var(--sans);
+  padding: 0 0 8px;
+}
+.opening-comparison label {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 14px 7px 14px 0;
+}
+.opening-comparison label:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.opening-comparison label:hover {
+  background: var(--wash);
+}
+.opening-comparison input {
+  accent-color: var(--link);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+.opening-comparison .quote {
+  font: 400 23px/1.14 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.opening-comparison .count {
+  font: 600 16px/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.opening-comparison input:checked ~ .count {
+  color: var(--link);
+}
+.rank-head,
+.rank-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23% minmax(0, 1fr);
+}
+.rank-head span:last-child,
+.rank-lists ol:last-child {
+  grid-column: 3;
+}
+.rank-head span:first-child,
+.rank-lists ol:first-child {
+  text-align: right;
+}
+.rank-lists {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+/* Five equal rows put the line endpoints at 10%, 30%, 50%, 70% and 90%. */
+.rank-lists ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+}
+.rank-lists li {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 30px;
+  font: 14px/1.15 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+  color: var(--orange);
+  padding-block: 3px;
+}
+.rank-lists b {
+  font-weight: 600;
+}
+.rank-lists ol:first-child li {
+  justify-content: flex-end;
+  padding-right: 11px;
+}
+.rank-lists ol:last-child li {
+  padding-left: 11px;
+}
+.rank-lists li::before {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: currentColor;
+  z-index: 1;
+}
+.rank-lists ol:first-child li::before {
+  right: -4px;
+}
+.rank-lists ol:last-child li::before {
+  left: -4px;
+}
+.rank-lists li[data-match] {
+  color: var(--body);
+}
+.rank-lists [data-match]::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.rank-lists svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+  stroke: #32817e;
+  stroke-width: 1.7;
+}
+.rank-lists .highlight {
+  color: var(--link);
+  text-decoration: underline;
+  stroke: var(--link);
+  stroke-width: 3;
+}
+.rank-lists .highlight::before {
+  background: var(--link);
+}
+.opening-comparison figcaption {
+  margin-top: 10px;
+  text-align: center;
+  color: var(--muted);
+  font: 13px/1.35 var(--sans);
+  text-wrap: pretty;
+}
+@media (max-width: 1000px) {
+  .opening-comparison {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 24px;
+  }
+  .rank-head,
+  .rank-lists {
+    grid-template-columns: minmax(0, 1fr) 19% minmax(0, 1fr);
+  }
+  .rank-lists li {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .rank-head {
+    font-size: 13px;
+  }
+  .opening-comparison .quote {
+    font-size: 21px;
+  }
+}
+@media (max-width: 840px) {
+  .opening-comparison {
+    grid-template-columns: 100%;
+    gap: 23px;
+    max-width: 570px;
+  }
+  .opening-comparison:has(:checked) figure {
+    grid-area: 2 / 1;
+  }
+}
+@media (max-width: 540px) {
+  .opening-comparison label {
+    gap: 9px;
+    padding-block: 12px;
+  }
+  .opening-comparison .quote {
+    font-size: 20px;
+  }
+  .opening-comparison .count {
+    font-size: 14px;
+  }
+  .rank-lists li {
+    min-height: 40px;
+  }
+}

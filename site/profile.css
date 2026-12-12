@@ -8,15 +8,17 @@
 
 :root {
   color-scheme: light;
-  --page: #fcfbf7;
-  --ink: #172f36;
-  --body: #344b50;
+  --page: #fff;
+  --ink: #202328;
+  --body: #252932;
   --teal: #145e59;
   --orange: #9f431f;
-  --link: var(--teal);
-  --line: #c5cec6;
+  --link: #154fa1;
+  --muted: #515966;
+  --wash: #f5f7fa;
+  --line: #d7dce1;
   --serif: 'STIX Two Text', Georgia, serif;
-  --sans: Inter, system-ui, sans-serif;
+  --sans: system-ui, sans-serif;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--page);
@@ -61,7 +63,7 @@ a {
   text-decoration-thickness: 1px;
 }
 a:hover {
-  color: #913e20;
+  color: #8b392b;
 }
 :focus-visible {
   outline: 3px solid var(--link);
@@ -69,6 +71,14 @@ a:hover {
 }
 [id] {
   scroll-margin-top: 20px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .skip {
   z-index: 4;
@@ -86,11 +96,10 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  border-bottom: 1px solid var(--ink);
 }
 .wordmark {
-  font: 600 27px/1.1 var(--serif);
-  letter-spacing: -0.04em;
+  font: 650 27px/1.1 var(--sans);
+  letter-spacing: -0.029em;
   color: var(--ink);
   text-decoration: none;
 }

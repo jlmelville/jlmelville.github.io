@@ -13,14 +13,6 @@ html {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .shell {
   max-width: 1550px;
   margin: auto;
@@ -28,7 +20,7 @@ body:has(dialog[open]) {
 }
 .masthead {
   min-height: 56px;
-  border-color: #9ba9a5;
+  border-bottom: 1px solid var(--line);
 }
 .masthead a {
   color: var(--ink);
@@ -49,12 +41,8 @@ body:has(dialog[open]) {
   padding: clamp(22px, 2.6vw, 38px) 0;
 }
 h1 {
-  font: 400 clamp(54px, 6.1vw, 91px)/0.97 var(--serif);
-  letter-spacing: -0.063em;
-}
-h1 em {
-  color: var(--teal);
-  font-weight: 400;
+  font: 650 clamp(32px, 4vw, 48px)/1.1 var(--sans);
+  letter-spacing: -0.029em;
 }
 .intro p {
   width: min(54%, 60ch);
@@ -93,7 +81,7 @@ h1 em {
   padding: 16px 22px 5px;
 }
 .map-head h2 {
-  font: 400 20px/1.2 var(--serif);
+  font: 600 18px/1.2 var(--sans);
 }
 .map-guide {
   margin: 0;
@@ -714,7 +702,7 @@ h1 em {
 }
 .paper-tooltip strong {
   margin: 6px 0 4px;
-  font: 550 18px/1.2 var(--serif);
+  font: 600 17px/1.2 var(--sans);
 }
 .paper-tooltip span {
   margin-top: 3px;
@@ -770,7 +758,7 @@ dialog::backdrop {
   padding: 14px 20px 6px;
 }
 .finder-head h2 {
-  font: 500 31px/1.1 var(--serif);
+  font: 650 27px/1.15 var(--sans);
   letter-spacing: -0.03em;
 }
 #close-search {
@@ -941,9 +929,6 @@ dialog::backdrop {
   .intro {
     display: block;
     padding: 20px 0 16px;
-  }
-  h1 {
-    font-size: clamp(49px, 9.6vw, 68px);
   }
   .intro p {
     width: auto;

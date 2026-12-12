@@ -11,9 +11,9 @@
       }
       :root {
         color-scheme: light;
-        background: #f8f6ee;
-        color: #172c31;
-        font-family: Inter, 'Segoe UI', Arial, sans-serif;
+        background: #fff;
+        color: #202328;
+        font-family: system-ui, sans-serif;
       }
       body {
         margin: 0;
@@ -24,7 +24,7 @@
         padding: 25px clamp(16px, 4.4vw, 58px) 34px;
       }
       a {
-        color: #155c78;
+        color: #154fa1;
         text-underline-offset: 3px;
       }
       nav,
@@ -39,11 +39,10 @@
       }
       nav {
         font-size: 14px;
-        border-bottom: 1px solid #cbd1c6;
+        border-bottom: 1px solid #d7dce1;
         padding: 0 0 15px;
       }
       nav a {
-        color: #334c51;
         text-decoration: none;
       }
       nav a:hover {
@@ -58,29 +57,28 @@
         margin: 0;
       }
       h1 {
-        font:
-          normal clamp(39px, 5.6vw, 72px) / 1.04 Georgia,
-          'Times New Roman',
-          serif;
-        letter-spacing: -0.045em;
-        color: #1c3438;
+        font-size: clamp(32px, 4vw, 48px);
+        line-height: 1.1;
+        font-weight: 650;
+        letter-spacing: -0.029em;
       }
       header p {
         max-width: 700px;
         margin-top: 13px;
-        font-size: clamp(16px, 1.75vw, 19px);
+        font-family: Georgia, serif;
+        font-size: clamp(17px, 1.75vw, 19px);
         line-height: 1.5;
-        color: #40575c;
+        color: #252932;
       }
       .workbench {
-        background: #fffef9;
-        border: 1px solid #c7cfc3;
-        border-radius: 14px;
+        background: #fff;
+        border: 1px solid #d7dce1;
+        border-radius: 5px;
         overflow: hidden;
       }
       .controls {
         padding: 19px 24px 17px;
-        border-bottom: 1px solid #d5d9ce;
+        border-bottom: 1px solid #d7dce1;
         display: grid;
         grid-template-columns: 1fr minmax(255px, 45%);
         align-items: center;
@@ -105,7 +103,7 @@
       }
       #method {
         font-size: 14px;
-        color: #516568;
+        color: #515966;
         margin: 5px 0 0;
       }
       .range-wrap {
@@ -122,7 +120,7 @@
       .range-labels {
         display: flex;
         justify-content: space-between;
-        color: #516568;
+        color: #515966;
         font-size: 12px;
         font-variant-numeric: tabular-nums;
       }
@@ -143,9 +141,9 @@
         font-weight: 650;
       }
       select {
-        border: 1px solid #b9c5bc;
-        background: #fffef9;
-        color: #263f44;
+        border: 1px solid #a9b4c0;
+        background: #fff;
+        color: #202328;
         border-radius: 6px;
         font: inherit;
         font-size: 13px;
@@ -157,7 +155,7 @@
         gap: 17px;
         flex-wrap: wrap;
         margin-top: 12px;
-        color: #475c60;
+        color: #515966;
         font-size: 13px;
       }
       .legend span {
@@ -183,27 +181,26 @@
       .fig-note {
         font-size: 13px;
         line-height: 1.45;
-        color: #526468;
+        color: #515966;
         min-height: 2.9em;
       }
       .response {
-        border-left: 1px solid #d5d9ce;
+        border-left: 1px solid #d7dce1;
         padding: 21px 20px 16px;
-        background: #f4f6ef;
+        background: #f5f7fa;
         min-width: 0;
       }
       #ratio {
-        font:
-          normal 46px/1.1 Georgia,
-          'Times New Roman',
-          serif;
+        font-size: 42px;
+        font-weight: 600;
+        line-height: 1.1;
         color: #174f68;
         letter-spacing: -0.045em;
         font-variant-numeric: lining-nums tabular-nums;
         margin-top: 8px;
       }
       #compared {
-        color: #455d60;
+        color: #515966;
         font-size: 14px;
         line-height: 1.4;
         min-height: 1.4em;
@@ -216,11 +213,7 @@
         overflow: visible;
       }
       #curve text {
-        font:
-          12px Inter,
-          'Segoe UI',
-          Arial,
-          sans-serif;
+        font-size: 12px;
         fill: #445b60;
       }
       #curve .axis-name {
@@ -235,9 +228,9 @@
       }
       details {
         margin: 18px 1px 0;
-        border-bottom: 1px solid #cbd1c6;
+        border-bottom: 1px solid #d7dce1;
         padding-bottom: 14px;
-        color: #344e53;
+        color: #252932;
         font-size: 14px;
         line-height: 1.55;
       }
@@ -251,7 +244,7 @@
         margin: 10px 0 0;
       }
       :focus-visible {
-        outline: 3px solid #147b99;
+        outline: 3px solid #154fa1;
         outline-offset: 3px;
       }
       .sr {
@@ -282,7 +275,7 @@
         }
         .response {
           border-left: 0;
-          border-top: 1px solid #d5d9ce;
+          border-top: 1px solid #d7dce1;
           padding: 15px;
         }
         .plot {
@@ -648,7 +641,7 @@
             ctx.globalAlpha = 1;
             if (centered) {
               ctx.textAlign = 'center';
-              ctx.font = '13px Inter, Segoe UI, sans-serif';
+              ctx.font = '13px system-ui, sans-serif';
               ctx.fillStyle = '#465e62';
               ctx.fillText(g === 0 ? 'More diffuse in 50D' : 'Denser in 50D', cx, h - 5);
             }
@@ -667,10 +660,10 @@
             : 'All 10,000 points in their fitted positions. Each view is scaled to fit the panel.';
         }
         const ns = 'http://www.w3.org/2000/svg',
-          L = 38,
+          L = 43,
           R = 268,
           T = 12,
-          B = 119;
+          B = 115;
         const px = (s) => L + (R - L) * s,
           py = (r) => B - ((B - T) * Math.log10(r)) / 2;
         function mark(tag, attrs, text) {
@@ -688,7 +681,7 @@
             '. Use the density slider to select a point.';
           for (const r of [1, 10, 100]) {
             mark('line', { x1: L, x2: R, y1: py(r), y2: py(r), stroke: '#ced6c9' });
-            mark('text', { x: L - 6, y: py(r) + 4, 'text-anchor': 'end' }, r + '×');
+            mark('text', { x: L - 11, y: py(r) + 4, 'text-anchor': 'end' }, r + '×');
           }
           const ref = py(data.input);
           mark('line', {
@@ -701,10 +694,10 @@
           });
           mark('text', { x: L + 4, y: ref - 6, class: 'input-label' }, '50D input');
           for (const n of [0, 0.5, 1])
-            mark('text', { x: px(n), y: B + 16, 'text-anchor': 'middle' }, String(n));
+            mark('text', { x: px(n), y: B + 20, 'text-anchor': 'middle' }, String(n));
           mark(
             'text',
-            { x: (L + R) / 2, y: B + 35, 'text-anchor': 'middle', class: 'axis-name' },
+            { x: (L + R) / 2, y: B + 39, 'text-anchor': 'middle', class: 'axis-name' },
             'Density scale'
           );
           mark('polyline', {

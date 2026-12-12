@@ -1,17 +1,71 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('without JavaScript', () => {
-  test.use({ javaScriptEnabled: false });
+  test.use({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
 
   test('the opening comparison and the article are still readable', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.opening-lines td')).toHaveText(['4 of 5', '0 of 5']);
+    await expect(page.locator('#opening-choice .count')).toContainText(['4 of 5', '0 of 5']);
+    await expect(page.locator('#ranks-1')).toBeVisible();
+    const comparison = page.locator('#figure-austen');
+    const before = await comparison.boundingBox();
+    await page.getByRole('radio', { name: /Passage 2/ }).check();
+    await expect(page.locator('#ranks-1')).toBeHidden();
+    await expect(page.locator('#ranks-2')).toBeVisible();
+    expect((await comparison.boundingBox()).height).toBe(before.height);
     await expect(page.getByRole('link', { name: 'Read the Austen experiment' })).toBeVisible();
     await expect(page.locator('#card-austen')).toBeHidden();
   });
 });
 
-test('the split sentence and counts agree with the published Austen run', async ({ page }) => {
+test('lines connect the same passage in each ranking even when titles wrap', async ({ page }) => {
+  await page.goto('/');
+  const figure = page.locator('#ranks-1');
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const line of await figure.locator('line').all()) {
+      const match = await line.getAttribute('data-match');
+      const labels = figure.locator(`li[data-match="${match}"]`);
+      const title = (await labels.first().textContent()).trim();
+      await expect(labels).toHaveText([title, title]);
+      const endpoints = await line.evaluate((element) => {
+        const top = element.ownerSVGElement.getBoundingClientRect().top;
+        return [top + element.y1.baseVal.value, top + element.y2.baseVal.value];
+      });
+      for (const [i, y] of endpoints.entries()) {
+        const box = await labels.nth(i).boundingBox();
+        expect(Math.abs(box.y + box.height / 2 - y), title).toBeLessThan(1);
+      }
+    }
+  }
+});
+
+test('the comparison works before the novels load and stays in sync with the reader', async ({
+  page
+}) => {
+  const downloads = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('austen-data.js')) downloads.push(request.url());
+  });
+  await page.goto('/');
+  const first = page.getByRole('radio', { name: /Passage 1/ });
+  const second = page.getByRole('radio', { name: /Passage 2/ });
+  await first.press('ArrowRight');
+  await expect(page.locator('#ranks-2')).toBeVisible();
+  expect(downloads).toHaveLength(0);
+  await page.locator('#card-austen').click();
+  await expect(page.locator('#bookline')).toHaveText('Pride & Prejudice · Passage 2');
+  await page.locator('#compare-passage').click();
+  await expect(first).toBeChecked();
+  await expect(page.locator('#ranks-1')).toBeVisible();
+  await second.check();
+  await expect(page.locator('#bookline')).toHaveText('Pride & Prejudice · Passage 2');
+  expect(downloads).toHaveLength(1);
+});
+
+test('the split sentence, rankings and counts agree with the published Austen run', async ({
+  page
+}) => {
   await page.goto('/');
   expect(await page.evaluate(() => window.AUSTEN)).toBeUndefined();
   await page.locator('#card-austen').click();
@@ -40,13 +94,24 @@ test('the split sentence and counts agree with the published Austen run', async 
   });
   await expect(page.locator('#experiments')).toContainText(/7,344.*21/s);
   for (const [i, kept] of [4, 0].entries()) {
-    const row = page.locator('.opening-lines tbody tr').nth(i);
-    const quote = await row.locator('th').innerText();
+    const row = page.locator('#opening-choice label').nth(i);
+    const quote = await row.locator('.quote').textContent();
     await expect(page.locator('#bookline')).toHaveText('Pride & Prejudice · Passage ' + (i + 1));
-    await expect(page.locator('#full-passage')).toContainText(quote.replace(/[“”]/g, ''));
+    await expect(page.locator('#full-passage')).toContainText(
+      quote.replace(/^Passage \d+\. |[“”]/g, '')
+    );
     await expect(page.locator('#overlap')).toContainText(kept + ' of 5');
-    await expect(row.locator('td')).toHaveText(kept + ' of 5');
-    await expect(row.locator('.kept')).toHaveCount(kept);
+    await expect(row.locator('.count')).toContainText(kept + ' of 5');
+    const ranks = page.locator('#ranks-' + (i + 1));
+    await expect(ranks.locator('line')).toHaveCount(kept);
+    for (const [column, list] of ['word-list', 'map-list'].entries()) {
+      const passages = await page
+        .locator('#' + list + ' button')
+        .evaluateAll((buttons) =>
+          buttons.map((b) => b.getAttribute('aria-description').replace(' · passage ', ' '))
+        );
+      await expect(ranks.locator('ol').nth(column).locator('li')).toHaveText(passages);
+    }
     if (i === 0) await page.locator('#compare-passage').click();
   }
   await expect(page.locator('#passage-note')).toContainText('4,601');
