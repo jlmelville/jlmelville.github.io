@@ -1,0 +1,144 @@
+body {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 34px clamp(20px, 4vw, 46px) 60px;
+}
+.masthead {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 15px;
+}
+h1 {
+  font-size: clamp(34px, 4vw, 42px);
+  letter-spacing: -0.04em;
+  margin: 42px 0 6px;
+}
+.intro {
+  font: 400 21px/1.38 var(--serif);
+  text-wrap: pretty;
+}
+.dates {
+  margin: 28px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lookup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 26px 0 0;
+  font-size: 15px;
+}
+label {
+  font-weight: 550;
+}
+input {
+  background: var(--page);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  padding: 7px 10px;
+  width: min(100%, 19rem);
+  font-size: 16px;
+}
+[role='status'] {
+  color: var(--muted);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(15px, 2vw, 24px);
+  margin-top: 18px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+nav a {
+  padding-block: 4px;
+}
+section {
+  margin: 36px 0;
+}
+h2 {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  color: var(--teal);
+  font-size: 25px;
+  letter-spacing: -0.025em;
+}
+h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+ul {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+li {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 7px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+li a {
+  font: 500 20px/1.35 var(--serif);
+  text-decoration-color: color-mix(in srgb, currentcolor 38%, transparent);
+  justify-self: start;
+  overflow-wrap: anywhere;
+}
+li a:hover {
+  text-decoration-color: currentcolor;
+}
+.top {
+  display: inline-block;
+  font-size: 15px;
+}
+@media (max-width: 620px) {
+  body {
+    padding-top: 22px;
+  }
+  h1 {
+    margin-top: 28px;
+  }
+  .intro {
+    font-size: 19px;
+  }
+  .lookup {
+    margin-top: 18px;
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+  input {
+    order: 1;
+    width: 100%;
+  }
+  nav {
+    margin-top: 12px;
+    font-size: 14px;
+    column-gap: 14px;
+  }
+  section {
+    margin: 21px 0;
+  }
+  li {
+    grid-template-columns: 2.1rem 1fr;
+    gap: 3px 10px;
+    padding: 9px 0;
+  }
+  li a {
+    font-size: 18px;
+  }
+  li span {
+    grid-column: 2;
+    font-size: 13px;
+  }
+}

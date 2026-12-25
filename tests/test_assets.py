@@ -29,7 +29,12 @@ class ResourceLinks(HTMLParser):
 class SiteAssetsTest(unittest.TestCase):
     def test_local_references(self):
         pages = {}
-        for page in ["index.html", "bibliography/index.html", "docs/leopold.html"]:
+        for page in [
+            "index.html",
+            "writing/index.html",
+            "bibliography/index.html",
+            "docs/leopold.html",
+        ]:
             parser = ResourceLinks()
             source = ROOT / page
             parser.feed(source.read_text(encoding="utf-8"))
