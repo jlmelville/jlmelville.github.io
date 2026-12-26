@@ -1,7 +1,8 @@
 # James Melville’s homepage
 
-The homepage and [Paper neighbors](https://jlmelville.github.io/bibliography/) are static pages.
-From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open
+The homepage, [Writing](https://jlmelville.github.io/writing/) and
+[Paper neighbors](https://jlmelville.github.io/bibliography/) are static pages. From the repository
+root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open
 [the local homepage](http://127.0.0.1:8000/). The exhibits load their scripts and data over HTTP.
 
 ## Check a change
@@ -46,7 +47,7 @@ then publishes the archive. A failed check leaves the previous deployment live.
 
 | Output                                                      | Source                                                                                                                                                                               |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Homepage and exhibits                                       | `index.html` and `site/`. Both pages use `site/profile.css` for the font, colors, masthead, and focus styles.                                                                        |
+| Homepage and exhibits                                       | `index.html` and `site/`. The pages use `site/profile.css` for the font, colors, masthead, and focus styles.                                                                         |
 | Austen passages and map                                     | `Rscript study/austen.R` writes `study/austen-data.js`. The two opening rankings in `index.html` are transcribed from that file and styled in `site/opening.css`.                    |
 | Force crossover chart and timing curves                     | `Rscript study/crossover.R` writes `study/crossover-data.js` and `images/crossover.svg`.                                                                                             |
 | Detailed force inspector                                    | `Rscript study/forces.R` writes `study/forces-data.js`.                                                                                                                              |
@@ -64,6 +65,24 @@ Edit the LEOPOLD interface directly in `docs/leopold.html`. The generator replac
 `leopold-data` script contents. After editing and formatting the interface, run
 `zip -qjX docs/leopold.zip docs/leopold.html` to refresh the offline download. The regular checks
 compare the archive contents with the standalone page.
+
+## Update the writing archive
+
+Edit `writing/index.html` directly. The filter uses the text of the list, and the whole archive
+works without JavaScript. The three homepage picks are independent.
+
+Every few months, check the project article indexes for new essays, derivations and experiments.
+For smallvis look under `package/articles/`, for sneer use the documentation index, and for drnb
+use the published notebooks. Prefer a stable article link over a development or redirect URL. Leave
+out routine package help and anything still awaiting an edit.
+
+Copy a list item into its year, newest first. Use the original article date when available.
+Otherwise start with `git log --follow --format="%as %h %s" -- path/to/source` in the source
+repository. Look for earlier filenames or a combined article if the first commit is a migration. A
+source date approximates when the piece appeared. Keep its place when revising it.
+
+Keep the month label and `datetime="YYYY-MM"` in sync. Add a year heading and its jump link when
+needed. Check the destination in a browser and run the site checks above.
 
 ## Measure a reader interaction
 

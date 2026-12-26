@@ -129,10 +129,11 @@ test('catalog load failures leave a readable error and no empty comparison contr
 });
 
 for (const width of [320, 768, 1280]) {
-  test('homepage and paper reader reflow at ' + width + ' CSS pixels', async ({ page }) => {
+  test('site pages reflow at ' + width + ' CSS pixels', async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const [url, ready] of [
       ['/#austen', page.locator('#word-list').getByRole('button').first()],
+      ['/writing/', page.getByRole('searchbox')],
       ['/bibliography/', page.getByRole('button', { name: /Find a paper/ })]
     ]) {
       await page.goto(url);
@@ -144,12 +145,11 @@ for (const width of [320, 768, 1280]) {
   });
 }
 
-test('opened experiments, bibliography and finder pass automated accessibility checks', async ({
-  page
-}) => {
+test('site pages and interactive tools pass automated accessibility checks', async ({ page }) => {
   for (const [url, ready] of [
     ['/#austen', page.locator('#word-list').getByRole('button').first()],
     ['/#forces', page.locator('#jump-switch')],
+    ['/writing/', page.getByRole('searchbox')],
     [
       '/#density',
       page.frameLocator('.leopold-explorer').locator('input[type=range][aria-valuetext]')
@@ -170,10 +170,29 @@ test('opened experiments, bibliography and finder pass automated accessibility c
   }
 });
 
-test('Writing takes readers to the selected articles', async ({ page }) => {
+test('Writing leads from the homepage picks to a filterable archive', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Writing', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Selected writing' })).toBeInViewport();
+  await page.getByRole('link', { name: 'Browse the writing archive' }).click();
+  await expect(page.getByRole('heading', { name: 'Writing', exact: true })).toBeVisible();
+  const query = page.getByRole('searchbox');
+  const items = page.getByRole('listitem');
+  const total = await items.count();
+  const first = items.first();
+  const year = (await first.locator('time').getAttribute('datetime')).slice(0, 4);
+  const project = await first.locator('span').innerText();
+  const title = await first.getByRole('link').innerText();
+  await query.fill(year + ' ' + project + ' ' + title.toLowerCase().replaceAll('‑', ''));
+  await expect(page.getByRole('link', { name: title, exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([year]);
+  await query.fill('no-such-article');
+  await expect(page.getByRole('status')).toContainText('No matches');
+  await expect(items).toHaveCount(0);
+  await query.clear();
+  await expect(items).toHaveCount(total);
+  await page.getByRole('navigation').getByRole('link').last().click();
+  await expect(page.getByRole('heading', { level: 2 }).last()).toBeInViewport();
 });
 
 test('a lower map result brings the new quotation into view on a phone', async ({ page }) => {
@@ -203,4 +222,23 @@ test('missing reading notes leave old pairs, other comparisons and search availa
   await query.fill('isotonic');
   await query.press('Enter');
   await expect(page.locator('#passages article[data-id="lee2013"]')).toBeVisible();
+});
+
+test('the writing archive is complete and ordered without JavaScript', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/writing/');
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  const rows = page.locator('section li');
+  const dates = await rows
+    .locator('time')
+    .evaluateAll((times) => times.map((time) => time.dateTime));
+  const links = await rows.locator('a').evaluateAll((anchors) => anchors.map((a) => a.href));
+  expect(dates.length).toBeGreaterThan(0);
+  expect(dates).toHaveLength(await rows.count());
+  expect(dates).toEqual([...dates].sort().reverse());
+  expect(new Set(links).size).toBe(dates.length);
+  await expect(page.locator('nav a')).toHaveText([
+    ...new Set(dates.map((date) => date.slice(0, 4)))
+  ]);
+  await page.close();
 });
