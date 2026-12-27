@@ -25,7 +25,7 @@
     <title>James Melville · Software and experiments</title>
     <link rel="stylesheet" href="site/profile.css?v=2" />
     <link rel="stylesheet" href="site/exhibits.css" />
-    <link rel="stylesheet" href="site/collection.css?v=2" />
+    <link rel="stylesheet" href="site/collection.css?v=3" />
     <link rel="stylesheet" href="site/opening.css" />
     <noscript
       ><style>
@@ -45,7 +45,7 @@
         <h1><a class="wordmark" href="#main">James Melville</a></h1>
         <nav aria-label="Main navigation">
           <a href="#experiments">Experiments</a>
-          <a href="#writing">Writing</a>
+          <a href="writing/">Writing</a>
           <a href="#software">Software</a>
           <a href="https://github.com/jlmelville">GitHub <span aria-hidden="true">↗</span></a>
         </nav>
@@ -660,7 +660,10 @@
           >
         </section>
         <section class="reading" id="writing" aria-labelledby="writing-title">
-          <h2 id="writing-title">Selected writing</h2>
+          <header>
+            <h2 id="writing-title">Selected writing</h2>
+            <a href="writing/">All writing <span aria-hidden="true">→</span></a>
+          </header>
           <article>
             <h3>
               <a href="https://jlmelville.github.io/uwot/articles/umap-for-tsne.html"
@@ -697,7 +700,33 @@
               the same numbers out of them in R. For a start, when does an iteration end?
             </p>
           </article>
-          <a href="writing/">Browse the writing archive <span aria-hidden="true">→</span></a>
+          <article id="more-title">
+            <h3>
+              <a href="https://jlmelville.github.io/smallvis/package/articles/gradient-scaling.html"
+                >Gradient scaling, momentum and early exaggeration in t‑SNE</a
+              >
+            </h3>
+            <p>
+              I tried eight early exaggeration settings with RMS-scaled Nesterov on Fashion-MNIST.
+              What fraction of each point’s 30 nearest neighbors did I get back on average? To the
+              nearest percent, 32% every time. Now
+              <a
+                href="https://jlmelville.github.io/smallvis/package/articles/gradient-scaling.html#fashion-ee-settings"
+                >have a look at the sandals</a
+              >.
+            </p>
+          </article>
+          <article>
+            <h3>
+              <a href="https://jlmelville.github.io/flotsam/articles/ltsa-normalization.html"
+                >When does Jacobi normalization help LTSA?</a
+              >
+            </h3>
+            <p>
+              I changed one constraint in Local Tangent Space Alignment. The results were
+              surprisingly interesting in many cases (note that I didn’t say “better”).
+            </p>
+          </article>
         </section>
         <section class="software" id="software" aria-labelledby="software-title">
           <h2 id="software-title">Software</h2>
@@ -725,8 +754,9 @@
             <div>
               <dt>Compare embeddings</dt>
               <dd>
-                I use <a href="https://github.com/jlmelville/smallvis">smallvis</a> to change one
-                thing at a time in R. For larger 2D embeddings, its C++ code can approximate the
+                I use <a href="https://github.com/jlmelville/smallvis">smallvis</a> for
+                <a href="https://jlmelville.github.io/smallvis/">experiments in R</a> where I change
+                one thing at a time. For larger 2D embeddings, its C++ code can approximate the
                 repulsive forces with FFT interpolation, a Barnes–Hut tree or a mutual tree. In
                 Python I use <a href="https://github.com/jlmelville/drnb">drnb</a> to compare
                 methods on the same datasets.
@@ -764,86 +794,36 @@
             </div>
           </dl>
         </section>
-        <div class="notes">
-          <section aria-labelledby="more-title">
-            <h2 id="more-title">More to read</h2>
-            <ul>
-              <li>
-                <a
-                  href="https://jlmelville.github.io/smallvis/package/articles/gradient-scaling.html"
-                  >Gradient scaling, momentum and early exaggeration in t‑SNE</a
-                >
-                <p>
-                  I tried eight early exaggeration settings with RMS-scaled Nesterov on
-                  Fashion-MNIST. What fraction of each point’s 30 nearest neighbors did I get back
-                  on average? To the nearest percent, 32% every time. Now
-                  <a
-                    href="https://jlmelville.github.io/smallvis/package/articles/gradient-scaling.html#fashion-ee-settings"
-                    >have a look at the sandals</a
-                  >.
-                </p>
-              </li>
-              <li>
-                <a href="https://jlmelville.github.io/sneer/gradients.html"
-                  >Deriving embedding gradients</a
-                >
-              </li>
-              <li>
-                <a href="https://jlmelville.github.io/sneer/references.html"
-                  >Neighbor embedding bibliography</a
-                >
-              </li>
-              <li>
-                <a href="https://jlmelville.github.io/flotsam/articles/ltsa-normalization.html"
-                  >When does Jacobi normalization help LTSA?</a
-                >
-                <p>
-                  I changed one constraint in Local Tangent Space Alignment. The results were
-                  surprisingly interesting in many cases (note that I didn’t say “better”).
-                </p>
-              </li>
-              <li>
-                <a href="https://jlmelville.github.io/rnndescent/articles/hubness.html"
-                  >Hubness and nearest neighbor search</a
-                >
-              </li>
-              <li>
-                <a href="https://jlmelville.github.io/smallvis/package/articles/spectral.html"
-                  >Graph Laplacians, eigenmaps and diffusion maps</a
-                >
-              </li>
-              <li><a href="https://jlmelville.github.io/smallvis/">The smallvis experiments</a></li>
-            </ul>
-          </section>
-          <section aria-labelledby="lately-title">
-            <h2 id="lately-title">Current interests</h2>
-            <p>
-              Can the Codex skills I use on my projects get better with experience? I can’t afford a
-              big suite of evals, so in
-              <a href="https://github.com/jlmelville/codex-workflows">codex-workflows</a>
-              I’ve borrowed the idea of a retrospective from agile development. After a task, Codex
-              looks back at what went wrong and suggests a change to the skill. Then I need a way to
-              tell if it helped.
-            </p>
-            <p>
-              Suppose I ask Codex to write a caption for each of the eight Fashion-MNIST plots in
-              the gradient scaling article. “Fashion-MNIST colored by clothing class” would do
-              nicely for any one of them. I’d be a bit put out to get it eight times.
-            </p>
-            <p>
-              So the
-              <a
-                href="https://github.com/jlmelville/codex-workflows/tree/main/skills/technical-writing"
-                >writing skill</a
-              >
-              now asks Codex to
-              <a
-                href="https://github.com/jlmelville/codex-workflows/commit/bf24eacdec7c59b0d2a4fba3caeee721bc20bcc4"
-                >read the captions together</a
-              >. Next time, can I tell which parameter I changed without going back to the R code?
-            </p>
-          </section>
-        </div>
+        <section class="notes" aria-labelledby="lately-title">
+          <h2 id="lately-title">Current interests</h2>
+          <p>
+            Can the Codex skills I use on my projects get better with experience? I can’t afford a
+            big suite of evals, so in
+            <a href="https://github.com/jlmelville/codex-workflows">codex-workflows</a>
+            I’ve borrowed the idea of a retrospective from agile development. After a task, Codex
+            looks back at what went wrong and suggests a change to the skill. Then I need a way to
+            tell if it helped.
+          </p>
+          <p>
+            Suppose I ask Codex to write a caption for each of the eight Fashion-MNIST plots in the
+            <a href="https://jlmelville.github.io/smallvis/package/articles/gradient-scaling.html"
+              >gradient scaling article</a
+            >. “Fashion-MNIST colored by clothing class” would do nicely for any one of them. I’d be
+            a bit put out to get it eight times.
+          </p>
+          <p>
+            So the
+            <a
+              href="https://github.com/jlmelville/codex-workflows/tree/main/skills/technical-writing"
+              >writing skill</a
+            >
+            now asks Codex to
+            <a
+              href="https://github.com/jlmelville/codex-workflows/commit/bf24eacdec7c59b0d2a4fba3caeee721bc20bcc4"
+              >read the captions together</a
+            >. Next time, can I tell which parameter I changed without going back to the R code?
+          </p>
+        </section>
       </main>
     </div>
   </body>

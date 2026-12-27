@@ -6,17 +6,17 @@ nav {
 .reading article,
 .catalog > div,
 .experiment-card,
-.notes section {
+.notes {
   display: grid;
   grid-template-columns: var(--title-column) minmax(0, 1fr);
   column-gap: var(--column-gap);
   align-items: baseline;
 }
-.notes section {
+.notes {
   row-gap: 11px;
 }
 .intro p + p,
-.notes section > :not(h2) {
+.notes > :not(h2) {
   grid-column: -2 / -1;
 }
 .lead p,
@@ -47,11 +47,12 @@ nav {
 .experiments,
 .reading,
 .software,
-.notes section {
+.notes {
   padding-block: var(--section-space);
   border-top: 1px solid var(--line);
 }
-h2 {
+h2,
+.reading header {
   margin-bottom: 18px;
 }
 .lead h2,
@@ -59,21 +60,23 @@ h2 {
   margin-bottom: 9px;
 }
 #card-austen,
-.reading > a,
+.reading header a,
 .card-action {
   color: var(--link);
   font: 520 15px/1.4 var(--sans);
   text-decoration: underline;
 }
 #card-austen,
-.reading > a {
+.reading header a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+#card-austen {
   margin-top: 14px;
 }
 #card-austen:hover,
-.reading > a:hover,
+.reading header a:hover,
 .experiment-card:hover .card-action {
   text-decoration-thickness: 2px;
 }
@@ -200,27 +203,25 @@ code {
     monospace;
 }
 .reading article + article,
-.catalog > div + div,
-.notes li + li {
+.catalog > div + div {
   margin-top: 15px;
 }
 .reading h3,
-.catalog dt,
-.notes li > a {
+.catalog dt {
   font: var(--label-font);
   letter-spacing: -0.012em;
   text-wrap: balance;
 }
+.reading header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.reading h2,
 .notes h2 {
   margin: 0;
-}
-.notes ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.notes li p {
-  margin-top: 4px;
 }
 @media (max-width: 860px) {
   nav {
@@ -239,10 +240,11 @@ code {
     font-size: 22px;
     text-wrap: pretty;
   }
-  h2 {
+  h2,
+  .reading header {
     margin-bottom: 14px;
   }
-  .notes section {
+  .notes {
     grid-template-columns: minmax(0, 1fr);
   }
   .experiment-card,

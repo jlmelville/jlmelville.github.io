@@ -70,7 +70,8 @@ checks compare the archive contents with the standalone page.
 ## Update the writing archive
 
 Edit `writing/index.html` directly. The filter uses the text of the list, and the whole archive
-works without JavaScript. The three homepage picks are independent.
+works without JavaScript. Choose the homepage picks separately in `index.html`, with a short
+introduction for each.
 
 Every few months, check the project article indexes for new essays, derivations and experiments.
 For smallvis look under `package/articles/`, for sneer use the documentation index, and for drnb

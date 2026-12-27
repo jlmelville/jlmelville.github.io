@@ -170,12 +170,22 @@ test('site pages and interactive tools pass automated accessibility checks', asy
   }
 });
 
-test('Writing leads from the homepage picks to a filterable archive', async ({ page }) => {
+test('Writing opens the archive directly and links back to the homepage picks', async ({
+  page
+}) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Writing', exact: true }).click();
+  await expect(page).toHaveURL('/writing/');
+  await page.getByRole('link', { name: /Selected writing/ }).click();
+  await expect(page).toHaveURL('/#writing');
   await expect(page.getByRole('heading', { name: 'Selected writing' })).toBeInViewport();
-  await page.getByRole('link', { name: 'Browse the writing archive' }).click();
+  await page.getByRole('link', { name: 'All writing' }).click();
+  await expect(page).toHaveURL('/writing/');
   await expect(page.getByRole('heading', { name: 'Writing', exact: true })).toBeVisible();
+});
+
+test('the writing archive filters by year, project and title', async ({ page }) => {
+  await page.goto('/writing/');
   const query = page.getByRole('searchbox');
   const items = page.getByRole('listitem');
   const total = await items.count();
