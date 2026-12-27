@@ -158,6 +158,28 @@ test('the embedded and standalone density plots start at different fits', async 
   await expect(page.locator('#ratio')).toHaveText('9.7×');
 });
 
+test('the Atlas preview opens Meyer and both targets match the caption', async ({ page }) => {
+  await page.goto('/#more-experiments');
+  const card = page.locator('#atlas-map');
+  await expect(card).toContainText('106 optimizer settings on 47 problems');
+  await expect(card).toContainText('On Meyer, 40 settings matched the reference objective value');
+  await expect(card).toContainText('None met the gradient target');
+  await card.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => card.locator('img').evaluate((img) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await card.click();
+  await expect(page.locator('.summary')).toHaveText(
+    /40 of 106 settings met the objective target on Meyer/
+  );
+  await expect(page.locator('.point.hit')).toHaveCount(40);
+  await page.getByRole('button', { name: 'Gradient success' }).click();
+  await expect(page.locator('.summary')).toHaveText(
+    /0 of 106 settings met the gradient target on Meyer/
+  );
+  await expect(page.locator('.point.miss')).toHaveCount(106);
+});
+
 test('the paper preview and Back open the advertised comparison', async ({ page }) => {
   await page.goto('/');
   const preview = page.locator('#paper-map');

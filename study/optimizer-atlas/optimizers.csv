@@ -1,0 +1,107 @@
+id,name,pca_x,pca_y,umap_x,umap_y
+L-BFGS 5,Limited-memory BFGS · memory 5 · Moré–Thuente line search,-2.32583734078268,2.35755539509411,-4.5165287260664,3.2603043025078
+BFGS,Broyden–Fletcher–Goldfarb–Shanno · Moré–Thuente line search,-2.59486692159744,2.05898055961687,-5.34973943319997,2.91203736737456
+SR1,Symmetric rank one · Moré–Thuente line search,-2.54759435282622,1.94797107437049,-4.94001889821033,2.75176563206938
+Newton,Newton · Moré–Thuente line search,-5.61593832753961,1.91047173132245,-1.9630258314034,1.52221163210842
+TN,Truncated Newton · Moré–Thuente line search,-9.5765938510456,-12.8974652143814,-5.25809395196713,-10.9035400488835
+TN + L-BFGS,Truncated Newton · L-BFGS preconditioning · Moré–Thuente line search,-10.3947932368342,-10.7484422254252,-5.20704053082475,-11.2025274285022
+SD,Steepest descent · Moré–Thuente line search,14.8300924383298,-2.89960625935638,10.2535562699068,-2.46370137558847
+AdGD,Adaptive gradient descent · initial step 10⁻⁶,4.31317982539707,-3.10271853097264,8.52032591558321,-1.593692687219
+L-BFGS 1,Limited-memory BFGS · memory 1 · Moré–Thuente line search,1.06454484198548,1.78603638218791,5.13547639049821,-2.12034889100132
+L-BFGS 1 HZ,Limited-memory BFGS · memory 1 · Hager–Zhang step initialization · Moré–Thuente line search,0.463313161791985,1.9204539253518,-4.16536828795289,2.12956340106017
+L-BFGS 5 HZ,Limited-memory BFGS · memory 5 · Hager–Zhang step initialization · Moré–Thuente line search,-2.8894202997192,2.62265077819152,-4.26925044840128,2.29453937102238
+L-BFGS 11,Limited-memory BFGS · memory 11 · Moré–Thuente line search,-2.60263753386618,2.21749486030103,-4.72157918891171,3.44985932646619
+L-BFGS 11 HZ,Limited-memory BFGS · memory 11 · Hager–Zhang step initialization · Moré–Thuente line search,-2.9410347610652,2.49448400227721,-4.45405642502663,2.49729762763438
+L-BFGS 20,Limited-memory BFGS · memory 20 · Moré–Thuente line search,-3.41039268452321,2.25992431192284,-4.6580937908089,3.04245888371571
+L-BFGS 20 HZ,Limited-memory BFGS · memory 20 · Hager–Zhang step initialization · Moré–Thuente line search,-3.2008102158413,2.49172727506977,-4.3521749555818,2.40701073453864
+BB1,Barzilai–Borwein 1 · Backtracking line search,6.17215960883701,1.08438688910882,2.41064443663555,0.467635086925806
+BB1 GLL,Barzilai–Borwein 1 · Nonmonotone backtracking (window 10) line search,2.87348536818155,1.80802280827807,2.2974796403643,0.380539390834852
+BB2,Barzilai–Borwein 2 · Backtracking line search,2.72346968954004,1.57341569234866,2.56987679891045,0.252581570190739
+BB2 GLL,Barzilai–Borwein 2 · Nonmonotone backtracking (window 10) line search,1.40487797527464,1.61097886336441,2.2585498709199,0.662951273989179
+BB-alt,Alternating Barzilai–Borwein · Backtracking line search,2.38399015279995,1.76001269799321,2.37733723592314,0.323271897293214
+BB-alt GLL,Alternating Barzilai–Borwein · Nonmonotone backtracking (window 10) line search,0.782581971902273,1.8303670009084,2.12472009395442,0.530414924371766
+CG FR MT,Conjugate gradient · Fletcher–Reeves · Moré–Thuente line search,6.66584680233517,0.759405233202044,5.97491148246132,-1.56667300214851
+CG FR MT + L-BFGS,Conjugate gradient · Fletcher–Reeves · L-BFGS preconditioning · Moré–Thuente line search,12.8226387224338,-1.99945559500982,10.1701786866613,-2.78102268598846
+CG FR HZ,Conjugate gradient · Fletcher–Reeves · Hager–Zhang line search,2.81891805378115,1.1905473776103,1.89731849914154,1.39296921160112
+CG FR HZ + L-BFGS,Conjugate gradient · Fletcher–Reeves · L-BFGS preconditioning · Hager–Zhang line search,14.5740238903097,-2.57594779821261,10.3753278559534,-2.88781144753377
+CG CD MT,Conjugate gradient · Conjugate descent · Moré–Thuente line search,6.09924468641931,1.1486359973269,5.89639359055325,-1.70660079929327
+CG CD MT + L-BFGS,Conjugate gradient · Conjugate descent · L-BFGS preconditioning · Moré–Thuente line search,19.3604316383644,-4.74478560892607,10.5991737120763,-2.74660665153301
+CG CD HZ,Conjugate gradient · Conjugate descent · Hager–Zhang line search,7.44817436481295,-0.780064369036739,1.84242531112297,1.30580066779259
+CG CD HZ + L-BFGS,Conjugate gradient · Conjugate descent · L-BFGS preconditioning · Hager–Zhang line search,16.8354585589907,-3.38688627754799,10.7390288640727,-2.39468222204997
+CG DY MT,Conjugate gradient · Dai–Yuan · Moré–Thuente line search,7.17240870705078,0.238317692677242,6.04696929473691,-1.45106492554103
+CG DY MT + L-BFGS,Conjugate gradient · Dai–Yuan · L-BFGS preconditioning · Moré–Thuente line search,16.9789098747252,-4.0782390641438,10.5031004975717,-2.68627587897702
+CG DY HZ,Conjugate gradient · Dai–Yuan · Hager–Zhang line search,7.01766572845666,0.231373933813659,5.84037571881649,-1.18710026620503
+CG DY HZ + L-BFGS,Conjugate gradient · Dai–Yuan · L-BFGS preconditioning · Hager–Zhang line search,15.7863739053155,-3.06161398635534,10.663982112962,-2.47914155959464
+CG HS MT,Conjugate gradient · Hestenes–Stiefel · Moré–Thuente line search,0.711601682322694,1.97816346393853,5.6540660851923,-2.56795126190718
+CG HS MT + L-BFGS,Conjugate gradient · Hestenes–Stiefel · L-BFGS preconditioning · Moré–Thuente line search,-0.951263146543772,2.30539723704756,-5.93749630827048,5.23201716350097
+CG HS HZ,Conjugate gradient · Hestenes–Stiefel · Hager–Zhang line search,0.135194517709323,1.81329391875023,1.22705756552349,1.32871359809098
+CG HS HZ + L-BFGS,Conjugate gradient · Hestenes–Stiefel · L-BFGS preconditioning · Hager–Zhang line search,-3.04684673693818,2.32059023167214,-1.98310345468572,2.88779473831545
+CG HS+ MT,Conjugate gradient · Hestenes–Stiefel+ · Moré–Thuente line search,0.439298693485354,1.9383485332534,5.60607281554611,-2.64317160855131
+CG HS+ MT + L-BFGS,Conjugate gradient · Hestenes–Stiefel+ · L-BFGS preconditioning · Moré–Thuente line search,-1.35702671894126,2.44610004931865,-6.01928516525464,5.19142377833871
+CG HS+ HZ,Conjugate gradient · Hestenes–Stiefel+ · Hager–Zhang line search,-0.542195733777228,2.04148698433589,1.18220600726668,1.24584429442696
+CG HS+ HZ + L-BFGS,Conjugate gradient · Hestenes–Stiefel+ · L-BFGS preconditioning · Hager–Zhang line search,-2.99110985780952,2.50981633621002,-1.50062485478795,2.20688726106562
+CG PR MT,Conjugate gradient · Polak–Ribière · Moré–Thuente line search,1.17977938484367,1.97115753867702,5.49121981928631,-2.40109844208543
+CG PR MT + L-BFGS,Conjugate gradient · Polak–Ribière · L-BFGS preconditioning · Moré–Thuente line search,-1.47692303849712,2.4165219638716,-5.8559488318079,4.92712753789244
+CG PR HZ,Conjugate gradient · Polak–Ribière · Hager–Zhang line search,-0.488978293183353,1.81918424454504,1.33714650631701,1.52415328206351
+CG PR HZ + L-BFGS,Conjugate gradient · Polak–Ribière · L-BFGS preconditioning · Hager–Zhang line search,-2.68445315688146,2.21952477374982,-1.89960129931908,2.83174096106368
+CG PR+ MT,Conjugate gradient · Polak–Ribière+ · Moré–Thuente line search,0.225660317634798,2.15613604018894,5.52162018341144,-2.68824104975647
+CG PR+ MT + L-BFGS,Conjugate gradient · Polak–Ribière+ · L-BFGS preconditioning · Moré–Thuente line search,-1.31768338607753,2.40275136023823,-5.77522007590559,5.05614665710973
+CG PR+ HZ,Conjugate gradient · Polak–Ribière+ · Hager–Zhang line search,-1.39420130563101,2.19170183119071,1.14560029810596,1.51363765570319
+CG PR+ HZ + L-BFGS,Conjugate gradient · Polak–Ribière+ · L-BFGS preconditioning · Hager–Zhang line search,-2.91684630434864,2.40941515159062,-1.67019753300632,2.60930954813453
+CG LS MT,Conjugate gradient · Liu–Storey · Moré–Thuente line search,1.4014372311415,1.9308716267447,5.77642353193499,-2.43782913234047
+CG LS MT + L-BFGS,Conjugate gradient · Liu–Storey · L-BFGS preconditioning · Moré–Thuente line search,-1.53574107409313,2.50165589141062,-6.1147217352429,5.07133891508399
+CG LS HZ,Conjugate gradient · Liu–Storey · Hager–Zhang line search,0.0829422380140056,2.00988163979888,1.3928545266742,1.23872363567133
+CG LS HZ + L-BFGS,Conjugate gradient · Liu–Storey · L-BFGS preconditioning · Hager–Zhang line search,-2.58479048649412,2.24434747280755,-1.56214245880879,2.49875677554487
+CG HZ MT,Conjugate gradient · Hager–Zhang · Moré–Thuente line search,1.60234948606274,1.80790911165905,5.50482718882458,-2.1881755910393
+CG HZ MT + L-BFGS,Conjugate gradient · Hager–Zhang · L-BFGS preconditioning · Moré–Thuente line search,-1.68715365023217,2.49555681522317,-6.07346151480306,4.81668313370293
+CG HZ HZ,Conjugate gradient · Hager–Zhang · Hager–Zhang line search,-0.932549456269527,2.07714479214271,1.45907029580937,1.6493803734295
+CG HZ HZ + L-BFGS,Conjugate gradient · Hager–Zhang · L-BFGS preconditioning · Hager–Zhang line search,-3.06992886653646,2.40205748138272,-1.72309502456361,2.31054815042906
+CG HZ+ MT,Conjugate gradient · Hager–Zhang+ · Moré–Thuente line search,1.60364842375161,1.78640997785394,5.58703850936066,-2.24284297390867
+CG HZ+ MT + L-BFGS,Conjugate gradient · Hager–Zhang+ · L-BFGS preconditioning · Moré–Thuente line search,-1.68715365023217,2.49555681522317,-6.14948146901724,4.87673997734748
+CG HZ+ HZ,Conjugate gradient · Hager–Zhang+ · Hager–Zhang line search,-0.921028033889778,2.13176851785982,1.56658098782473,1.77209534011431
+CG HZ+ HZ + L-BFGS,Conjugate gradient · Hager–Zhang+ · L-BFGS preconditioning · Hager–Zhang line search,-3.08103562712345,2.40710784565517,-1.65190377441412,2.39705156735993
+CG HZ2013 MT,Conjugate gradient · Hager–Zhang (2013) · Moré–Thuente line search,1.45751819234569,1.78814705273184,5.9267081231342,-2.26920116176281
+CG HZ2013 HZ,Conjugate gradient · Hager–Zhang (2013) · Hager–Zhang line search,-1.44323808039186,2.27496504422339,1.38111741058773,1.78399739582139
+CG PRFR MT,Conjugate gradient · Gilbert–Nocedal PR–FR · Moré–Thuente line search,2.86726351657098,1.29980557328679,5.8782575161693,-2.08820083730253
+CG PRFR MT + L-BFGS,Conjugate gradient · Gilbert–Nocedal PR–FR · L-BFGS preconditioning · Moré–Thuente line search,-1.50597225551521,2.42304485780884,-5.96211015909579,4.99854503552218
+CG PRFR HZ,Conjugate gradient · Gilbert–Nocedal PR–FR · Hager–Zhang line search,0.0114650917070748,1.93620921455008,1.67386460598611,1.5557655540253
+CG PRFR HZ + L-BFGS,Conjugate gradient · Gilbert–Nocedal PR–FR · L-BFGS preconditioning · Hager–Zhang line search,-2.88541428815126,2.11158072735145,-2.05019728746345,2.94006254851914
+SD / Hager-Zhang,Steepest descent · Hager–Zhang line search,15.33673634025,-2.91137737424445,10.5045853689536,-2.12220668882083
+L-BFGS 1 / Hager-Zhang,Limited-memory BFGS · memory 1 · Hager–Zhang line search,-0.562574109195106,1.85920042379848,1.22838936256751,1.85618513579147
+L-BFGS 5 / Hager-Zhang,Limited-memory BFGS · memory 5 · Hager–Zhang line search,-3.61634422473433,2.43553350753869,-1.83760016982233,2.14925191054813
+L-BFGS 11 / Hager-Zhang,Limited-memory BFGS · memory 11 · Hager–Zhang line search,-3.8181004601631,2.41529592006527,-1.95079080838164,2.20263129925647
+L-BFGS 20 / Hager-Zhang,Limited-memory BFGS · memory 20 · Hager–Zhang line search,-4.01070115727703,2.36168946513272,-2.08783316592463,2.28793310294873
+BFGS / Hager-Zhang,Broyden–Fletcher–Goldfarb–Shanno · Hager–Zhang line search,-4.48195994929674,2.03348106562555,-2.327276920117,2.38252845613299
+SR1 / Hager-Zhang,Symmetric rank one · Hager–Zhang line search,-2.84778528625751,1.22650446755419,-2.51647642441183,3.07674942864508
+Newton / Hager-Zhang,Newton · Hager–Zhang line search,-3.89319329068938,1.15426665424977,-1.87929344827463,1.43558425126376
+TN / Hager-Zhang,Truncated Newton · Hager–Zhang line search,-9.17029872464022,-11.7739197659521,-5.5900702668514,-11.0828524867539
+TN + L-BFGS / Hager-Zhang,Truncated Newton · L-BFGS preconditioning · Hager–Zhang line search,-9.23935653771517,-11.1951356849208,-5.42283858426987,-11.2391375096376
+SD / Rasmussen,Steepest descent · Rasmussen line search,15.040387265936,-3.05164293533425,10.2925777304931,-2.37666636446283
+L-BFGS 1 / Rasmussen,Limited-memory BFGS · memory 1 · Rasmussen line search,0.731314950204443,1.62507674806729,4.96808263523973,-2.25871175985706
+L-BFGS 5 / Rasmussen,Limited-memory BFGS · memory 5 · Rasmussen line search,-1.85000116408013,2.21096586585751,-5.05377860814853,3.53216267517384
+L-BFGS 11 / Rasmussen,Limited-memory BFGS · memory 11 · Rasmussen line search,-2.70054481978274,2.21423876787814,-5.1534181505087,3.4353879670041
+L-BFGS 20 / Rasmussen,Limited-memory BFGS · memory 20 · Rasmussen line search,-2.94623600961819,2.12273734448071,-5.05465525301178,3.31834981648874
+BFGS / Rasmussen,Broyden–Fletcher–Goldfarb–Shanno · Rasmussen line search,-2.40062315807742,1.90117040531526,-5.47092095469682,2.96537480558976
+SR1 / Rasmussen,Symmetric rank one · Rasmussen line search,-1.67874907635491,1.45579022450929,-5.452185045238,2.7279623472487
+Newton / Rasmussen,Newton · Rasmussen line search,-4.96263889777487,1.58789708345698,-1.91007377954218,1.48028441223237
+TN / Rasmussen,Truncated Newton · Rasmussen line search,-9.18605979914018,-13.239686146687,-5.356464487554,-10.8393559292238
+TN + L-BFGS / Rasmussen,Truncated Newton · L-BFGS preconditioning · Rasmussen line search,-9.99945547035708,-11.016041677444,-5.26064529818295,-11.3260575077536
+SD / Schmidt,Steepest descent · Schmidt line search,14.8420754071423,-2.79238288136304,10.3561350481831,-2.29180227433129
+L-BFGS 1 / Schmidt,Limited-memory BFGS · memory 1 · Schmidt line search,0.546795235578303,1.79019056870414,5.06008963453572,-2.2982338817659
+L-BFGS 5 / Schmidt,Limited-memory BFGS · memory 5 · Schmidt line search,-2.4241630165256,2.31256666357083,-4.61232466206451,3.28738454284661
+L-BFGS 11 / Schmidt,Limited-memory BFGS · memory 11 · Schmidt line search,-3.01202952879197,2.29410164190517,-5.28082262681873,3.27652153627377
+L-BFGS 20 / Schmidt,Limited-memory BFGS · memory 20 · Schmidt line search,-3.3881802864867,2.23726858767328,-5.00067967541709,3.15720700055522
+BFGS / Schmidt,Broyden–Fletcher–Goldfarb–Shanno · Schmidt line search,-2.82909623334065,2.03983181218248,-5.28039284377211,2.84964869846233
+SR1 / Schmidt,Symmetric rank one · Schmidt line search,-3.21228981167551,2.02066167357829,-5.02814965889927,2.62520607137092
+Newton / Schmidt,Newton · Schmidt line search,-5.14054916918838,1.47431838604877,-1.82630745097029,1.40977955098544
+TN / Schmidt,Truncated Newton · Schmidt line search,-9.80200176832609,-12.6571073461776,-5.17810926698622,-10.9604223500814
+TN + L-BFGS / Schmidt,Truncated Newton · L-BFGS preconditioning · Schmidt line search,-10.5552951369253,-10.7501323809718,-5.31053738687387,-11.3123578651276
+BFGS unscaled / More-Thuente,Broyden–Fletcher–Goldfarb–Shanno · unscaled · Moré–Thuente line search,-4.19074576864597,1.71478329374071,-3.17103146957258,2.98616743684362
+SR1 unscaled / More-Thuente,Symmetric rank one · unscaled · Moré–Thuente line search,-3.41168775852172,1.69522501485557,-3.14767572814323,3.19067490764252
+BFGS unscaled / Hager-Zhang,Broyden–Fletcher–Goldfarb–Shanno · unscaled · Hager–Zhang line search,-4.45537476247521,1.58811053254296,-2.74144173879337,2.95566723027139
+SR1 unscaled / Hager-Zhang,Symmetric rank one · unscaled · Hager–Zhang line search,-3.97705359920405,1.59723283488736,-2.67341432850143,3.10982092982197
+BFGS unscaled / Schmidt,Broyden–Fletcher–Goldfarb–Shanno · unscaled · Schmidt line search,-4.29365267826366,1.76543699462592,-3.23232607545319,3.00772788455706
+SR1 unscaled / Schmidt,Symmetric rank one · unscaled · Schmidt line search,-3.99424661796974,1.705057161612,-3.04320744690367,3.16944669524228
+SD / Backtracking,Steepest descent · Backtracking line search,16.0162461604757,-3.83108931878826,10.4217766090484,-2.19177674780758
+TN previous / More-Thuente,"Truncated Newton, previous direction · Moré–Thuente line search",-9.27798634615196,-13.5018529002286,-5.53567903711901,-11.1391512586938
+TN previous strong / More-Thuente,"Truncated Newton, previous direction and strong curvature test · Moré–Thuente line search",-4.89307681136574,-14.2098643666076,-5.47053846877514,-10.7871007199407

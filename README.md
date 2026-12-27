@@ -52,6 +52,7 @@ then publishes the archive. A failed check leaves the previous deployment live.
 | Force crossover chart and timing curves                     | `Rscript study/crossover.R` writes `study/crossover-data.js` and `images/crossover.svg`.                                                                                             |
 | Detailed force inspector                                    | `Rscript study/forces.R` writes `study/forces-data.js`.                                                                                                                              |
 | Standalone LEOPOLD explorer, ZIP, and density illustrations | `Rscript tools/build-leopold.R` updates the embedded data and exports the assets.                                                                                                    |
+| The Optimizer Atlas and Meyer preview                       | `python3 study/optimizer-atlas/build.py` refits both maps. See the [Atlas guide](study/optimizer-atlas/README.md) for the benchmark and dependencies.                                |
 | Paper catalog, map, passage index, and checked notes        | See the [bibliography rebuild guide](tools/bibliography/README.md) for source revisions, versions, and the private-cache requirement for full-text indexing.                         |
 | Bibliography sharing image                                  | Export `bibliography/map.svg` with `uv run --with cairosvg cairosvg bibliography/map.svg --output-width 1200 -o images/paper-map.png`. The homepage shares the LEOPOLD illustration. |
 

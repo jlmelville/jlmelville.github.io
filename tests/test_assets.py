@@ -3,7 +3,7 @@
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +33,7 @@ class SiteAssetsTest(unittest.TestCase):
             "index.html",
             "writing/index.html",
             "bibliography/index.html",
+            "optimizer-atlas/index.html",
             "docs/leopold.html",
         ]:
             parser = ResourceLinks()
@@ -48,7 +49,11 @@ class SiteAssetsTest(unittest.TestCase):
                     if target.is_dir():
                         target /= "index.html"
                     self.assertTrue(target.is_file(), target)
-                    if url.fragment and target.suffix == ".html":
+                    if target == ROOT / "optimizer-atlas/index.html" and "=" in url.fragment:
+                        # The Atlas stores the selection in the hash. The browser test
+                        # verifies the selected point, criterion and resulting counts.
+                        self.assertTrue(parse_qs(url.fragment, strict_parsing=True))
+                    elif url.fragment and target.suffix == ".html":
                         self.assertIn(unquote(url.fragment), pages[target].ids)
 
     def test_standalone_download(self):
