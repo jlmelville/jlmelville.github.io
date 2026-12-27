@@ -234,12 +234,6 @@ i.focus {
   padding: 7px 4px;
   font-size: 14px;
 }
-.mini .dek {
-  max-width: 800px;
-  font: 18px/1.43 var(--serif);
-  margin: 9px 0 17px;
-  color: var(--body);
-}
 .force-grid {
   display: grid;
   grid-template-columns: 1fr 1.05fr;

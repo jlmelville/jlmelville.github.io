@@ -1,22 +1,36 @@
+:root {
+  --ink: #141c28;
+  --body: #242832;
+  --link: #174c9d;
+  --line: #c5cbd2;
+  --title-column: 28%;
+  --section-space: 26px;
+  --prose-size: 19px;
+}
 .page {
-  max-width: 1084px;
+  max-width: 1032px;
   margin-inline: auto;
-  padding: 0 clamp(20px, 4.5vw, 58px) 48px;
+  padding: 0 clamp(14px, 3.6vw, 36px) 48px;
 }
 .masthead {
-  margin: 38px 0 17px;
+  margin-top: clamp(20px, 3.3vw, 34px);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ink);
   align-items: baseline;
 }
-.masthead h1,
+.masthead h1 {
+  font: 600 38px/1.08 var(--serif);
+  letter-spacing: -0.028em;
+}
 .wordmark {
-  font-size: 37px;
-  line-height: 1.1;
+  font: inherit;
+  letter-spacing: inherit;
 }
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px clamp(15px, 2vw, 27px);
-  font-size: 15px;
+  gap: 10px clamp(14px, 2.45vw, 25px);
+  font: 450 15px/1.35 var(--sans);
 }
 nav a {
   text-decoration: none;
@@ -24,78 +38,98 @@ nav a {
 nav a:hover {
   text-decoration: underline;
 }
+.intro,
+.reading article,
+.catalog > div,
+.experiment-card,
+.notes section {
+  display: grid;
+  grid-template-columns: var(--title-column) minmax(0, 1fr);
+  column-gap: clamp(24px, 4.2vw, 42px);
+  align-items: baseline;
+}
+.intro,
+.notes section {
+  row-gap: 11px;
+}
+.intro p + p,
+.notes section > :not(h2) {
+  grid-column: -2 / -1;
+}
 .intro p,
 .lead p,
 .reading p,
 .card-summary,
 .feature-intro p,
+.mini .dek,
 .catalog dd,
-.notes p,
-.notes li {
+.notes p {
   color: var(--body);
-  font: 400 18px/1.43 var(--serif);
+  font: 400 var(--prose-size)/1.45 var(--serif);
   text-wrap: pretty;
 }
-.intro,
 .lead p,
-.feature-intro p {
+.feature-intro p,
+.mini .dek {
   max-width: 800px;
 }
-.intro p {
-  margin-top: 10px;
-  font-size: 20px;
+.intro {
+  padding-block: var(--section-space);
+  align-items: start;
 }
 #intro-title {
-  font-size: 25px;
-  line-height: 1.3;
-  letter-spacing: -0.012em;
+  max-width: 10em;
+  font-size: 26px;
+  line-height: 1.17;
+  letter-spacing: -0.014em;
   color: var(--ink);
+  text-wrap: balance;
 }
 .lead,
 .experiments,
 .reading,
 .software,
-.notes {
-  margin-top: 40px;
+.notes section {
+  padding-block: var(--section-space);
+  border-top: 1px solid var(--line);
+}
+h2 {
+  font: 600 28px/1.08 var(--serif);
+  letter-spacing: -0.021em;
+  text-wrap: balance;
+  margin-bottom: 18px;
 }
 .lead h2,
-.experiments > h2,
-.reading h2,
-.software h2,
-.notes h2,
 .reveal h2 {
-  font: 650 clamp(24px, 2.5vw, 26px)/1.18 var(--sans);
-  letter-spacing: -0.029em;
-  margin-bottom: 15px;
-}
-.lead h2 {
-  font-size: clamp(24px, 2vw, 27px);
   margin-bottom: 9px;
 }
 #card-austen,
+.reading > a,
 .card-action {
   color: var(--link);
   font: 520 15px/1.4 var(--sans);
   text-decoration: underline;
 }
-#card-austen {
+#card-austen,
+.reading > a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin-top: 14px;
 }
 #card-austen:hover,
+.reading > a:hover,
 .experiment-card:hover .card-action {
   text-decoration-thickness: 2px;
 }
 .experiment-card {
-  display: grid;
-  grid-template-columns: 34% minmax(0, 1fr);
-  gap: 43px;
+  grid-template-columns: minmax(260px, var(--title-column)) minmax(0, 1fr);
   align-items: center;
-  margin: 23px 0 33px;
   color: var(--ink);
   text-decoration: none;
+}
+.experiment-card ~ .experiment-card {
+  margin-top: 28px;
 }
 .card-figure {
   display: flex;
@@ -135,9 +169,12 @@ nav a:hover {
   height: auto;
   max-height: 104px;
 }
+.paper-preview {
+  font-size: 15px;
+}
 .card-title {
-  font: 650 21px/1.23 var(--sans);
-  letter-spacing: -0.029em;
+  font: 600 19px/1.25 var(--sans);
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 .card-summary {
@@ -145,11 +182,15 @@ nav a:hover {
   margin: 6px 0 7px;
 }
 .reveal {
-  border-block: 1px solid var(--line);
-  margin: 20px 0 28px;
+  border-top: 1px solid var(--line);
   padding: 20px 0;
 }
-.feature-intro p {
+.shelf .reveal {
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.feature-intro p,
+.mini .dek {
   margin: 10px 0 15px;
 }
 .reveal h2:focus {
@@ -203,72 +244,81 @@ code {
     0.86em ui-monospace,
     monospace;
 }
-.reading article,
-.catalog > div {
-  display: grid;
-  grid-template-columns: 30% 1fr;
-  gap: 25px;
-  margin: 13px 0;
+.reading article + article,
+.catalog > div + div,
+.notes li + li {
+  margin-top: 15px;
 }
 .reading h3,
-.catalog dt {
-  font: 570 17px/1.4 var(--sans);
+.catalog dt,
+.notes li > a {
+  font: 580 17px/1.35 var(--sans);
   letter-spacing: -0.012em;
   text-wrap: balance;
 }
-.notes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 42px;
+.notes h2 {
+  margin: 0;
 }
 .notes ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.notes li {
-  margin-top: 8px;
+.notes li p {
+  margin-top: 4px;
 }
-.notes p + p {
-  margin-top: 12px;
-}
-@media (max-width: 840px) {
-  .masthead {
-    margin-top: 25px;
+@media (max-width: 860px) {
+  :root {
+    --prose-size: 18px;
   }
-  .experiment-card {
-    gap: 22px;
-  }
-  .paper-preview {
-    font-size: 14px;
-  }
-}
-@media (max-width: 660px) {
-  .masthead {
-    flex-direction: column;
-    gap: 14px;
-  }
-  .masthead h1,
-  .wordmark {
-    font-size: 31px;
+  .masthead h1 {
+    font-size: 34px;
   }
   nav {
-    gap: 9px 13px;
+    gap: 8px 16px;
     font-size: 14px;
   }
   #intro-title {
+    font-size: 23px;
+  }
+  h2 {
+    font-size: 25px;
+  }
+  .reading h3,
+  .catalog dt,
+  .notes li > a {
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --section-space: 19px;
+  }
+  .masthead {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .masthead h1 {
+    font-size: 32px;
+  }
+  nav {
+    gap: 8px clamp(11px, 3.5vw, 18px);
+  }
+  #intro-title {
+    max-width: none;
     font-size: 22px;
+    text-wrap: pretty;
   }
-  .intro p {
-    font-size: 18px;
+  h2 {
+    margin-bottom: 14px;
   }
-  .lead {
-    margin-top: 29px;
+  .intro,
+  .notes section {
+    grid-template-columns: minmax(0, 1fr);
   }
   .experiment-card,
   .reading article,
-  .catalog > div,
-  .notes {
+  .catalog > div {
     display: block;
   }
   .card-figure {
@@ -278,9 +328,12 @@ code {
   }
   .reading p,
   .catalog dd {
-    margin: 4px 0 21px;
+    margin-top: 4px;
   }
-  .notes section + section {
-    margin-top: 33px;
+}
+@media (max-width: 380px) {
+  nav {
+    font-size: 13px;
+    column-gap: 10px;
   }
 }
