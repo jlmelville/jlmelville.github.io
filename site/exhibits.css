@@ -154,8 +154,12 @@ i.focus {
   font-size: 14px;
 }
 .exhibit summary {
+  color: var(--muted);
+}
+.exhibit summary:is(:hover, :focus-visible) {
   color: var(--link);
-  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .austen-reader details p {
   margin-top: 8px;
@@ -353,7 +357,6 @@ i.focus {
   line-height: 1.6;
 }
 .exhibit .method p {
-  max-width: 83ch;
   margin: 8px 0;
 }
 @media (max-width: 760px) {
@@ -574,7 +577,7 @@ i.focus {
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 3px;
-  font: 600 14px/1.4 var(--sans);
+  font: 500 14px/1.4 var(--sans);
 }
 .force-inspector {
   margin-top: 17px;
@@ -582,8 +585,7 @@ i.focus {
 }
 .force-inspector > summary {
   padding: 15px 2px;
-  font: 600 clamp(18px, 1.8vw, 21px)/1.25 var(--sans);
-  cursor: pointer;
+  font: 500 16px/1.4 var(--sans);
 }
 .force-inspector[open] {
   padding-bottom: 16px;
