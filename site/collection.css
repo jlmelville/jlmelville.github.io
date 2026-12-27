@@ -1,54 +1,17 @@
-:root {
-  --ink: #141c28;
-  --body: #242832;
-  --link: #174c9d;
-  --line: #c5cbd2;
-  --title-column: 28%;
-  --section-space: 26px;
-  --prose-size: 19px;
-}
-.page {
-  max-width: 1032px;
-  margin-inline: auto;
-  padding: 0 clamp(14px, 3.6vw, 36px) 48px;
-}
-.masthead {
-  margin-top: clamp(20px, 3.3vw, 34px);
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--ink);
-  align-items: baseline;
-}
-.masthead h1 {
-  font: 600 38px/1.08 var(--serif);
-  letter-spacing: -0.028em;
-}
-.wordmark {
-  font: inherit;
-  letter-spacing: inherit;
-}
 nav {
   display: flex;
   flex-wrap: wrap;
   gap: 10px clamp(14px, 2.45vw, 25px);
-  font: 450 15px/1.35 var(--sans);
 }
-nav a {
-  text-decoration: none;
-}
-nav a:hover {
-  text-decoration: underline;
-}
-.intro,
 .reading article,
 .catalog > div,
 .experiment-card,
 .notes section {
   display: grid;
   grid-template-columns: var(--title-column) minmax(0, 1fr);
-  column-gap: clamp(24px, 4.2vw, 42px);
+  column-gap: var(--column-gap);
   align-items: baseline;
 }
-.intro,
 .notes section {
   row-gap: 11px;
 }
@@ -56,7 +19,6 @@ nav a:hover {
 .notes section > :not(h2) {
   grid-column: -2 / -1;
 }
-.intro p,
 .lead p,
 .reading p,
 .card-summary,
@@ -65,17 +27,13 @@ nav a:hover {
 .catalog dd,
 .notes p {
   color: var(--body);
-  font: 400 var(--prose-size)/1.45 var(--serif);
+  font: var(--prose);
   text-wrap: pretty;
 }
 .lead p,
 .feature-intro p,
 .mini .dek {
   max-width: 800px;
-}
-.intro {
-  padding-block: var(--section-space);
-  align-items: start;
 }
 #intro-title {
   max-width: 10em;
@@ -94,9 +52,6 @@ nav a:hover {
   border-top: 1px solid var(--line);
 }
 h2 {
-  font: 600 28px/1.08 var(--serif);
-  letter-spacing: -0.021em;
-  text-wrap: balance;
   margin-bottom: 18px;
 }
 .lead h2,
@@ -252,7 +207,7 @@ code {
 .reading h3,
 .catalog dt,
 .notes li > a {
-  font: 580 17px/1.35 var(--sans);
+  font: var(--label-font);
   letter-spacing: -0.012em;
   text-wrap: balance;
 }
@@ -268,39 +223,14 @@ code {
   margin-top: 4px;
 }
 @media (max-width: 860px) {
-  :root {
-    --prose-size: 18px;
-  }
-  .masthead h1 {
-    font-size: 34px;
-  }
   nav {
     gap: 8px 16px;
-    font-size: 14px;
   }
   #intro-title {
     font-size: 23px;
   }
-  h2 {
-    font-size: 25px;
-  }
-  .reading h3,
-  .catalog dt,
-  .notes li > a {
-    font-size: 16px;
-  }
 }
 @media (max-width: 680px) {
-  :root {
-    --section-space: 19px;
-  }
-  .masthead {
-    flex-direction: column;
-    gap: 12px;
-  }
-  .masthead h1 {
-    font-size: 32px;
-  }
   nav {
     gap: 8px clamp(11px, 3.5vw, 18px);
   }
@@ -312,7 +242,6 @@ code {
   h2 {
     margin-bottom: 14px;
   }
-  .intro,
   .notes section {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -333,7 +262,6 @@ code {
 }
 @media (max-width: 380px) {
   nav {
-    font-size: 13px;
     column-gap: 10px;
   }
 }

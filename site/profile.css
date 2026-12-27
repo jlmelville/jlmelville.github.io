@@ -9,16 +9,25 @@
 :root {
   color-scheme: light;
   --page: #fff;
-  --ink: #202328;
-  --body: #252932;
+  --ink: #141c28;
+  --body: #242832;
   --teal: #145e59;
   --orange: #9f431f;
-  --link: #154fa1;
+  --link: #174c9d;
   --muted: #515966;
   --wash: #f5f7fa;
-  --line: #d7dce1;
+  --line: #c5cbd2;
   --serif: 'STIX Two Text', Georgia, serif;
   --sans: system-ui, sans-serif;
+  --title-column: 28%;
+  --column-gap: clamp(24px, 4.2vw, 42px);
+  --section-space: 26px;
+  --prose-size: 19px;
+  --prose: 400 var(--prose-size)/1.45 var(--serif);
+  --label-size: 17px;
+  --label-font: 580 var(--label-size)/1.35 var(--sans);
+  --heading-size: 28px;
+  --name-size: 38px;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--page);
@@ -91,18 +100,77 @@ a:hover {
   background: var(--page);
   padding: 0.5rem;
 }
+.page {
+  max-width: 1032px;
+  margin-inline: auto;
+  padding: 0 clamp(14px, 3.6vw, 36px) 48px;
+}
 .masthead {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 18px;
+  margin-top: clamp(20px, 3.3vw, 34px);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ink);
+  font: 450 15px/1.35 var(--sans);
 }
+.masthead h1,
 .wordmark {
-  font: 650 27px/1.1 var(--sans);
-  letter-spacing: -0.029em;
+  font: 600 var(--name-size)/1.08 var(--serif);
+  letter-spacing: -0.028em;
   color: var(--ink);
+}
+.masthead a {
   text-decoration: none;
 }
-.wordmark:hover {
+.masthead a:hover {
   text-decoration: underline;
+}
+.intro {
+  display: grid;
+  grid-template-columns: var(--title-column) minmax(0, 1fr);
+  gap: 11px var(--column-gap);
+  align-items: start;
+  padding-block: var(--section-space);
+}
+.intro h1,
+h2 {
+  font: 600 var(--heading-size)/1.08 var(--serif);
+  letter-spacing: -0.021em;
+  text-wrap: balance;
+}
+.intro p {
+  color: var(--body);
+  font: var(--prose);
+  text-wrap: pretty;
+}
+@media (max-width: 860px) {
+  :root {
+    --prose-size: 18px;
+    --label-size: 16px;
+    --heading-size: 25px;
+    --name-size: 34px;
+  }
+  .masthead {
+    font-size: 14px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --section-space: 19px;
+    --name-size: 32px;
+  }
+  .masthead {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 380px) {
+  .masthead {
+    font-size: 13px;
+  }
 }

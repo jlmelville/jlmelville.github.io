@@ -61,10 +61,11 @@ package versions, and R session. Installing a development package from its exact
 a tool that records `RemoteSha` makes that revision available to the generator. The historical run
 details link to the published generator and identify what was recorded at the time.
 
-Edit the LEOPOLD interface directly in `docs/leopold.html`. The generator replaces only the
-`leopold-data` script contents. After editing and formatting the interface, run
-`zip -qjX docs/leopold.zip docs/leopold.html` to refresh the offline download. The regular checks
-compare the archive contents with the standalone page.
+Edit the LEOPOLD interface directly in `docs/leopold.html` outside the marked `profile.css` block.
+The R generator replaces only the `leopold-data` script contents. After formatting changes to the
+interface, shared stylesheet or font, run `node tools/pack-leopold.js`. It embeds the shared
+styles, font and license and refreshes the offline ZIP without refitting the models. The regular
+checks compare the archive contents with the standalone page.
 
 ## Update the writing archive
 
