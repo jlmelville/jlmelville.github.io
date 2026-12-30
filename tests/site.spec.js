@@ -134,6 +134,7 @@ for (const width of [320, 768, 1280]) {
     for (const [url, ready] of [
       ['/#austen', page.locator('#word-list').getByRole('button').first()],
       ['/writing/', page.getByRole('searchbox')],
+      ['/optimizer-atlas/#problem=meyer&color=objective', page.locator('.summary')],
       ['/bibliography/', page.getByRole('button', { name: /Find a paper/ })]
     ]) {
       await page.goto(url);
@@ -145,21 +146,26 @@ for (const width of [320, 768, 1280]) {
   });
 }
 
-test('site pages and interactive tools pass automated accessibility checks', async ({ page }) => {
-  for (const [url, ready] of [
-    ['/#austen', page.locator('#word-list').getByRole('button').first()],
-    ['/#forces', page.locator('#jump-switch')],
-    ['/writing/', page.getByRole('searchbox')],
-    [
-      '/#density',
-      page.frameLocator('.leopold-explorer').locator('input[type=range][aria-valuetext]')
-    ],
-    ['/bibliography/', page.getByRole('button', { name: /Find a paper/ })],
-    ['/bibliography/?q=isotonic', page.locator('#passages article').getByRole('button').first()]
-  ]) {
+for (const [url, ready] of [
+  ['/#austen', (page) => page.locator('#word-list').getByRole('button').first()],
+  ['/#forces', (page) => page.locator('#jump-switch')],
+  ['/optimizer-atlas/#problem=meyer&color=objective', (page) => page.locator('.summary')],
+  ['/writing/', (page) => page.getByRole('searchbox')],
+  [
+    '/#density',
+    (page) => page.frameLocator('.leopold-explorer').locator('input[type=range][aria-valuetext]')
+  ],
+  ['/bibliography/', (page) => page.getByRole('button', { name: /Find a paper/ })],
+  [
+    '/bibliography/?q=isotonic',
+    (page) => page.locator('#passages article').getByRole('button').first()
+  ]
+]) {
+  test('automated accessibility checks for ' + url, async ({ page }) => {
     await page.goto(url);
-    await expect(ready).toBeVisible();
-    await expect(ready).toBeEnabled();
+    const control = ready(page);
+    await expect(control).toBeVisible();
+    await expect(control).toBeEnabled();
     const audit = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -167,8 +173,8 @@ test('site pages and interactive tools pass automated accessibility checks', asy
       audit.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
       url
     ).toEqual([]);
-  }
-});
+  });
+}
 
 test('Writing opens the archive directly and links back to the homepage picks', async ({
   page

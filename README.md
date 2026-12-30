@@ -26,12 +26,12 @@ use `npx playwright install --with-deps chromium` to include system libraries.
 
 `npm run check` runs four steps. You can repeat any one of them.
 
-| Command                | What it checks                                                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `npm run format:check` | Prettier for the web files and documentation, Ruff for Python and Air for R. Run `npm run format` to apply fixes.        |
-| `npm run lint`         | JavaScript, CSS, HTML and Python. `npm run lint:html` includes the script and styles inside the standalone LEOPOLD page. |
-| `npm run test:catalog` | Paper IDs, rankings, map points, references, reading notes and search coverage.                                          |
-| `npm run test:unit`    | Shared links, search spellings, parser examples, local files, fragment targets and the contents of the ZIP.              |
+| Command                | What it checks                                                                                                    |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `npm run format:check` | Prettier for the web files and documentation, Ruff for Python and Air for R. Run `npm run format` to apply fixes. |
+| `npm run lint`         | JavaScript, CSS, HTML and Python, including embedded scripts and styles in LEOPOLD and the Optimizer Atlas.       |
+| `npm run test:catalog` | Paper IDs, rankings, map points, references, reading notes and search coverage.                                   |
+| `npm run test:unit`    | Shared links, search spellings, parser examples, local files, fragments, the LEOPOLD ZIP and both Atlas outputs.  |
 
 Run `npm run test:browser` separately. Playwright starts a loopback server. To check just the
 published examples against the data, run `npm run test:browser -- tests/experiments.spec.js`.
@@ -52,7 +52,7 @@ then publishes the archive. A failed check leaves the previous deployment live.
 | Force crossover chart and timing curves                     | `Rscript study/crossover.R` writes `study/crossover-data.js` and `images/crossover.svg`.                                                                                             |
 | Detailed force inspector                                    | `Rscript study/forces.R` writes `study/forces-data.js`.                                                                                                                              |
 | Standalone LEOPOLD explorer, ZIP, and density illustrations | `Rscript tools/build-leopold.R` updates the embedded data and exports the assets.                                                                                                    |
-| The Optimizer Atlas and Meyer preview                       | `python3 study/optimizer-atlas/build.py` refits both maps. See the [Atlas guide](study/optimizer-atlas/README.md) for the benchmark and dependencies.                                |
+| The Optimizer Atlas and Meyer preview                       | `python3 study/optimizer-atlas/build.py --repack` refreshes the interface. Omit `--repack` to [refit the maps](study/optimizer-atlas/README.md).                                     |
 | Paper catalog, map, passage index, and checked notes        | See the [bibliography rebuild guide](tools/bibliography/README.md) for source revisions, versions, and the private-cache requirement for full-text indexing.                         |
 | Bibliography sharing image                                  | Export `bibliography/map.svg` with `uv run --with cairosvg cairosvg bibliography/map.svg --output-width 1200 -o images/paper-map.png`. The homepage shares the LEOPOLD illustration. |
 
@@ -67,6 +67,10 @@ The R generator replaces only the `leopold-data` script contents. After formatti
 interface, shared stylesheet or font, run `node tools/pack-leopold.js`. It embeds the shared
 styles, font and license and refreshes the offline ZIP without refitting the models. The regular
 checks compare the archive contents with the standalone page.
+
+Paper neighbors imports `site/map-view.js` and uses `site/map-view.css` directly. The Atlas embeds
+both files so it works offline. Repack the Atlas after editing either file, its
+[template](study/optimizer-atlas/page.html.in), the shared stylesheet or the font.
 
 ## Update the writing archive
 

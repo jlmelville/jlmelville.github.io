@@ -18,11 +18,11 @@ stopifnot(
 
 # Each feature is a settings-by-problems matrix, with a column per test.
 features <- list(
-  log10(runs$f),
-  log10(runs$g),
-  log10(1 + runs$H),
-  log10(1 + runs$Hv),
-  pmin(3, log10(pmax(1, runs$returned_ginf / tolerance)))
+  f = log10(runs$f),
+  g = log10(runs$g),
+  H = log10(1 + runs$H),
+  Hv = log10(1 + runs$Hv),
+  returned_ginf = pmin(3, log10(pmax(1, runs$returned_ginf / tolerance)))
 )
 stopifnot(all(is.finite(unlist(features))))
 center <- function(x) sweep(x, 2, colMeans(x))
@@ -60,7 +60,7 @@ project <- function(x, initial) {
   )
 }
 
-layout <- function(catalog, by_problem = FALSE) {
+profiles <- function(by_problem) {
   # Every problem counts equally in the optimizer map. On the problem
   # map, divide each family's weight equally among its settings.
   w <- if (by_problem) 1 / as.numeric(table(family)[family]) else rep(1, p)
@@ -68,7 +68,21 @@ layout <- function(catalog, by_problem = FALSE) {
     a <- matrix(values, nrow = m, byrow = TRUE)
     sweep(center(if (by_problem) t(a) else a), 2, sqrt(w), "*")
   })
-  x <- do.call(cbind, blocks)
+  x <- do.call(cbind, unname(blocks))
+  # The comparisons use the same weighted coordinates as both fits.
+  view <- if (by_problem) "problem" else "optimizer"
+  write.table(
+    x,
+    file.path(out, paste0(view, "-features.csv")),
+    sep = ",",
+    row.names = FALSE,
+    col.names = rep(names(features), each = length(w))
+  )
+  x
+}
+
+layout <- function(catalog, by_problem = FALSE) {
+  x <- profiles(by_problem)
   eig <- eigen(tcrossprod(x), symmetric = TRUE)
   scores <- sweep(eig$vectors[, 1:2], 2, sqrt(eig$values[1:2]), "*")
   pc <- align(scores, as.matrix(catalog[c("pca_x", "pca_y")]))

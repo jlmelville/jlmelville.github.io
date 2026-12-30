@@ -4,6 +4,10 @@
   "trailingComma": "none",
   "overrides": [
     {
+      "files": ["site/map-view.js", "site/map-view.css"],
+      "options": { "printWidth": 94 }
+    },
+    {
       "files": "*.md",
       "options": {
         "proseWrap": "always",

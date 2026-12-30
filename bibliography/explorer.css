@@ -217,7 +217,9 @@ body:has(dialog[open]) {
   opacity: 0.18;
 }
 .map-controls {
+  container-type: inline-size;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 5px 12px;
@@ -274,6 +276,19 @@ body:has(dialog[open]) {
 .steps {
   flex: none;
 }
+@container (max-width: 660px) {
+  .legend {
+    flex-basis: 100%;
+  }
+  .zoom {
+    margin-left: auto;
+  }
+}
+@container (max-width: 310px) {
+  .map-pan button {
+    width: 25px;
+  }
+}
 .zoom button {
   border: none;
   background: transparent;
@@ -282,6 +297,10 @@ body:has(dialog[open]) {
   height: 35px;
   border-radius: 5px;
   font-size: 20px;
+}
+.zoom #fit-pair {
+  font-size: var(--small);
+  width: auto;
 }
 .zoom #reset-map {
   font:
@@ -597,11 +616,27 @@ body:has(dialog[open]) {
 }
 .list-wrap {
   margin-top: 6px;
+  font-size: var(--small);
 }
-#all-neighbors > summary {
+.list-wrap > details > summary {
   padding: 7px 0;
   color: var(--link);
-  font-size: var(--small);
+}
+#overlap-groups {
+  line-height: 1.45;
+}
+#overlap-groups h3 {
+  font-size: inherit;
+  margin: 10px 0 4px;
+}
+#overlap-groups ul {
+  padding-left: 20px;
+  margin: 0;
+}
+#overlap-groups a {
+  display: block;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
 }
 #neighbor-list {
   list-style: none;
@@ -709,7 +744,7 @@ body:has(dialog[open]) {
   padding-top: 6px;
   color: var(--link);
 }
-dialog {
+#finder {
   width: min(600px, calc(100% - 32px));
   max-height: min(75dvh, 690px);
   margin: min(10vh, 85px) auto auto;
@@ -720,11 +755,11 @@ dialog {
   border-radius: 8px;
   box-shadow: 0 16px 70px #102d283d;
 }
-dialog[open] {
+#finder[open] {
   display: flex;
   flex-direction: column;
 }
-dialog::backdrop {
+#finder::backdrop {
   background: #102d2b63;
 }
 .finder-head {
@@ -883,7 +918,6 @@ dialog::backdrop {
     padding: 2px 13px 10px;
   }
   .map-controls {
-    flex-wrap: wrap;
     padding-inline: 12px;
   }
 }
@@ -911,9 +945,6 @@ dialog::backdrop {
     font-size: 12px;
     flex-wrap: nowrap;
   }
-  .zoom {
-    margin-left: auto;
-  }
   .zoom button {
     height: 37px;
     min-width: 24px;
@@ -936,7 +967,7 @@ dialog::backdrop {
   .map-foot {
     padding-block: 6px;
   }
-  dialog {
+  #finder {
     margin: 12px auto auto;
     width: calc(100% - 20px);
     max-height: calc(100dvh - 24px);
@@ -1090,9 +1121,6 @@ dialog::backdrop {
   }
   .legend .legend-short {
     display: inline;
-  }
-  .map-controls {
-    flex-wrap: nowrap;
   }
 }
 

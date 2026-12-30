@@ -16,14 +16,9 @@ const modes = {
 const papers = new Map();
 const checked = new Map();
 const points = new Map();
-let referenceTitles, referenceFrequency, finder, map, overlay, baseBox;
-let seed,
-  matches,
-  mode,
-  neighbor,
-  linked,
-  mapOrder,
-  zoom = 1;
+const coordinates = [];
+let referenceTitles, referenceFrequency, finder, map, overlay, view;
+let seed, matches, mode, neighbor, linked, mapOrder;
 function showCitation(host, p) {
   // Long collaborations get the same one-line citation until the reader asks for all authors.
   const authors = p.authors.split(', ');
@@ -102,20 +97,56 @@ function svgNode(tag, attrs) {
   return item;
 }
 function rankOnMap(id) {
-  const origin = points.get(id);
+  const origin = coordinates.find((p) => p.id === id);
   if (!origin) return new Map();
-  const d = (p) =>
-    Math.hypot(
-      p.cx.baseVal.value - origin.cx.baseVal.value,
-      p.cy.baseVal.value - origin.cy.baseVal.value
-    );
-  const order = [...points]
-    .filter(([key]) => key !== id)
-    .sort((a, b) => d(a[1]) - d(b[1]) || a[0].localeCompare(b[0]));
-  return new Map(order.map(([key], i) => [key, i + 1]));
+  const d = (p) => Math.hypot(p.x - origin.x, p.y - origin.y);
+  const order = coordinates
+    .filter((p) => p.id !== id)
+    .sort((a, b) => d(a) - d(b) || a.id.localeCompare(b.id));
+  return new Map(order.map((p, i) => [p.id, i + 1]));
+}
+
+function showOverlap() {
+  if (!mapOrder.size) return;
+  const words = matches.words.map((edge) => edge.id);
+  const nearest = [...mapOrder.keys()].slice(0, words.length);
+  const both = words.filter((id) => nearest.includes(id));
+  const details = el('overlap');
+  details.hidden = false;
+  details.querySelector('summary').textContent =
+    both.length +
+    ' of ' +
+    words.length +
+    ' wording neighbors also in the map’s top ' +
+    words.length;
+  const groups = el('overlap-groups');
+  groups.replaceChildren();
+  for (const [label, ids] of [
+    ['In both lists', both],
+    ['Wording only', words.filter((id) => !nearest.includes(id))],
+    ['Map only', nearest.filter((id) => !words.includes(id))]
+  ]) {
+    if (!ids.length) continue;
+    const list = node('ul');
+    for (const id of ids) {
+      const li = node('li');
+      const url = pairURL(location.href, { seed, mode: 'words', neighbor: id }, true);
+      li.append(link(papers.get(id).title, url));
+      list.append(li);
+    }
+    groups.append(node('h3', label), list);
+  }
+}
+
+function pickPaper(id) {
+  if (currentRows().some((edge) => edge.id === id)) selectNeighbor(id);
+  else if (id !== seed.id) startAt(id);
 }
 async function loadMap() {
-  const response = await fetch('map.svg?v=6');
+  const [response, { createPointChooser, createPointView }] = await Promise.all([
+    fetch('map.svg?v=6'),
+    import('../site/map-view.js')
+  ]);
   if (!response.ok) throw Error('Could not load the map');
   const svg = new DOMParser().parseFromString(
     await response.text(),
@@ -123,10 +154,10 @@ async function loadMap() {
   ).documentElement;
   if (svg.localName !== 'svg') throw Error('Invalid map');
   map = document.importNode(svg, true);
-  baseBox = map.getAttribute('viewBox').split(/\s+/).map(Number);
   const sections = new Map();
   for (const dot of map.querySelectorAll('circle[data-key]')) {
     points.set(dot.dataset.key, dot);
+    coordinates.push({ id: dot.dataset.key, x: dot.cx.baseVal.value, y: dot.cy.baseVal.value });
     dot.querySelector('title')?.remove();
     const name = dot.dataset.section;
     if (!sections.has(name)) sections.set(name, []);
@@ -167,30 +198,10 @@ async function loadMap() {
   map.append(overlay);
   map.addEventListener('pointerover', (event) => {
     const dot = event.target.closest('[data-key]');
-    if (dot && papers.has(dot.dataset.key) && event.pointerType !== 'touch')
+    if (dot && papers.has(dot.dataset.key) && event.pointerType !== 'touch' && !event.buttons)
       showTip(dot, papers.get(dot.dataset.key));
   });
   map.addEventListener('pointerout', scheduleDismissal);
-  const wasDragged = enablePanning(map);
-  map.addEventListener('click', (event) => {
-    if (wasDragged()) return;
-    let dot = event.target.closest('[data-key]');
-    if (!dot && event.pointerType === 'touch') {
-      const transform = map.getScreenCTM();
-      const tap = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
-      let nearest = 12 / transform.a;
-      for (const point of points.values()) {
-        const distance = Math.hypot(tap.x - point.cx.baseVal.value, tap.y - point.cy.baseVal.value);
-        if (distance < nearest) {
-          nearest = distance;
-          dot = point;
-        }
-      }
-    }
-    if (!dot || !papers.has(dot.dataset.key)) return;
-    if (currentRows().some((edge) => edge.id === dot.dataset.key)) selectNeighbor(dot.dataset.key);
-    else if (dot.dataset.key !== seed.id) startAt(dot.dataset.key);
-  });
   el('map').replaceChildren(map);
   map.setAttribute('tabindex', '0');
   map.setAttribute('role', 'group');
@@ -199,13 +210,49 @@ async function loadMap() {
     'Paper map. Left and right arrows browse neighbors. Enter starts from the selected neighbor.'
   );
   map.addEventListener('keydown', (event) => {
-    if (!seed) return;
+    if (!seed || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       stepNeighbor(event.key === 'ArrowRight' ? 1 : -1);
     } else if (event.key === 'Enter' && neighbor) {
       event.preventDefault();
       startAt(neighbor);
+    }
+  });
+  const openChooser = createPointChooser({
+    describe(id) {
+      const p = papers.get(id);
+      return { name: p.title, detail: p.cite + ' · ' + p.year };
+    },
+    choose: pickPaper
+  });
+  const maxZoom = 4;
+  view = createPointView(map, {
+    points: coordinates,
+    extent: map.getAttribute('viewBox').split(/\s+/).map(Number),
+    markerRadius: 8,
+    maxZoom,
+    panHost: document.querySelector('.map-pan'),
+    onPick({ ids, target }) {
+      if (!seed) return;
+      hideTip();
+      const direct = target.closest('[data-key]');
+      // A ring is an explicit comparison action, even in a tight cluster.
+      if (direct && (direct.classList.contains('match-marker') || ids.length < 2))
+        pickPaper(direct.dataset.key);
+      else if (ids.length === 1) pickPaper(ids[0]);
+      else if (ids.length > 1) openChooser(ids, ids.length + ' nearby papers');
+    },
+    draw({ box, zoom }) {
+      map.setAttribute('viewBox', box.join(' '));
+      hideTip();
+      el('closer').disabled = zoom >= maxZoom;
+      el('farther').disabled = zoom <= 1;
+      const reset = el('reset-map');
+      reset.disabled = zoom <= 1;
+      reset.textContent = zoom + '×';
+      reset.setAttribute('aria-label', reset.textContent + ' — Reset map view');
+      if (seed) positionLabels();
     }
   });
 }
@@ -257,7 +304,7 @@ function plot(rows) {
     svgNode('circle', { cx, cy, r: 6.6, class: 'seed-marker', 'data-key': seed.id }),
     svgNode('circle', { cx, cy, r: 2, class: 'seed-center' })
   );
-  positionLabels();
+  view.reveal([seed.id, neighbor]);
 }
 function previewPaper(id) {
   if (!overlay) return;
@@ -415,68 +462,6 @@ function positionLabels() {
       : '';
   }
 }
-function setView(left, top, w, h) {
-  const [x, y, width, height] = baseBox;
-  left = Math.max(x, Math.min(left, x + width - w));
-  top = Math.max(y, Math.min(top, y + height - h));
-  map.setAttribute('viewBox', [left, top, w, h].join(' '));
-  positionLabels();
-}
-function enablePanning(svg) {
-  let press,
-    dragged = false;
-  svg.addEventListener('pointerdown', (event) => {
-    dragged = false;
-    if (zoom === 1 || !event.isPrimary || event.button !== 0) return;
-    const box = svg.viewBox.baseVal;
-    press = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      left: box.x,
-      top: box.y,
-      w: box.width,
-      h: box.height,
-      scale: svg.getScreenCTM().a
-    };
-  });
-  svg.addEventListener('pointermove', (event) => {
-    if (!press || press.id !== event.pointerId) return;
-    const dx = event.clientX - press.x,
-      dy = event.clientY - press.y;
-    if (!dragged && Math.hypot(dx, dy) < 5) return;
-    if (!dragged) svg.setPointerCapture(event.pointerId);
-    dragged = true;
-    hideTip();
-    setView(press.left - dx / press.scale, press.top - dy / press.scale, press.w, press.h);
-  });
-  const end = () => {
-    press = undefined;
-  };
-  svg.addEventListener('pointerup', end);
-  svg.addEventListener('pointercancel', end);
-  svg.addEventListener('pointerleave', () => {
-    if (!dragged) end();
-  });
-  return () => dragged;
-}
-function setZoom(value) {
-  if (!map) return;
-  zoom = value;
-  const [, , w, h] = baseBox;
-  const dot = points.get(seed.id);
-  const width = w / zoom,
-    height = h / zoom;
-  setView(dot.cx.baseVal.value - width / 2, dot.cy.baseVal.value - height / 2, width, height);
-  map.classList.toggle('zoomed', zoom > 1);
-  el('closer').disabled = zoom >= 4;
-  el('farther').disabled = zoom <= 1;
-  el('reset-map').disabled = zoom <= 1;
-  el('reset-map').textContent = zoom + '×';
-  el('reset-map').setAttribute('aria-label', zoom + '× — Reset map view');
-  hideTip();
-}
-
 function save(method, clearAnchor = false) {
   const url = pairURL(location.href, { seed, mode, neighbor, linked }, clearAnchor);
   if (url.href !== location.href) history[method](null, '', url);
@@ -498,8 +483,8 @@ function chooseSeed(request) {
   sources.append(link('Annotated bibliography ↗', seed.bibliography));
   for (const source of seed.noteLinks || []) sources.append(link(source.label, source.url));
   note.append(sources);
+  showOverlap();
   renderNeighbors();
-  setZoom(zoom);
 }
 function startAt(id, fromFinder = false) {
   finder.hide();
@@ -775,9 +760,6 @@ async function init() {
   );
   el('map-title').textContent = papers.size + ' papers';
   el('find-shortcut').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
-  new ResizeObserver(() => {
-    if (seed && map) positionLabels();
-  }).observe(el('map'));
   document.fonts.ready.then(() => {
     if (seed && map) positionLabels();
   });
@@ -813,9 +795,13 @@ async function init() {
   placeControls();
   el('previous').onclick = () => stepNeighbor(-1);
   el('next').onclick = () => stepNeighbor(1);
-  el('reset-map').onclick = () => setZoom(1);
-  el('closer').onclick = () => setZoom(Math.min(zoom * 2, 4));
-  el('farther').onclick = () => setZoom(Math.max(zoom / 2, 1));
+  if (view) {
+    el('fit-pair').disabled = false;
+    el('fit-pair').onclick = () => view.fit([seed.id, neighbor]);
+    el('reset-map').onclick = () => view.reset();
+    el('closer').onclick = () => view.zoomBy(2, seed.id);
+    el('farther').onclick = () => view.zoomBy(0.5, seed.id);
+  }
   el('missing-texts').addEventListener('toggle', () => {
     if (el('missing-texts').open) showCoverage();
   });
@@ -830,7 +816,8 @@ async function init() {
       event.key.toLowerCase() === 'k'
     ) {
       event.preventDefault();
-      if (el('finder').open) el('query').select();
+      const search = document.querySelector('dialog[open] input[type="search"]');
+      if (search) search.select();
       else el('open-search').click();
     }
   });

@@ -1,5 +1,6 @@
 """Build the standalone Atlas and the homepage illustration from the benchmark."""
 
+import argparse
 import base64
 import csv
 import json
@@ -8,6 +9,8 @@ import tempfile
 import textwrap
 from pathlib import Path
 from statistics import median
+
+from profiles import add_profiles
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parents[1]
@@ -73,6 +76,7 @@ def maps(directory):
     assert len(runs) == 4982 and data["objective"].count(None) == 6
     for key, expected in [("gradient", 3969), ("objective", 3493)]:
         assert sum(sum(row) for row in data[key] if row) == expected
+    add_profiles(data, runs, directory)
     return data
 
 
@@ -92,6 +96,10 @@ def asset(path):
     return base64.b64encode((SITE / path).read_bytes()).decode("ascii")
 
 
+def inline(path):
+    return textwrap.indent((SITE / path).read_text(encoding="utf-8").rstrip(), "      ")
+
+
 def render(data):
     font = "stix-two-text-latin.woff2"
     license_text = (SITE / "site/STIX-LICENSE.txt").read_text(encoding="utf-8").strip()
@@ -109,6 +117,8 @@ def render(data):
     assert "<" not in payload
     return (
         page.replace("{{profile}}", profile)
+        .replace("{{mapCss}}", inline("site/map-view.css"))
+        .replace("{{mapJs}}", inline("site/map-view.js"))
         .replace("{{icon}}", "data:image/png;base64," + asset("images/favicon.png"))
         .replace("{{atlas}}", payload)
     )
@@ -166,13 +176,39 @@ def miniature(data):
     return "\n".join(svg) + "\n"
 
 
+def saved_data(path):
+    page = path.read_text(encoding="utf-8")
+    _, marker, rest = page.partition('<script id="atlas-data" type="application/json">')
+    if not marker:
+        raise SystemExit(f"Missing atlas-data in {path}")
+    return json.loads(rest.partition("</script>")[0])
+
+
 def main():
-    with tempfile.TemporaryDirectory() as tmp:
-        data = maps(Path(tmp))
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--repack", action="store_true", help="reuse the data in the saved page")
+    mode.add_argument(
+        "--check", action="store_true", help="check both outputs with the saved data"
+    )
+    args = parser.parse_args()
     output = SITE / "optimizer-atlas"
-    output.mkdir(exist_ok=True)
-    (output / "meyer.svg").write_text(miniature(data), encoding="utf-8")
-    (output / "index.html").write_text(render(data), encoding="utf-8")
+    if args.repack or args.check:
+        data = saved_data(output / "index.html")
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            data = maps(Path(tmp))
+        output.mkdir(exist_ok=True)
+    for name, content in (("index.html", render(data)), ("meyer.svg", miniature(data))):
+        path = output / name
+        expected = content.encode("utf-8")
+        if args.check:
+            if path.read_bytes() != expected:
+                raise SystemExit(
+                    f"{name} is stale. Run python3 study/optimizer-atlas/build.py --repack"
+                )
+        else:
+            path.write_bytes(expected)
 
 
 if __name__ == "__main__":

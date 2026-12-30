@@ -3,6 +3,24 @@
 [Open the linked maps](https://jlmelville.github.io/optimizer-atlas/) or open
 [`optimizer-atlas/index.html`](../../optimizer-atlas/index.html) offline.
 
+## Update the interface
+
+Edit [page.html.in](page.html.in) for the Atlas interface. [map-view.js](../../site/map-view.js)
+and [map-view.css](../../site/map-view.css) also serve Paper neighbors. The Atlas embeds both
+files, the site stylesheet, font, font license, icon and results. The caption lives in the homepage
+[index.html](../../index.html).
+
+From the repository root, use Python 3.10 or later to refresh the page and Meyer illustration with
+the fitted data already in `optimizer-atlas/index.html`. This works offline without R.
+
+```sh
+python3 study/optimizer-atlas/build.py --repack
+```
+
+`npm run test:unit` runs `python3 study/optimizer-atlas/build.py --check` to compare both outputs
+byte for byte against a fresh rendering of the embedded data. After changing the benchmark inputs,
+scoring rules, neighbor calculations or projections, run the full rebuild below.
+
 ## Rebuild the maps
 
 From the website repository root, use Python 3.10 or later (standard library), R and the R package
@@ -17,8 +35,6 @@ git diff --exit-code -- optimizer-atlas/
 The first command refits PCA and UMAP for both maps, scores the runs, and writes the standalone
 page and the homepage illustration, `optimizer-atlas/meyer.svg`. The second checks for differences
 from the committed files. Different numerical libraries can change coordinates, especially UMAP.
-Edit [page.html.in](page.html.in) for the interface. The build embeds the site stylesheet, font,
-font license, icon and results. The caption lives in the homepage [index.html](../../index.html).
 
 ## What the dots measure
 
@@ -40,6 +56,13 @@ The fifth number counts orders of magnitude above the gradient tolerance,
 `log10(returned_ginf / 1e-6)` clipped to [0, 3], with zero for any success. The optimizer map
 weights problems equally. The problem map gives each family in [settings.R](settings.R) equal total
 weight, split among its settings. Both maps use centered columns.
+
+[profiles.py](profiles.py) finds the closest neighbors by Euclidean distance in those weighted
+measurements and in each projection. It keeps exact ties. A neighbor's rank is one plus the number
+of points closer to the selected point in the measurements. For a pair with nonzero distance, the
+example shows the original values for one measurement that contributes the most to their squared
+distance after transformation and weighting. Two settings can agree on all five measurements across
+the entire benchmark and still take different numbers of iterations.
 
 [optimizers.csv](optimizers.csv) and [problems.csv](problems.csv) give the point order, labels and
 coordinates of an earlier layout. PCA uses those coordinates only for orientation and scale. UMAP

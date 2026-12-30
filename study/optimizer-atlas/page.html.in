@@ -16,6 +16,7 @@
     <title>The Optimizer Atlas · James Melville</title>
     <style>
 {{profile}}
+{{mapCss}}
 
       html {
         scrollbar-gutter: stable;
@@ -70,7 +71,12 @@
       .version {
         justify-content: space-between;
       }
+      .row {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
       .row h2 {
+        margin-right: auto;
         font: 600 19px/1.25 var(--sans);
         letter-spacing: -0.012em;
       }
@@ -157,7 +163,7 @@
         user-select: none;
         -webkit-user-select: none;
       }
-      .plot.enlarged {
+      .plot.zoomed {
         cursor: grab;
         touch-action: none;
       }
@@ -275,7 +281,6 @@
         overscroll-behavior: contain;
       }
       #tip {
-        pointer-events: none;
         width: min(282px, calc(100vw - 24px));
       }
       .card b {
@@ -329,16 +334,32 @@
         font-size: 24px;
         width: 34px;
       }
-      .choices {
-        display: grid;
-        margin-top: 12px;
+      .cursor {
+        stroke: var(--teal);
+        stroke-width: 2px;
+        fill: none;
+        pointer-events: none;
       }
-      .choices button {
-        border: 0;
-        border-top: 1px solid var(--line);
-        border-radius: 0;
-        text-align: left;
-        padding: 9px 5px;
+      .find {
+        color: var(--teal);
+        padding: 4px 9px;
+        min-height: 34px;
+        font-size: 14px;
+      }
+      .charts .map-pan {
+        margin: 6px 0;
+        justify-content: center;
+      }
+      #comparison .copy {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 380px) {
+        .find {
+          padding-inline: 6px;
+        }
+        .row h2 {
+          font-size: 17px;
+        }
       }
 
       @media (max-width: 1050px) {
@@ -414,6 +435,12 @@
         }
       }
       @media (max-width: 355px) {
+        .zoom button {
+          width: 33px;
+        }
+        .zoom button:last-child {
+          width: 51px;
+        }
         .plot {
           aspect-ratio: 1.03;
         }
@@ -511,12 +538,6 @@
         stroke-width: 2.6;
         pointer-events: none;
       }
-      .choices .outcome {
-        font-size: 12px;
-        float: right;
-        margin: 2px 0 0 8px;
-      }
-
       .card .score.hit {
         color: var(--orange);
       }
@@ -563,7 +584,7 @@
       <a class="wordmark" href="https://jlmelville.github.io/">James Melville</a>
       <a href="https://jlmelville.github.io/#more-experiments">← Experiments</a>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <header class="intro">
         <h1>The Optimizer Atlas</h1>
         <p>
@@ -601,7 +622,14 @@
         <section aria-labelledby="op">
           <div class="row">
             <h2 id="op">Optimizers</h2>
-            <div class="zoom"></div>
+            <button type="button" class="find" aria-label="Find an optimizer setting">Find</button>
+            <div class="zoom">
+              <button type="button" aria-label="Zoom out of optimizer map" title="Zoom out">
+                −
+              </button>
+              <button type="button" aria-label="Zoom in on optimizer map" title="Zoom in">+</button>
+              <button type="button" title="Reset zoom">100%</button>
+            </div>
           </div>
           <div class="caption" id="oi"></div>
           <!-- [html-validate-disable-next prefer-native-element -- The options are selectable points on a zoomable SVG map.] -->
@@ -613,12 +641,18 @@
             aria-describedby="oi guide"
             tabindex="0"
           ></div>
+          <div class="map-pan" role="group" aria-label="Pan optimizer map" hidden></div>
           <div id="symbols" role="group" aria-label="Highlight an optimizer family"></div>
         </section>
         <section aria-labelledby="pr">
           <div class="row">
             <h2 id="pr">Problems</h2>
-            <div class="zoom"></div>
+            <button type="button" class="find" aria-label="Find a problem">Find</button>
+            <div class="zoom">
+              <button type="button" aria-label="Zoom out of problem map" title="Zoom out">−</button>
+              <button type="button" aria-label="Zoom in on problem map" title="Zoom in">+</button>
+              <button type="button" title="Reset zoom">100%</button>
+            </div>
           </div>
           <div class="caption" id="pi"></div>
           <!-- [html-validate-disable-next prefer-native-element -- The options are selectable points on a zoomable SVG map.] -->
@@ -630,6 +664,7 @@
             aria-describedby="pi guide"
             tabindex="0"
           ></div>
+          <div class="map-pan" role="group" aria-label="Pan problem map" hidden></div>
           <p id="missing" hidden>
             <svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true">
               <path
@@ -644,14 +679,18 @@
         </section>
       </div>
       <p class="help">
-        Hover for a name. Scroll or pinch to zoom, then drag to move. Select a point for details and
-        R code.
+        Hover for a name or use Find. Scroll or pinch to zoom, then drag or use the pan buttons.
+        Select a point for details and R code.
       </p>
-      <span class="sr-only" id="guide"
-        >Use arrow keys to browse points and Enter to highlight successes on the other map. Escape
-        closes details or clears the selection. Press plus or minus to zoom and Home to reset the
-        view.</span
-      >
+      <span class="sr-only" id="guide">
+        Type a name or use the arrow keys, Home and End to browse points. Press Enter to highlight
+        successes on the other map. Escape dismisses a preview or clears the selection. Press plus
+        or minus to zoom and 0 to reset the view.
+      </span>
+      <details id="comparison" hidden>
+        <summary>Why are these close?</summary>
+        <div class="copy"></div>
+      </details>
       <details>
         <summary>Success criteria</summary>
         <div class="copy">
@@ -709,8 +748,21 @@
     <script id="atlas-data" type="application/json">
 {{atlas}}
 </script>
-    <script>
-      'use strict';
+    <script type="module">
+{{mapJs}}
+
+      function svgNode(tag, attrs = {}) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+        return node;
+      }
+      function textNode(tag, text, style = '') {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        node.className = style;
+        return node;
+      }
+
       const input = JSON.parse(document.getElementById('atlas-data').textContent);
       const $ = (s) => document.querySelector(s),
         $$ = (s) => [...document.querySelectorAll(s)];
@@ -822,10 +874,22 @@
         card.style.top = clamp(cardTop, 8, innerHeight - h - 8) + 'px';
       }
       const isOpen = () => detail.matches(':popover-open');
+      let timer;
+      function scheduleDismissal() {
+        if (tip.hidden || timer) return;
+        timer = setTimeout(clearTip, 200);
+      }
+      tip.onpointerenter = () => {
+        clearTimeout(timer);
+        timer = undefined;
+      };
+      tip.onpointerleave = scheduleDismissal;
       function clearTip() {
+        clearTimeout(timer);
+        timer = undefined;
         tip.hidden = true;
         if (current) {
-          current.ring.setAttribute('visibility', 'hidden');
+          current.setAttribute('visibility', 'hidden');
           current = null;
         }
       }
@@ -836,11 +900,11 @@
       detail.addEventListener('beforetoggle', (e) => {
         if (e.newState === 'closed') clearTip();
       });
-      function annotate(points, w, h, op, z) {
-        if (z === 1) return '';
-        const output = [],
-          placed = [];
-        const ctx = document.createElement('canvas').getContext('2d');
+      const ctx = document.createElement('canvas').getContext('2d');
+      function annotate(labels, points, w, h, op, z) {
+        labels.replaceChildren();
+        if (z === 1) return;
+        const placed = [];
         const visible = points.filter(
           (p) => p.x >= -7 && p.y >= -7 && p.x < w + 7 && p.y < h + 7 && !p.dim
         );
@@ -867,342 +931,295 @@
               y = p.y + dy;
             if (!free(x, y, r)) continue;
             if (dy)
-              output.push(
-                '<path class="leader" d="M' +
-                  p.x +
-                  ' ' +
-                  (p.y + Math.sign(dy) * 7) +
-                  ' V' +
-                  (y - Math.sign(dy) * 8) +
-                  '"/>'
+              labels.append(
+                svgNode('path', {
+                  class: 'leader',
+                  d: `M${p.x} ${p.y + Math.sign(dy) * 7} V${y - Math.sign(dy) * 8}`
+                })
               );
-            output.push(
-              '<text class="label" data-index="' +
-                p.i +
-                '" text-anchor="middle" x="' +
-                x +
-                '" y="' +
-                (y + 4) +
-                '">' +
-                words +
-                '</text>'
-            );
+            const label = svgNode('text', {
+              class: 'label',
+              'data-index': p.i,
+              'text-anchor': 'middle',
+              x,
+              y: y + 4
+            });
+            label.textContent = words;
+            labels.append(label);
             placed.push({ x, y, r });
             break;
           }
         }
-        return '<g aria-hidden="true">' + output.join('') + '</g>';
       }
       function chart(host) {
         const id = host.id,
           op = id === 'optimizer',
           list = input[id];
-        const zoomBar = host.parentNode.querySelector('.zoom');
-        const caption = id + ' map';
-        zoomBar.innerHTML =
-          '<button type="button" aria-label="Zoom out of ' +
-          caption +
-          '" title="Zoom out">−</button><button type="button" aria-label="Zoom in on ' +
-          caption +
-          '" title="Zoom in">+</button><button type="button" aria-label="Reset ' +
-          caption +
-          '" title="Reset zoom">100%</button>';
-        const [minus, plus, reset] = zoomBar.children;
-        const step = 1.15;
+        const section = host.closest('section');
+        const [minus, plus, reset] = section.querySelectorAll('.zoom button');
+        const find = section.querySelector('.find');
+        const step = 1.15,
+          maxZoom = 64;
         let anchor = null,
-          chosen = null;
-        let z = 1,
-          dx = 0,
-          dy = 0,
-          w,
-          h,
-          points = [],
+          chosen = null,
           index = 0,
-          drag,
-          gesture,
-          pending;
-        const map = {};
-        function draw() {
-          clearTip();
-          w = host.clientWidth;
-          h = host.clientHeight;
-          const xs = list.map((m) => m[layout][0]),
-            ys = list.map((m) => m[layout][1]);
-          const mx = Math.min(...xs),
-            my = Math.min(...ys),
-            sx = Math.max(...xs) - mx,
-            sy = Math.max(...ys) - my;
-          const unit = Math.min((w - 40) / sx, (h - 48) / sy);
-          // Edge groups can be brought to the middle. Return to the full view at 1×.
-          const limit = unit * Math.min(z / 2, z - 1);
-          dx = clamp(dx, -limit * sx, limit * sx);
-          dy = clamp(dy, -limit * sy, limit * sy);
+          width,
+          height,
+          lastKey = 0,
+          prefix = '';
+        // Keep listbox options in data order, independent of the visible stacking order.
+        const options = document.createElement('div');
+        options.className = 'sr-only';
+        const svg = svgNode('svg', { 'aria-hidden': true });
+        const labels = svgNode('g'),
+          marks = svgNode('g');
+        const selectedRing = svgNode('circle', { class: 'selectedRing', r: 10 });
+        const cursor = svgNode('circle', { class: 'cursor', r: 12 });
+        const ring = svgNode('circle', { class: 'cursor', r: 12, visibility: 'hidden' });
+        svg.append(labels, marks, selectedRing, cursor, ring);
+        host.append(options, svg);
+        const points = list.map((m, i) => {
+          const option = document.createElement('div');
+          option.id = id + i;
+          option.setAttribute('role', 'option');
+          options.append(option);
+          const mark = svgNode('path');
+          return { id: m.id, m, i, option, mark };
+        });
+        const byId = new Map(points.map((p) => [p.id, p]));
+        function position(node, p) {
+          node.setAttribute('visibility', p ? 'visible' : 'hidden');
+          if (p) {
+            node.setAttribute('cx', p.x);
+            node.setAttribute('cy', p.y);
+          }
+        }
+        function focusPoint() {
+          position(cursor, host.matches(':focus-visible') ? points[index] : null);
+          host.setAttribute('aria-activedescendant', points[index].option.id);
+        }
+        function draw(frame) {
+          const { zoom, project } = frame;
+          width = frame.width;
+          height = frame.height;
+          for (const p of points) {
+            [p.x, p.y] = project(p.coord);
+            p.mark.setAttribute('transform', `translate(${p.x} ${p.y})`);
+          }
+          annotate(labels, points, width, height, op, zoom);
+          position(selectedRing, pick?.id === id ? points[pick.i] : null);
+          focusPoint();
+          reset.textContent = Math.round(zoom * 100) + '%';
+          reset.setAttribute('aria-label', 'Reset ' + id + ' map, zoom ' + reset.textContent);
+          minus.disabled = reset.disabled = zoom === 1;
+          plus.disabled = zoom >= maxZoom;
+        }
+        function coordinates() {
+          return points.map((p) => {
+            const [x, y] = p.m[layout];
+            p.coord = { id: p.id, x, y: -y };
+            return p.coord;
+          });
+        }
+        function stylePoints() {
           const focus = op && (peek || highlight);
-          const selected = pick?.id === id ? pick.i : -1;
-          points = list.map((m, i) => ({
-            m,
-            i,
-            x: w / 2 + dx + (xs[i] - mx - sx / 2) * unit * z,
-            y: h / 2 + dy - (ys[i] - my - sy / 2) * unit * z,
-            state: pair(id, i),
-            dim: !!focus && focus !== m.family && i !== selected
-          }));
-          const labels = annotate(points, w, h, op, z);
-          // Keep successes above hollow misses in dense regions.
-          const order = (p) =>
-            p.i === selected ? 4 : p.dim ? 0 : p.state === 'hit' ? 3 : p.state === 'na' ? 2 : 1;
-          const dots = [...points]
-            .sort((a, b) => order(a) - order(b))
-            .map(({ m, x, y, i, dim, state }) => {
-              const na = m[score] === null,
-                color = na
-                  ? '#fff'
-                  : fill(m[score] / (score === 'gradient' ? m.total : m.eligible));
-              const path = na ? unscored : op ? shapes[m.family] : circle;
-              const label =
-                nameOf(m) + ', ' + desc(m) + '. ' + (state ? outcomeText(state) : result(m));
-              const style = ['point', dim ? 'dim' : '', na ? 'missing' : '', state]
+          for (const p of points) {
+            const { m, i, option, mark } = p;
+            const selected = pick?.id === id && pick.i === i;
+            const state = pair(id, i),
+              missing = m[score] === null;
+            p.state = state;
+            p.dim = !!focus && focus !== m.family && !selected;
+            p.outcome = state ? outcomeText(state) : result(m);
+            option.setAttribute('aria-selected', String(selected));
+            option.setAttribute('aria-label', nameOf(m) + ', ' + desc(m) + '. ' + p.outcome);
+            const color = missing
+              ? '#fff'
+              : fill(m[score] / (score === 'gradient' ? m.total : m.eligible));
+            mark.setAttribute('fill', color);
+            mark.setAttribute('d', missing ? unscored : op ? shapes[m.family] : circle);
+            mark.setAttribute(
+              'class',
+              ['point', p.dim ? 'dim' : '', missing ? 'missing' : '', state]
                 .filter(Boolean)
-                .join(' ');
-              return (
-                '<path role="option" aria-selected="' +
-                (i === selected) +
-                '" aria-label="' +
-                label +
-                '" id="' +
-                id +
-                i +
-                '" class="' +
-                style +
-                '" fill="' +
-                color +
-                '" transform="translate(' +
-                x +
-                ' ' +
-                y +
-                ')" d="' +
-                path +
-                '"/>'
-              );
-            });
-          const p = points[selected];
-          const ring = p
-            ? '<circle class="selectedRing" aria-hidden="true" r="10" cx="' +
-              p.x +
-              '" cy="' +
-              p.y +
-              '"/>'
-            : '';
-          host.innerHTML =
-            '<svg role="presentation" width="' +
-            w +
-            '" height="' +
-            h +
-            '">' +
-            labels +
-            dots.join('') +
-            ring +
-            '<circle class="cursor" aria-hidden="true" r="12" stroke="#175b61" stroke-width="1.8" fill="none" visibility="hidden" pointer-events="none"/></svg>';
-          map.ring = host.querySelector('.cursor');
-          host.removeAttribute('aria-activedescendant');
-          host.classList.toggle('enlarged', z > 1);
-          reset.textContent = Math.round(z * 100) + '%';
-          reset.setAttribute('aria-label', 'Reset ' + caption + ', zoom ' + reset.textContent);
-          reset.title = 'Reset zoom to 100%';
-          minus.disabled = reset.disabled = z === 1;
-          plus.disabled = z >= 64;
-        }
-        function zoom(value, x = w / 2, y = h / 2, px = x, py = y) {
-          closeAll();
-          anchor = chosen = null;
-          const next = value < 1.000001 ? 1 : Math.min(value, 64);
-          dx = x - w / 2 - ((px - w / 2 - dx) * next) / z;
-          dy = y - h / 2 - ((py - h / 2 - dy) * next) / z;
-          z = next;
-          draw();
-        }
-        function stepZoom(factor) {
-          if (chosen !== null) {
-            anchor = chosen;
-            chosen = null;
-          } else if (z === 1) {
-            const live = points.filter((p) => !p.dim);
-            const density = (p) => live.filter((q) => Math.hypot(p.x - q.x, p.y - q.y) < 28).length;
-            anchor = live.sort((a, b) => density(b) - density(a))[0].i;
+                .join(' ')
+            );
+            p.order = selected ? 4 : p.dim ? 0 : state === 'hit' ? 3 : state === 'na' ? 2 : 1;
           }
-          // Ease the busy region toward the middle, keeping each +/- step reversible.
-          // After a drag, pinch or wheel move, keep the reader's own center instead.
-          if (anchor === null) return zoom(z * factor);
-          const p = points[anchor],
-            k = clamp(z * factor, 1, 64) / z;
-          zoom(z * k, w / 2 + (p.x - w / 2) / k, h / 2 + (p.y - h / 2) / k, p.x, p.y);
-          anchor = p.i;
-        }
-        minus.onclick = () => stepZoom(1 / step);
-        plus.onclick = () => stepZoom(step);
-        reset.onclick = () => zoom(1);
-        function mark(p) {
-          clearTip();
-          current = map;
-          map.ring.setAttribute('cx', p.x);
-          map.ring.setAttribute('cy', p.y);
-          map.ring.setAttribute('visibility', 'visible');
-        }
-        function nearby(x, y, r = 10) {
-          // Pointer capture routes releases to the plot even when the tap was on a label.
-          if (z > 1) {
-            const b = host.getBoundingClientRect();
-            const text = document.elementFromPoint(x + b.left, y + b.top);
-            if (text?.matches('.label') && host.contains(text))
-              return [points[Number(text.dataset.index)]];
-          }
-          const d = (p) => Math.hypot(p.x - x, p.y - y);
-          const nearbyPoints = points.filter((p) => d(p) <= r);
-          return nearbyPoints.sort(
-            (a, b) =>
-              d(a) - d(b) ||
-              Number(a.dim) - Number(b.dim) ||
-              Number(b.state === 'hit') - Number(a.state === 'hit') ||
-              b.i - a.i
+          // Keep successes visible above misses in dense regions.
+          marks.replaceChildren(
+            ...[...points].sort((a, b) => a.order - b.order).map((p) => p.mark)
           );
         }
-        function hover(p, n = 1) {
+        function preview(p, n = 1) {
           if (isOpen()) return;
-          if (!p) return clearTip();
-          mark(p);
-          const m = p.m;
-          tip.innerHTML =
-            '<b>' +
-            nameOf(m) +
-            '</b><p>' +
-            desc(m) +
-            '</p><p class="score ' +
-            p.state +
-            '">' +
-            (p.state ? outcomeText(p.state) : result(m)) +
-            '</p>' +
-            (n > 1 ? '<small>Select to see all ' + n + ' nearby</small>' : '');
+          clearTip();
+          current = ring;
+          position(ring, p);
+          tip.replaceChildren(
+            textNode('b', nameOf(p.m)),
+            textNode('p', desc(p.m)),
+            textNode('p', p.outcome, 'score ' + p.state)
+          );
+          if (n > 1) tip.append(textNode('small', 'Select to see all ' + n + ' nearby'));
           tip.hidden = false;
           locate(tip, host, p);
         }
-        function present(p, body) {
-          mark(p);
-          content.innerHTML = body;
-          if (!isOpen()) detail.showPopover();
-          detail.scrollTop = 0;
-          (content.querySelector('button') || $('.close')).focus({ preventScroll: true });
-          locate(detail, host, p);
-        }
-        function inspect(p) {
-          index = chosen = p.i;
-          const m = p.m;
+        function inspect(i) {
+          const p = points[i],
+            m = p.m;
+          index = chosen = i;
           const compare = op
             ? score === 'gradient'
-              ? 'On the 41 problems with a reference, this setting met the gradient target on ' +
-                m.matched +
-                ' and the objective target on ' +
-                m.objective +
-                '.'
-              : 'Gradient success on ' +
-                m.matched +
-                ' of the same 41 problems (' +
-                m.gradient +
-                ' of all 47).'
+              ? `On the 41 problems with a reference, this setting met the gradient target on ${m.matched} and the objective target on ${m.objective}.`
+              : `Gradient success on ${m.matched} of the same 41 problems (${m.gradient} of all 47).`
             : result(m, score === 'gradient' ? 'objective' : 'gradient');
-          const work =
-            'Median gradient calls per run · ' +
-            m.calls.toLocaleString('en-US') +
-            (m.hv
-              ? '<br>Median Hessian–vector products · ' + m.hv
-              : m.h
-                ? '<br>Median Hessian calls · ' + m.h
-                : '');
-          present(
-            p,
-            '<b id="title">' +
-              nameOf(m) +
-              '</b><p>' +
-              desc(m) +
-              '</p><p class="score">' +
-              result(m) +
-              '</p><p>' +
-              compare +
-              '</p><p>' +
-              work +
-              '</p><div class="codeTitle">' +
-              (op ? 'mize arguments' : 'Problem in R') +
-              '</div><pre id="code">' +
-              (op ? m.code.replaceAll(', ', ',\n     ') : m.code.replace('(', '(\n  ')) +
-              '</pre>'
+          const title = textNode('b', nameOf(m));
+          title.id = 'title';
+          const work = textNode(
+            'p',
+            'Median gradient calls per run · ' + m.calls.toLocaleString('en-US')
           );
+          if (m.hv || m.h)
+            work.append(
+              document.createElement('br'),
+              m.hv ? 'Median Hessian–vector products · ' + m.hv : 'Median Hessian calls · ' + m.h
+            );
+          const code = textNode(
+            'pre',
+            op ? m.code.replaceAll(', ', ',\n     ') : m.code.replace('(', '(\n  ')
+          );
+          code.id = 'code';
+          content.replaceChildren(
+            title,
+            textNode('p', desc(m)),
+            textNode('p', result(m), 'score'),
+            textNode('p', compare),
+            work,
+            textNode('div', op ? 'mize arguments' : 'Problem in R', 'codeTitle'),
+            code
+          );
+          clearTip();
+          view.reveal([p.id]);
+          current = ring;
+          position(ring, p);
+          detail.showPopover();
+          detail.scrollTop = 0;
+          $('.close').focus({ preventScroll: true });
+          locate(detail, host, p);
         }
         function activate(p) {
           index = chosen = p.i;
           select(id, p.i);
         }
-        function choose(a) {
-          if (!a.length) return select();
-          if (a.length === 1) return activate(a[0]);
-          const names = a.map((p) => {
-            const status = p.state
-              ? '<span class="outcome ' +
-                p.state +
-                '">' +
-                { hit: 'Met', miss: 'Missed', na: 'Unscored' }[p.state] +
-                '</span>'
-              : '';
-            return (
-              '<button type="button" title="' +
-              desc(p.m) +
-              '" data-id="' +
-              p.i +
-              '">' +
-              status +
-              nameOf(p.m) +
-              '</button>'
-            );
-          });
-          present(
-            a[0],
-            '<b id="title">' +
-              a.length +
-              ' nearby ' +
-              (op ? 'settings' : 'problems') +
-              '</b><div class="choices">' +
-              names.join('') +
-              '</div>'
-          );
-          content
-            .querySelectorAll('button')
-            .forEach((button, i) => (button.onclick = () => activate(a[i])));
+        const openChooser = createPointChooser({
+          describe(key) {
+            const p = byId.get(key);
+            return { name: nameOf(p.m), detail: p.outcome + ' · ' + desc(p.m) };
+          },
+          choose(key) {
+            const p = byId.get(key);
+            index = p.i;
+            host.focus({ preventScroll: true });
+            view.reveal([key]);
+            host.scrollIntoView({ block: 'nearest' });
+            if (pick?.id !== id || pick.i !== index) activate(p);
+          }
+        });
+        find.onclick = () => {
+          closeAll();
+          openChooser([...byId.keys()], op ? 'Find an optimizer setting' : 'Find a problem');
+        };
+        function hits({ ids, target }) {
+          if (target?.matches('.label')) return [points[Number(target.dataset.index)]];
+          return ids.map((key) => byId.get(key));
         }
+        function onHover(hit) {
+          const a = hits(hit);
+          host.style.cursor = a.length ? 'pointer' : '';
+          if (a.length) preview(a[0], a.length);
+          else scheduleDismissal();
+        }
+        function onPick(hit) {
+          closeAll();
+          const a = hits(hit);
+          if (!a.length) select();
+          else if (a.length === 1) activate(a[0]);
+          else
+            openChooser(
+              a.map((p) => p.id),
+              a.length + ' nearby ' + (op ? 'settings' : 'problems')
+            );
+        }
+        function manualView() {
+          closeAll();
+          anchor = chosen = null;
+        }
+        if (pick?.id === id) index = chosen = pick.i;
+        stylePoints();
+        const view = createPointView(host, {
+          points: coordinates(),
+          maxZoom,
+          panHost: section.querySelector('.map-pan'),
+          gestureStep: step,
+          draw,
+          onHover,
+          onPick,
+          onPan: manualView
+        });
+        function stepZoom(factor) {
+          closeAll();
+          if (chosen !== null) {
+            anchor = chosen;
+            chosen = null;
+          } else if (view.zoom === 1) {
+            const live = points.filter((p) => !p.dim);
+            const density = (p) => live.filter((q) => Math.hypot(p.x - q.x, p.y - q.y) < 28).length;
+            anchor = live.sort((a, b) => density(b) - density(a))[0].i;
+          }
+          if (anchor === null) return view.zoomBy(factor);
+          // Ease the selected or crowded area toward the center on successive steps.
+          const p = points[anchor],
+            k = clamp(view.zoom * factor, 1, maxZoom) / view.zoom;
+          view.zoomAt(
+            k,
+            [p.x, p.y],
+            [width / 2 + (p.x - width / 2) / k, height / 2 + (p.y - height / 2) / k]
+          );
+        }
+        minus.onclick = () => stepZoom(1 / step);
+        plus.onclick = () => stepZoom(step);
+        reset.onclick = () => {
+          manualView();
+          view.reset();
+        };
         function browse(i) {
           index = (i + list.length) % list.length;
-          let p = points[index];
-          if (z > 1 && (p.x < 12 || p.x > w - 12 || p.y < 12 || p.y > h - 12)) {
-            dx += w / 2 - p.x;
-            dy += h / 2 - p.y;
-            draw();
-            p = points[index];
-          }
-          host.setAttribute('aria-activedescendant', id + index);
-          hover(p);
+          const p = points[index];
+          if (view.zoom > 1 && (p.x < 12 || p.x > width - 12 || p.y < 12 || p.y > height - 12))
+            view.reveal([p.id]);
+          focusPoint();
+          preview(p);
         }
         host.onkeydown = (e) => {
           if (e.altKey || e.metaKey || e.ctrlKey) return;
-          if (e.key === 'Escape') return closeAll();
-          if (e.key === 'Enter') {
+          const key = e.key;
+          if (key === 'Enter' || key === ' ') activate(points[index]);
+          else if (key.startsWith('Arrow'))
+            browse(index + (['ArrowDown', 'ArrowRight'].includes(key) ? 1 : -1));
+          else if (key === 'Home' || key === 'End') browse(key === 'Home' ? 0 : list.length - 1);
+          else if (['=', '+', '-', '0'].includes(key)) {
+            manualView();
+            if (key === '0') view.reset();
+            else view.zoomAt(key === '-' ? 1 / step : step, [points[index].x, points[index].y]);
             browse(index);
-            activate(points[index]);
-          } else if (e.key.startsWith('Arrow'))
-            browse(index + (['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1));
-          else if (['=', '+', '-', 'Home', '0'].includes(e.key)) {
-            zoom(
-              e.key === '-' ? z / step : ['Home', '0'].includes(e.key) ? 1 : z * step,
-              points[index].x,
-              points[index].y
+          } else if (key.length === 1) {
+            prefix = (e.timeStamp - lastKey < 750 ? prefix : '') + key.toLowerCase();
+            lastKey = e.timeStamp;
+            const match = points.find((p) =>
+              [p.id, nameOf(p.m)].some((s) => s.toLowerCase().startsWith(prefix))
             );
-            browse(index);
+            if (match) browse(match.i);
           } else return;
           e.preventDefault();
         };
@@ -1210,134 +1227,28 @@
           if (host.matches(':focus-visible') && !isOpen()) browse(index);
         };
         host.onblur = () => {
+          position(cursor, null);
           if (!isOpen()) clearTip();
         };
-        const local = (e) => {
-          const b = host.getBoundingClientRect();
-          return [e.clientX - b.left, e.clientY - b.top];
-        };
-        host.onpointerdown = (e) => {
-          if (e.button !== 0 || !e.isPrimary || gesture) return;
-          pending = null;
-          drag = { x: e.clientX, y: e.clientY, dx, dy, moved: false };
-          host.setPointerCapture(e.pointerId);
-        };
-        host.onpointermove = (e) => {
-          if (gesture || isOpen()) return;
-          if (drag) {
-            const x = e.clientX - drag.x,
-              y = e.clientY - drag.y;
-            if (Math.hypot(x, y) > 4) drag.moved = true;
-            if (drag.moved && z > 1) {
-              anchor = chosen = null;
-              dx = drag.dx + x;
-              dy = drag.dy + y;
-              host.classList.add('dragging');
-              draw();
-            }
-          } else if (e.pointerType !== 'touch') {
-            const a = nearby(...local(e));
-            host.style.cursor = a.length ? 'pointer' : '';
-            hover(a[0], a.length);
-          }
-        };
-        host.onpointerup = (e) => {
-          if (!drag || !e.isPrimary) return;
-          const isTap = !drag.moved && !gesture;
-          drag = null;
-          host.classList.remove('dragging');
-          pending = isTap ? nearby(...local(e), e.pointerType === 'touch' ? 17 : 10) : null;
-        };
-        host.onclick = () => {
-          if (pending) choose(pending);
-          pending = null;
-        };
-        host.onpointercancel = () => {
-          drag = null;
-          host.classList.remove('dragging');
-        };
-        host.onpointerleave = () => {
-          if (!drag && !isOpen()) clearTip();
-        };
-        host.addEventListener(
-          'wheel',
-          (e) => {
-            if (!e.deltaY) return;
-            const [x, y] = local(e);
-            if (z === 1 && e.deltaY > 0 && !e.ctrlKey) return;
-            e.preventDefault();
-            const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? h : 1);
-            const increment = Math.log(step);
-            zoom(
-              z * Math.exp(-clamp(pixels * (e.ctrlKey ? 0.009 : 0.0012), -increment, increment)),
-              x,
-              y
-            );
-          },
-          { passive: false }
-        );
-        function pinch(e) {
-          const [a, b] = Array.from(e.touches).map(local);
-          return {
-            x: (a[0] + b[0]) / 2,
-            y: (a[1] + b[1]) / 2,
-            d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]))
-          };
-        }
-        host.addEventListener(
-          'touchstart',
-          (e) => {
-            if (e.touches.length === 2) {
-              gesture = pinch(e);
-              drag = null;
-              clearTip();
-            }
-          },
-          { passive: true }
-        );
-        host.addEventListener(
-          'touchmove',
-          (e) => {
-            if (gesture && e.touches.length === 2) {
-              if (e.cancelable) e.preventDefault();
-              const p = pinch(e);
-              zoom((z * p.d) / gesture.d, p.x, p.y, gesture.x, gesture.y);
-              gesture = p;
-            }
-          },
-          { passive: false }
-        );
-        host.ontouchend = host.ontouchcancel = () => {
-          gesture = null;
-        };
-        new ResizeObserver(() => {
-          if (layout && (w !== host.clientWidth || h !== host.clientHeight)) {
-            closeAll();
-            draw();
-          }
-        }).observe(host);
-        return {
-          draw,
-          details: (i) => inspect(points[i]),
-          sync: () => {
+        function updateMap(refit, changed) {
+          stylePoints();
+          if (refit || changed) {
             chosen = pick?.id === id ? pick.i : null;
             if (chosen !== null) index = chosen;
-          },
-          fit: () => {
-            z = 1;
-            dx = dy = 0;
-            chosen = anchor = null;
-            draw();
           }
-        };
+          if (refit) {
+            anchor = null;
+            view.setLayout(coordinates());
+          } else if (changed && chosen !== null) view.reveal([points[index].id]);
+          else view.redraw();
+        }
+        return { update: updateMap, details: inspect };
       }
-      const left = (charts.optimizer = chart($('#optimizer'))),
-        right = (charts.problem = chart($('#problem')));
       function emphasis() {
         closeAll();
         for (const b of $$('#symbols button'))
           b.setAttribute('aria-pressed', b.textContent === highlight);
-        left.draw();
+        charts.optimizer.update();
       }
       for (const [family, path] of Object.entries(shapes)) {
         const b = document.createElement('button');
@@ -1366,7 +1277,7 @@
         };
         $('#symbols').append(b);
       }
-      function describe() {
+      function renderSummary() {
         const oi = $('#oi'),
           pi = $('#pi');
         $('#missing').hidden = score === 'gradient';
@@ -1402,9 +1313,7 @@
               ? name + ' met the ' + score + ' target on ' + count + ' problems.'
               : count + ' settings met the ' + score + ' target on ' + name + '.';
         source.innerHTML =
-          '<div class="picked"><strong>' +
-          name +
-          '</strong><button type="button" class="more">Details &amp; R</button><button type="button" class="clear">Clear ×</button><button type="button" class="jump">' +
+          '<div class="picked"><strong></strong><button type="button" class="more">Details &amp; R</button><button type="button" class="clear">Clear ×</button><button type="button" class="jump">' +
           (n === null ? 'View' : count) +
           ' ' +
           noun +
@@ -1416,16 +1325,74 @@
             : '<div class="keyline"><span class="outcome hit">Met target</span><span class="outcome miss">Missed</span>' +
               (op && score === 'objective' ? '<span class="outcome na">Unscored</span>' : '') +
               '</div>';
-        target.innerHTML =
-          '<div class="summary"><strong>' + summary + '</strong>' + legend + '</div>';
+        target.innerHTML = '<div class="summary"><strong></strong>' + legend + '</div>';
+        source.querySelector('strong').textContent = name;
+        target.querySelector('strong').textContent = summary;
         $('#announcement').textContent = summary;
         source.querySelector('.more').onclick = () => charts[id].details(i);
         source.querySelector('.clear').onclick = () => {
           select();
           $('#' + id).focus({ preventScroll: true });
         };
-        source.querySelector('.jump').onclick = () =>
-          target.closest('section').scrollIntoView({ block: 'start' });
+        source.querySelector('.jump').onclick = () => {
+          const section = target.closest('section');
+          section.querySelector('.plot').focus({ preventScroll: true });
+          section.scrollIntoView({ block: 'start' });
+        };
+      }
+      function showComparison(selection, projection) {
+        const panel = $('#comparison');
+        panel.hidden = !selection;
+        if (!selection) return;
+        const { id, m } = selection;
+        const op = id === 'optimizer';
+        const other = input[op ? 'problem' : 'optimizer'];
+        const measures = {
+          f: 'Function calls',
+          g: 'Gradient calls',
+          H: 'Hessian calls',
+          Hv: 'Hessian–vector products',
+          returned_ginf: 'The gradient infinity norm'
+        };
+        const copy = panel.querySelector('.copy');
+        const intro =
+          `We compare ${nameOf(m)} across all ${other.length} ` +
+          (op ? 'problems.' : 'settings, giving each optimizer family equal weight.') +
+          ' The ranks use the five measurements in Map construction. Each example shows where the pair differs most after weighting.';
+        copy.replaceChildren(textNode('p', intro, 'example'));
+        const onMap = m.profile.filter((p) => p.maps.includes(projection));
+        for (const peer of m.profile) {
+          const closest = peer.rank === 1;
+          const projected = onMap.includes(peer);
+          if (!closest && !projected) continue;
+          const name = nameOf(input[id][peer.i]);
+          const card = document.createElement('p');
+          const reason = closest
+            ? 'by measurements' + (projected ? ' and on ' + projection : '')
+            : 'on ' + projection;
+          const title = textNode(
+            'strong',
+            name + (projected && onMap.length > 1 ? ' · joint nearest ' : ' · nearest ') + reason
+          );
+          let example =
+            'All five transformed measurements match on every ' + (op ? 'problem.' : 'setting.');
+          if (peer.example) {
+            const [i, field, a, b] = peer.example;
+            const format = (value) =>
+              field === 'returned_ginf' ? value.toExponential(2) : value.toLocaleString('en-US');
+            example =
+              measures[field] +
+              (op ? ' on ' : ' with ') +
+              nameOf(other[i]) +
+              (field === 'returned_ginf' ? ' was ' : ' were ') +
+              `${format(a)} for ${nameOf(m)} and ${format(b)} for ${name}.`;
+          }
+          const evidence =
+            `Rank ${peer.rank} of ${input[id].length - 1} by measurements · distance ${peer.distance.toPrecision(3)}. ` +
+            example;
+          card.append(title, document.createElement('br'), evidence);
+          copy.append(card);
+        }
       }
       function update() {
         const params = new URLSearchParams(location.hash.slice(1)),
@@ -1437,27 +1404,26 @@
         const i = input[id].findIndex((m) => m.id === params.get(id));
         const changed = i !== (pick?.i ?? -1) || (i !== -1 && id !== pick?.id);
         pick = i < 0 ? null : { id, i, m: input[id][i] };
-        if (changed) {
+        if (changed || !before) {
           highlight = peek = '';
           for (const b of $$('#symbols button')) b.setAttribute('aria-pressed', 'false');
         }
-        describe();
+        renderSummary();
+        showComparison(pick, layout);
         for (const b of $$('#colors button'))
           b.setAttribute('aria-pressed', b.dataset.score === score);
         for (const b of $$('#layouts button'))
           b.setAttribute('aria-pressed', b.dataset.map === layout);
-        if (before !== layout) {
-          left.fit();
-          right.fit();
-        } else {
-          left.draw();
-          right.draw();
-        }
-        if (changed || before !== layout) {
-          left.sync();
-          right.sync();
+        for (const host of $$('.plot')) {
+          if (!charts[host.id]) charts[host.id] = chart(host);
+          else charts[host.id].update(before !== layout, changed);
         }
       }
+      $('.skip').onclick = (e) => {
+        e.preventDefault();
+        $('#main').focus({ preventScroll: true });
+        $('#main').scrollIntoView();
+      };
       for (const b of $$('.options button'))
         b.onclick = () => {
           const params = new URLSearchParams();
@@ -1470,13 +1436,12 @@
       window.addEventListener('scroll', closeAll, { passive: true });
       window.addEventListener('resize', closeAll);
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (isOpen() || !pick) closeAll();
+        if (e.key === 'Escape' && !$('dialog[open]')) {
+          if (isOpen() || !tip.hidden || !pick) closeAll();
           else select();
         }
       });
       update();
-      emphasis();
     </script>
   </body>
 </html>

@@ -1,0 +1,80 @@
+.map-pan {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.map-pan button,
+.map-chooser button {
+  background: var(--page);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0;
+  width: 36px;
+  min-height: 36px;
+  font: 18px/1.2 var(--sans);
+}
+.map-chooser {
+  padding: 16px;
+  width: min(34rem, calc(100% - 24px));
+  max-height: 85dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: 0 6px 28px #16253522;
+}
+.map-chooser::backdrop {
+  background: #10202f50;
+}
+.map-chooser header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.map-chooser h2 {
+  font: 600 23px/1.2 var(--serif);
+}
+.map-chooser input {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  font: 16px/1.4 var(--sans);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+.map-chooser p {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.map-results {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(52dvh, 26rem);
+}
+.map-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  font: 550 16px/1.35 var(--sans);
+  outline-offset: -3px;
+}
+.map-results span {
+  display: block;
+  font: 14px/1.4 var(--sans);
+  color: var(--muted);
+}
+.map-chooser button:hover,
+.map-results button:focus-visible,
+.map-pan button:hover {
+  background: var(--wash);
+}
