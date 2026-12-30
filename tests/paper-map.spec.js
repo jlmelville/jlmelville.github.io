@@ -69,7 +69,10 @@ test.describe('on a phone', () => {
   }) => {
     await page.goto('/bibliography/');
     const cluster = page.locator('circle[data-key="belkin2003"]');
-    await cluster.tap();
+    // Either overlapping circle can receive the tap at Belkin's center.
+    await cluster.scrollIntoViewIfNeeded();
+    const dot = await cluster.boundingBox();
+    await page.touchscreen.tap(dot.x + dot.width / 2, dot.y + dot.height / 2);
     const chooser = page.getByRole('dialog', { name: /nearby papers/ });
     const filter = chooser.getByRole('searchbox');
     await expect(filter).toBeFocused();
