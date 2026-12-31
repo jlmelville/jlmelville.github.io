@@ -20,9 +20,13 @@ jobs:
       - run: python -m pip install -r tools/requirements-check.txt
       - run: npm ci
       - run: npm run check
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - id: browser
-        run: npm run test:browser
+        run: |
+          npm run test:browser
+          for browser in firefox webkit; do
+            npm run test:maps -- --browser="$browser"
+          done
       - name: Save failing browser tests and traces
         if: failure() && steps.browser.outcome == 'failure'
         uses: actions/upload-artifact@v7

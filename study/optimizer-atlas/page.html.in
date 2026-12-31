@@ -998,6 +998,7 @@
           position(cursor, host.matches(':focus-visible') ? points[index] : null);
           host.setAttribute('aria-activedescendant', points[index].option.id);
         }
+        /** @param {MapFrame} frame */
         function draw(frame) {
           const { zoom, project } = frame;
           width = frame.width;
@@ -1130,16 +1131,19 @@
           closeAll();
           openChooser([...byId.keys()], op ? 'Find an optimizer setting' : 'Find a problem');
         };
+        /** @param {MapHover} hit */
         function hits({ ids, target }) {
-          if (target?.matches('.label')) return [points[Number(target.dataset.index)]];
+          if (target?.matches('.label')) return [points[Number(target.getAttribute('data-index'))]];
           return ids.map((key) => byId.get(key));
         }
+        /** @param {MapHover} hit */
         function onHover(hit) {
           const a = hits(hit);
           host.style.cursor = a.length ? 'pointer' : '';
           if (a.length) preview(a[0], a.length);
           else scheduleDismissal();
         }
+        /** @param {MapHit} hit */
         function onPick(hit) {
           closeAll();
           const a = hits(hit);

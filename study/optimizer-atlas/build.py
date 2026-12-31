@@ -100,6 +100,14 @@ def inline(path):
     return textwrap.indent((SITE / path).read_text(encoding="utf-8").rstrip(), "      ")
 
 
+def map_script():
+    # Keep the two modules in the same scope without a file: import or a build dependency.
+    imports, _, view = inline("site/map-view.js").partition("\n\n")
+    if "import { createViewport } from './map-geometry.js';" not in imports:
+        raise ValueError("Expected the geometry import at the start of map-view.js")
+    return inline("site/map-geometry.js") + "\n\n" + view
+
+
 def render(data):
     font = "stix-two-text-latin.woff2"
     license_text = (SITE / "site/STIX-LICENSE.txt").read_text(encoding="utf-8").strip()
@@ -118,7 +126,7 @@ def render(data):
     return (
         page.replace("{{profile}}", profile)
         .replace("{{mapCss}}", inline("site/map-view.css"))
-        .replace("{{mapJs}}", inline("site/map-view.js"))
+        .replace("{{mapJs}}", map_script())
         .replace("{{icon}}", "data:image/png;base64," + asset("images/favicon.png"))
         .replace("{{atlas}}", payload)
     )

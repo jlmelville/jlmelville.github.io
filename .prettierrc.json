@@ -4,7 +4,7 @@
   "trailingComma": "none",
   "overrides": [
     {
-      "files": ["site/map-view.js", "site/map-view.css"],
+      "files": ["site/map-geometry.js", "site/map-view.js", "site/map-view.css"],
       "options": { "printWidth": 94 }
     },
     {

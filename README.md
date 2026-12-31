@@ -24,20 +24,30 @@ npm run test:browser
 In a new shell, run `. .venv/bin/activate` before checking or formatting. On a fresh Linux machine
 use `npx playwright install --with-deps chromium` to include system libraries.
 
-`npm run check` runs four steps. You can repeat any one of them.
+`npm run check` runs five steps. You can repeat any one of them.
 
 | Command                | What it checks                                                                                                    |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `npm run format:check` | Prettier for the web files and documentation, Ruff for Python and Air for R. Run `npm run format` to apply fixes. |
 | `npm run lint`         | JavaScript, CSS, HTML and Python, including embedded scripts and styles in LEOPOLD and the Optimizer Atlas.       |
+| `npm run typecheck`    | Strict TypeScript checks on the shared map JavaScript and checks of both pages that use it.                       |
 | `npm run test:catalog` | Paper IDs, rankings, map points, references, reading notes and search coverage.                                   |
-| `npm run test:unit`    | Shared links, search spellings, parser examples, local files, fragments, the LEOPOLD ZIP and both Atlas outputs.  |
+| `npm run test:unit`    | Map geometry, shared links, search spellings, parsers, files, fragments, the LEOPOLD ZIP and both Atlas outputs.  |
 
 Run `npm run test:browser` separately. Playwright starts a loopback server. To check just the
 published examples against the data, run `npm run test:browser -- tests/experiments.spec.js`.
 `tests/site.spec.js` covers keyboard navigation, focus, history, retries, search, automated
 accessibility checks and reflow at 320, 768 and 1280 CSS pixels. CI retains failed test traces for
 seven days. Open an extracted trace with `npx playwright show-trace path/to/trace.zip`.
+
+CI runs the full browser suite in Chromium and the map tests in Firefox and WebKit too. To check
+the [shared map library](site/map-view.md), Paper neighbors and the Atlas in all three engines,
+including the Atlas opened from an isolated file with networking disabled, run
+
+```sh
+npx playwright install --with-deps chromium firefox webkit
+npm run test:maps -- --browser=all
+```
 
 GitHub Pages uses GitHub Actions as its publishing source. Pushes and pull requests run the checks.
 When the checks pass on a push to `main`, CI uploads an archive of that commit. The deployment job
@@ -68,9 +78,10 @@ interface, shared stylesheet or font, run `node tools/pack-leopold.js`. It embed
 styles, font and license and refreshes the offline ZIP without refitting the models. The regular
 checks compare the archive contents with the standalone page.
 
-Paper neighbors imports `site/map-view.js` and uses `site/map-view.css` directly. The Atlas embeds
-both files so it works offline. Repack the Atlas after editing either file, its
-[template](study/optimizer-atlas/page.html.in), the shared stylesheet or the font.
+Paper neighbors imports [the map library](site/map-view.md) directly. The Atlas embeds the same
+JavaScript and CSS for offline use. Repack the Atlas after editing `site/map-view.js`,
+`site/map-geometry.js`, `site/map-view.css`, its [template](study/optimizer-atlas/page.html.in),
+the shared stylesheet or the font.
 
 ## Update the writing archive
 

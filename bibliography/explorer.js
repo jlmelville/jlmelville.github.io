@@ -2,6 +2,8 @@ import { button, createFinder, link, loadIndex, node, readJSON } from './finder.
 import { selectPair, pairURL } from './selection.js';
 
 const el = (id) => document.getElementById(id);
+const getButton = (id) => /** @type {HTMLButtonElement} */ (el(id));
+const getDetails = (id) => /** @type {HTMLDetailsElement} */ (el(id));
 const modes = {
   words: ['Wording', el('mode-help').textContent],
   references: [
@@ -16,8 +18,13 @@ const modes = {
 const papers = new Map();
 const checked = new Map();
 const points = new Map();
+/** @type {import('../site/map-geometry.js').MapPoint[]} */
 const coordinates = [];
-let referenceTitles, referenceFrequency, finder, map, overlay, view;
+/** @type {ReturnType<typeof import('../site/map-view.js').createPointView>} */
+let view;
+/** @type {SVGSVGElement} */
+let map;
+let referenceTitles, referenceFrequency, finder, overlay;
 let seed, matches, mode, neighbor, linked, mapOrder;
 function showCitation(host, p) {
   // Long collaborations get the same one-line citation until the reader asks for all authors.
@@ -97,6 +104,7 @@ function svgNode(tag, attrs) {
   return item;
 }
 function rankOnMap(id) {
+  if (!view) return new Map();
   const origin = coordinates.find((p) => p.id === id);
   if (!origin) return new Map();
   const d = (p) => Math.hypot(p.x - origin.x, p.y - origin.y);
@@ -130,7 +138,11 @@ function showOverlap() {
     const list = node('ul');
     for (const id of ids) {
       const li = node('li');
-      const url = pairURL(location.href, { seed, mode: 'words', neighbor: id }, true);
+      const url = pairURL(
+        location.href,
+        { seed, mode: 'words', neighbor: id, linked: false },
+        true
+      );
       li.append(link(papers.get(id).title, url));
       list.append(li);
     }
@@ -152,10 +164,11 @@ async function loadMap() {
     await response.text(),
     'image/svg+xml'
   ).documentElement;
-  if (svg.localName !== 'svg') throw Error('Invalid map');
+  if (!(svg instanceof SVGSVGElement)) throw Error('Invalid map');
   map = document.importNode(svg, true);
   const sections = new Map();
   for (const dot of map.querySelectorAll('circle[data-key]')) {
+    if (!(dot instanceof SVGCircleElement)) continue;
     points.set(dot.dataset.key, dot);
     coordinates.push({ id: dot.dataset.key, x: dot.cx.baseVal.value, y: dot.cy.baseVal.value });
     dot.querySelector('title')?.remove();
@@ -163,7 +176,7 @@ async function loadMap() {
     if (!sections.has(name)) sections.set(name, []);
     sections.get(name).push(dot);
   }
-  const key = el('map-key');
+  const key = getDetails('map-key');
   let highlighted;
   function highlightSection(name) {
     highlighted = name;
@@ -197,9 +210,11 @@ async function loadMap() {
   overlay = svgNode('g', { class: 'overlay', 'aria-hidden': 'true' });
   map.append(overlay);
   map.addEventListener('pointerover', (event) => {
+    if (event.pointerType === 'touch' || event.buttons || !(event.target instanceof Element))
+      return;
     const dot = event.target.closest('[data-key]');
-    if (dot && papers.has(dot.dataset.key) && event.pointerType !== 'touch' && !event.buttons)
-      showTip(dot, papers.get(dot.dataset.key));
+    const paper = papers.get(dot?.getAttribute('data-key'));
+    if (paper) showTip(dot, paper);
   });
   map.addEventListener('pointerout', scheduleDismissal);
   el('map').replaceChildren(map);
@@ -219,17 +234,11 @@ async function loadMap() {
       startAt(neighbor);
     }
   });
-  const openChooser = createPointChooser({
-    describe(id) {
-      const p = papers.get(id);
-      return { name: p.title, detail: p.cite + ' · ' + p.year };
-    },
-    choose: pickPaper
-  });
   const maxZoom = 4;
+  const { x, y, width, height } = map.viewBox.baseVal;
   view = createPointView(map, {
     points: coordinates,
-    extent: map.getAttribute('viewBox').split(/\s+/).map(Number),
+    extent: [x, y, width, height],
     markerRadius: 8,
     maxZoom,
     panHost: document.querySelector('.map-pan'),
@@ -239,25 +248,32 @@ async function loadMap() {
       const direct = target.closest('[data-key]');
       // A ring is an explicit comparison action, even in a tight cluster.
       if (direct && (direct.classList.contains('match-marker') || ids.length < 2))
-        pickPaper(direct.dataset.key);
+        pickPaper(direct.getAttribute('data-key'));
       else if (ids.length === 1) pickPaper(ids[0]);
       else if (ids.length > 1) openChooser(ids, ids.length + ' nearby papers');
     },
     draw({ box, zoom }) {
       map.setAttribute('viewBox', box.join(' '));
       hideTip();
-      el('closer').disabled = zoom >= maxZoom;
-      el('farther').disabled = zoom <= 1;
-      const reset = el('reset-map');
+      getButton('closer').disabled = zoom >= maxZoom;
+      getButton('farther').disabled = zoom <= 1;
+      const reset = getButton('reset-map');
       reset.disabled = zoom <= 1;
       reset.textContent = zoom + '×';
       reset.setAttribute('aria-label', reset.textContent + ' — Reset map view');
       if (seed) positionLabels();
     }
   });
+  const openChooser = createPointChooser({
+    describe(id) {
+      const p = papers.get(id);
+      return { name: p.title, detail: p.cite + ' · ' + p.year };
+    },
+    choose: pickPaper
+  });
 }
 function plot(rows) {
-  if (!map) return;
+  if (!view) return;
   hideTip();
   pinLines = ['start', 'selected'].map((kind) =>
     svgNode('line', { class: 'pin-leader line-' + kind })
@@ -307,7 +323,7 @@ function plot(rows) {
   view.reveal([seed.id, neighbor]);
 }
 function previewPaper(id) {
-  if (!overlay) return;
+  if (!view) return;
   overlay.querySelector('.preview')?.remove();
   const p = points.get(id);
   if (!p || id === neighbor) return;
@@ -471,7 +487,7 @@ function chooseSeed(request) {
   mapOrder = rankOnMap(seed.id);
   el('seed-title').textContent = seed.title;
   showCitation(el('seed-cite'), seed);
-  el('seed-link').href = seed.url;
+  el('seed-link').setAttribute('href', seed.url);
   el('seed-link').hidden = false;
   const note = el('entry-note');
   note.hidden = true;
@@ -493,7 +509,7 @@ function startAt(id, fromFinder = false) {
   if (fromFinder) focusStartingPaper();
 }
 function focusStartingPaper() {
-  const target = matchMedia('(max-width: 860px)').matches && map ? map : el('seed-title');
+  const target = matchMedia('(max-width: 860px)').matches && view ? map : el('seed-title');
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: 'nearest' });
 }
@@ -598,8 +614,8 @@ function renderSelection() {
   const rows = currentRows();
   const i = rows.findIndex((edge) => edge.id === neighbor);
   const edge = rows[i];
-  el('previous').disabled = i <= 0;
-  el('next').disabled = i < 0 || i >= rows.length - 1;
+  getButton('previous').disabled = i <= 0;
+  getButton('next').disabled = i < 0 || i >= rows.length - 1;
   el('neighbor-position').textContent = edge ? i + 1 + ' / ' + rows.length : '0 / 0';
   const selected = papers.get(neighbor);
   el('neighbor-title').textContent = selected?.title || 'No matches';
@@ -630,7 +646,7 @@ function renderSelection() {
       '',
       () => {
         selectNeighbor(p.id);
-        el('all-neighbors').open = false;
+        getDetails('all-neighbors').open = false;
         el('neighbor-title').focus({ preventScroll: true });
         el('neighbor-title').scrollIntoView({ block: 'nearest' });
       },
@@ -654,12 +670,13 @@ function renderSelection() {
     frag.append(li);
   }
   list.replaceChildren(frag);
-  el('all-neighbors').querySelector('summary').textContent = 'All ' + rows.length + ' neighbors';
+  getDetails('all-neighbors').querySelector('summary').textContent =
+    'All ' + rows.length + ' neighbors';
   el('mode-help').textContent = linked
     ? 'This linked pair is followed by the starting paper’s closest matches by wording.'
     : modes[mode][1];
   for (const b of el('modes').children)
-    b.setAttribute('aria-pressed', String(!linked && mode === b.dataset.mode));
+    b.setAttribute('aria-pressed', String(!linked && mode === b.getAttribute('data-mode')));
   plot(rows);
 }
 function renderNeighbors() {
@@ -677,12 +694,12 @@ function renderNeighbors() {
     b.dataset.mode = key;
     group.append(b);
   }
-  el('all-neighbors').open = false;
+  getDetails('all-neighbors').open = false;
   renderSelection();
 }
 
 async function showCoverage() {
-  const list = el('missing-texts').querySelector('ul');
+  const list = getDetails('missing-texts').querySelector('ul');
   if (list.dataset.ready) return;
   list.replaceChildren(node('li', 'Loading coverage…'));
   try {
@@ -719,7 +736,8 @@ async function init() {
       return [];
     }),
     loadMap().catch(() => {
-      el('map').append(
+      getDetails('map-key').hidden = true;
+      el('map').replaceChildren(
         node(
           'p',
           'The map could not be loaded. Use “Find a paper” to browse the bibliography.',
@@ -750,7 +768,7 @@ async function init() {
       finder.hide();
       if (history.state?.finder) history.back();
       else save('replaceState');
-      el('open-search').focus({ preventScroll: true });
+      getButton('open-search').focus({ preventScroll: true });
     },
     (q) => {
       const url = new URL(location.href);
@@ -761,7 +779,7 @@ async function init() {
   el('map-title').textContent = papers.size + ' papers';
   el('find-shortcut').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
   document.fonts.ready.then(() => {
-    if (seed && map) positionLabels();
+    if (seed && view) positionLabels();
   });
   const n = catalog.papers.filter((p) => p.hasAbstract).length;
   el('coverage-text').textContent =
@@ -772,14 +790,14 @@ async function init() {
     (papers.size - n) +
     ' contribute their titles.';
   el('seed-title').tabIndex = -1;
-  el('open-search').onclick = () => {
+  getButton('open-search').onclick = () => {
     hideTip();
     const url = new URL(location.href);
     url.searchParams.set('q', '');
     history.pushState({ finder: true }, '', url);
     finder.open('');
   };
-  el('open-search').disabled = false;
+  getButton('open-search').disabled = false;
   el('entry-toggle').onclick = () => {
     const note = el('entry-note');
     note.hidden = !note.hidden;
@@ -793,19 +811,20 @@ async function init() {
   };
   phone.addEventListener('change', placeControls);
   placeControls();
-  el('previous').onclick = () => stepNeighbor(-1);
-  el('next').onclick = () => stepNeighbor(1);
+  getButton('previous').onclick = () => stepNeighbor(-1);
+  getButton('next').onclick = () => stepNeighbor(1);
   if (view) {
-    el('fit-pair').disabled = false;
-    el('fit-pair').onclick = () => view.fit([seed.id, neighbor]);
-    el('reset-map').onclick = () => view.reset();
-    el('closer').onclick = () => view.zoomBy(2, seed.id);
-    el('farther').onclick = () => view.zoomBy(0.5, seed.id);
+    getButton('fit-pair').disabled = false;
+    getButton('fit-pair').onclick = () => view.fit([seed.id, neighbor]);
+    getButton('reset-map').onclick = () => view.reset();
+    getButton('closer').onclick = () => view.zoomBy(2, seed.id);
+    getButton('farther').onclick = () => view.zoomBy(0.5, seed.id);
   }
-  el('missing-texts').addEventListener('toggle', () => {
-    if (el('missing-texts').open) showCoverage();
+  getDetails('missing-texts').addEventListener('toggle', () => {
+    if (getDetails('missing-texts').open) showCoverage();
   });
-  if (location.hash === '#missing-texts') el('methods').open = el('missing-texts').open = true;
+  if (location.hash === '#missing-texts')
+    getDetails('methods').open = getDetails('missing-texts').open = true;
   window.addEventListener('popstate', fromURL);
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') hideTip();
@@ -817,16 +836,16 @@ async function init() {
     ) {
       event.preventDefault();
       const search = document.querySelector('dialog[open] input[type="search"]');
-      if (search) search.select();
-      else el('open-search').click();
+      if (search instanceof HTMLInputElement) search.select();
+      else getButton('open-search').click();
     }
   });
   window.addEventListener('scroll', hideTip, { passive: true });
   window.addEventListener('resize', hideTip);
   fromURL();
   el('neighbors-title').hidden = false;
-  document.querySelector('.neighbor-sheet').hidden = false;
-  document.querySelector('.mobile-comparison').hidden = false;
+  document.querySelector('.neighbor-sheet').removeAttribute('hidden');
+  document.querySelector('.mobile-comparison').removeAttribute('hidden');
 }
 init().catch(() => {
   el('error').hidden = false;

@@ -31,6 +31,37 @@ test('a zoomed paper comparison follows the pair and leaves browser shortcuts al
   await expect(page.locator('#neighbor-title')).toContainText('Modern Multidimensional Scaling');
 });
 
+test('a fitted pair follows rotation until the reader pans', async ({ page }) => {
+  const landscape = { width: 844, height: 390 };
+  await page.setViewportSize(landscape);
+  await page.goto('/bibliography/?paper=amir2013&by=references&neighbor=dzwinel2019');
+  await page.getByRole('button', { name: 'Fit pair' }).click();
+  await expect(page.locator('#reset-map')).toHaveText('4×');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#reset-map')).toHaveText('2×');
+  const map = page.getByRole('group', { name: /Paper map\./ });
+  const frame = await map.boundingBox();
+  for (const selector of ['.seed-marker', '.neighbor-marker', '.pin-start', '.pin-selected']) {
+    const mark = page.locator(selector);
+    await expect(mark).toBeVisible();
+    const { x, y, width, height } = await mark.boundingBox();
+    expect(x).toBeGreaterThanOrEqual(frame.x);
+    expect(y).toBeGreaterThanOrEqual(frame.y);
+    expect(x + width).toBeLessThanOrEqual(frame.x + frame.width);
+    expect(y + height).toBeLessThanOrEqual(frame.y + frame.height);
+  }
+
+  const fitted = await map.getAttribute('viewBox');
+  await page.getByRole('button', { name: 'Pan right' }).click();
+  await expect(map).not.toHaveAttribute('viewBox', fitted);
+  const panned = await map.getAttribute('viewBox');
+  await page.setViewportSize(landscape);
+  // Wide labels include the year once the map has redrawn.
+  await expect(page.locator('.pin-selected')).toContainText('2019');
+  await expect(map).toHaveAttribute('viewBox', panned);
+});
+
 test('the overlap names both sets of neighbors and links each paper to its comparison', async ({
   page
 }) => {
@@ -49,12 +80,30 @@ test('the overlap names both sets of neighbors and links each paper to its compa
   await expect(page.locator('#neighbor-evidence .ranks')).toContainText(/\b[1-8] by distance/);
 });
 
-for (const file of ['bibliography/map.svg', 'site/map-view.js']) {
-  test('the reader still compares papers when ' + file + ' fails', async ({ page }) => {
-    await page.route('**/' + file + '*', (route) => route.abort());
+const abort = (route) => route.abort();
+for (const [failure, file, respond] of [
+  ['the artwork fails', 'bibliography/map.svg', abort],
+  ['the view module fails', 'site/map-view.js', abort],
+  ['the geometry module fails', 'site/map-geometry.js', abort],
+  [
+    'the map extent is invalid',
+    'bibliography/map.svg',
+    (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 0 100">
+          <circle data-key="damrich2026" cx="0" cy="20"/>
+          <circle data-key="lee2013" cx="0" cy="80"/>
+        </svg>`
+      })
+  ]
+]) {
+  test('the reader still compares papers when ' + failure, async ({ page }) => {
+    await page.route('**/' + file + '*', respond);
     await page.goto('/bibliography/');
     await expect(page.locator('#map')).toContainText('could not be loaded');
     await expect(page.locator('#overlap')).toBeHidden();
+    await expect(page.locator('#map-key')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Fit pair' })).toBeDisabled();
     await page.getByRole('button', { name: 'Next neighbor' }).click();
     await expect(page.locator('#neighbor-position')).toHaveText('2 / 8');

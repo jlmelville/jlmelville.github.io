@@ -5,9 +5,10 @@
 
 ## Update the interface
 
-Edit [page.html.in](page.html.in) for the Atlas interface. [map-view.js](../../site/map-view.js)
-and [map-view.css](../../site/map-view.css) also serve Paper neighbors. The Atlas embeds both
-files, the site stylesheet, font, font license, icon and results. The caption lives in the homepage
+Edit [page.html.in](page.html.in) for the Atlas interface. The
+[map library](../../site/map-view.md) also serves Paper neighbors. The Atlas embeds
+`site/map-geometry.js`, `site/map-view.js` and `site/map-view.css` along with the site stylesheet,
+font, font license, icon and results. The caption lives in the homepage
 [index.html](../../index.html).
 
 From the repository root, use Python 3.10 or later to refresh the page and Meyer illustration with

@@ -1,28 +1,32 @@
-.map-pan {
+.map-pan:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 .map-pan button,
 .map-chooser button {
-  background: var(--page);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  background: var(--page, Canvas);
+  color: var(--ink, CanvasText);
+  border: 1px solid var(--line, ButtonBorder);
   border-radius: 4px;
   padding: 0;
   width: 36px;
   min-height: 36px;
-  font: 18px/1.2 var(--sans);
+  font: 18px/1.2 var(--sans, system-ui);
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .map-chooser {
+  box-sizing: border-box;
   padding: 16px;
   width: min(34rem, calc(100% - 24px));
   max-height: 85dvh;
   overflow: auto;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line, ButtonBorder);
   border-radius: 8px;
-  background: var(--page);
-  color: var(--ink);
+  background: var(--page, Canvas);
+  color: var(--ink, CanvasText);
+  font-family: var(--sans, system-ui);
   box-shadow: 0 6px 28px #16253522;
 }
 .map-chooser::backdrop {
@@ -36,19 +40,21 @@
   margin-bottom: 12px;
 }
 .map-chooser h2 {
-  font: 600 23px/1.2 var(--serif);
+  margin: 0;
+  font: 600 23px/1.2 var(--serif, serif);
 }
 .map-chooser input {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   padding: 8px;
-  font: 16px/1.4 var(--sans);
-  border: 1px solid var(--muted);
+  font: 16px/1.4 var(--sans, system-ui);
+  border: 1px solid var(--muted, currentColor);
   border-radius: 4px;
 }
 .map-chooser p {
   margin: 8px 0;
-  color: var(--muted);
+  color: var(--muted, currentColor);
   font-size: 14px;
 }
 .map-results {
@@ -64,17 +70,17 @@
   overflow-wrap: anywhere;
   border: 0;
   border-radius: 0;
-  border-top: 1px solid var(--line);
-  font: 550 16px/1.35 var(--sans);
+  border-top: 1px solid var(--line, ButtonBorder);
+  font: 550 16px/1.35 var(--sans, system-ui);
   outline-offset: -3px;
 }
 .map-results span {
   display: block;
-  font: 14px/1.4 var(--sans);
-  color: var(--muted);
+  font: 14px/1.4 var(--sans, system-ui);
+  color: var(--muted, currentColor);
 }
 .map-chooser button:hover,
 .map-results button:focus-visible,
 .map-pan button:hover {
-  background: var(--wash);
+  background: var(--wash, ButtonFace);
 }

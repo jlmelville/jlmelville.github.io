@@ -1,140 +1,119 @@
-// Map coordinates run right and down. Pointer distances and margins are in CSS pixels.
-// Pass {id, x, y} points. The page owns selection and receives all nearby IDs in
-// distance order. An existing SVG supplies its full [left, top, width, height]
-// extent and draws with box. A plot with fixed-size glyphs uses project(point).
-// Each view lives with its host for the lifetime of the page.
-export function createPointView(
-  host,
-  {
-    points,
-    extent,
-    markerRadius = 0,
-    maxZoom,
-    panHost,
-    draw,
-    onPick,
-    onHover,
-    onPan,
-    gestureStep
-  }
-) {
-  let zoom = 1,
-    cx,
-    cy,
-    width,
-    height,
-    unit,
-    bounds,
-    byId;
-  const limit = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-  // Opposite zoom steps can leave a fractional pixel of magnification.
-  const boundedZoom = (factor) =>
-    zoom * factor < 1.000001 ? 1 : Math.min(maxZoom, zoom * factor);
-  function project({ x, y }) {
-    return [width / 2 + (x - cx) * unit * zoom, height / 2 + (y - cy) * unit * zoom];
-  }
+import { createViewport } from './map-geometry.js';
+/** @import {Layout, Position} from './map-geometry.js' */
+
+/** @typedef {ReturnType<typeof createViewport>} Viewport */
+/** @typedef {ReturnType<Viewport['snapshot']>} MapFrame */
+/** @typedef {{ids: string[], at: Position, target: Element}} MapHit */
+/** @typedef {MapHit | {ids: [], target?: undefined}} MapHover */
+/**
+ * @typedef {object} ViewControls
+ * @property {HTMLElement} panHost
+ * @property {(frame: MapFrame) => void} draw
+ * @property {(hit: MapHit) => void} onPick
+ * @property {(hit: MapHover) => void} [onHover]
+ * @property {() => void} [onPan] Manual pan or gesture, before redrawing.
+ * @property {number} [gestureStep] Enable wheel and pinch zoom with this wheel step limit.
+ */
+/**
+ * @typedef {object} PointView
+ * @property {number} zoom
+ * @property {() => void} redraw
+ * @property {Viewport['reset']} reset
+ * @property {Viewport['setLayout']} setLayout
+ * @property {Viewport['zoomBy']} zoomBy
+ * @property {Viewport['zoomAt']} zoomAt
+ * @property {(ids: readonly string[]) => void} fit
+ * @property {(ids: readonly string[]) => void} reveal
+ * @property {() => void} destroy
+ */
+
+/**
+ * Draw immediately when visible. Selection belongs to the caller. Destroy before remounting.
+ * @param {HTMLElement | SVGElement} host
+ * @param {Layout & ViewControls} options
+ * @returns {Readonly<PointView>}
+ */
+export function createPointView(host, options) {
+  const { panHost, draw, onPick, onHover, onPan, gestureStep } = options;
+  if (gestureStep !== undefined && (!Number.isFinite(gestureStep) || gestureStep <= 1))
+    throw new RangeError('gestureStep must be greater than 1');
+  const viewport = createViewport(options);
+  const controller = new AbortController();
+  const { signal } = controller;
+  const wasHidden = panHost.hidden;
   function redraw() {
-    const rect = host.getBoundingClientRect();
-    width = rect.width;
-    height = rect.height;
+    if (signal.aborted) return;
+    const { width, height } = host.getBoundingClientRect();
     if (!width || !height) return;
-    const [left, top, w, h] = bounds;
-    unit = Math.min((width - (extent ? 0 : 40)) / w, (height - (extent ? 0 : 48)) / h);
-    // Keep the paper artwork inside its original frame. An Atlas edge point
-    // can move all the way to the center, with no offset at the initial zoom.
-    const margin = extent ? 0.5 / zoom : Math.max(0, 1 / zoom - 0.5);
-    cx = limit(cx, left + w * margin, left + w * (1 - margin));
-    cy = limit(cy, top + h * margin, top + h * (1 - margin));
-    const box = [cx - w / (2 * zoom), cy - h / (2 * zoom), w / zoom, h / zoom];
-    host.classList.toggle('zoomed', zoom > 1);
-    panHost.hidden = zoom === 1;
-    draw({ box, project, zoom, width, height });
+    viewport.resize(width, height);
+    host.classList.toggle('zoomed', viewport.zoom > 1);
+    panHost.hidden = viewport.zoom === 1;
+    draw(viewport.snapshot());
   }
-  function reset() {
-    zoom = 1;
-    cx = bounds[0] + bounds[2] / 2;
-    cy = bounds[1] + bounds[3] / 2;
-    redraw();
-  }
-  function setLayout(next) {
-    byId = new Map(next.map((p) => [p.id, p]));
-    bounds = extent ?? pointBounds(next);
-    reset();
-  }
-  function zoomBy(factor, id) {
-    zoom = boundedZoom(factor);
-    if (id !== undefined) ({ x: cx, y: cy } = byId.get(id));
-    redraw();
-  }
-  // Hold the map location under the pointer steady, including a moving pinch midpoint.
-  function zoomAt(factor, [x, y], [toX, toY] = [x, y]) {
-    const next = boundedZoom(factor);
-    cx += ((x - width / 2) / zoom - (toX - width / 2) / next) / unit;
-    cy += ((y - height / 2) / zoom - (toY - height / 2) / next) / unit;
-    zoom = next;
-    redraw();
-  }
-  function frame(ids, fit) {
-    const [x, y, w, h] = pointBounds(ids.map((id) => byId.get(id)));
-    // Paper zoom steps are powers of two. A single Atlas point only needs panning.
-    if (fit) zoom = maxZoom;
-    const inset = () => Math.max(24, markerRadius * unit * zoom);
-    while (
-      zoom > 1 &&
-      (w * unit * zoom > width - 2 * inset() || h * unit * zoom > height - 2 * inset())
-    ) {
-      zoom = Math.max(1, zoom / 2);
-    }
-    const halfX = (width / 2 - inset()) / (unit * zoom);
-    const halfY = (height / 2 - inset()) / (unit * zoom);
-    cx = fit ? x + w / 2 : limit(cx, x + w - halfX, x + halfX);
-    cy = fit ? y + h / 2 : limit(cy, y + h - halfY, y + halfY);
-    redraw();
-  }
-  function pan(x, y) {
+
+  /** @param {number} dx @param {number} dy */
+  function pan(dx, dy) {
     onPan?.();
-    cx += x / (unit * zoom);
-    cy += y / (unit * zoom);
+    viewport.pan(dx, dy);
     redraw();
   }
-  for (const [name, symbol, x, y] of [
+  const directions = /** @type {const} */ ([
     ['left', '←', -1, 0],
     ['up', '↑', 0, -1],
     ['down', '↓', 0, 1],
     ['right', '→', 1, 0]
-  ]) {
+  ]);
+  const buttons = directions.map(([name, symbol, x, y]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = symbol;
     button.title = 'Pan ' + name;
     button.setAttribute('aria-label', button.title);
-    button.onclick = () => pan((x * width) / 4, (y * height) / 4);
+    button.addEventListener(
+      'click',
+      () => {
+        const { width, height } = host.getBoundingClientRect();
+        pan((x * width) / 4, (y * height) / 4);
+      },
+      { signal }
+    );
     panHost.append(button);
-  }
+    return button;
+  });
+
+  /** @param {MouseEvent | Touch} e @returns {Position} */
   function local(e) {
     const r = host.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   }
+  /** @param {MouseEvent} e @returns {MapHit} */
   function hit(e) {
     const at = local(e);
-    const radius = e.pointerType === 'touch' ? 17 : 10;
-    const hits = [];
-    for (const point of byId.values()) {
-      const [x, y] = project(point);
-      const distance = Math.hypot(x - at[0], y - at[1]);
-      if (distance <= radius && x >= 0 && y >= 0 && x <= width && y <= height)
-        hits.push({ id: point.id, distance });
-    }
-    hits.sort((a, b) => a.distance - b.distance);
-    return { ids: hits.map((p) => p.id), at, target: e.target };
+    const radius = 'pointerType' in e && e.pointerType === 'touch' ? 17 : 10;
+    const target = e.target instanceof Element ? e.target : host;
+    return { ids: viewport.nearby(at, radius), at, target };
   }
-  let press, dragged, pinch;
-  host.addEventListener('pointerdown', (e) => {
+  /** @type {{id: number, x: number, y: number} | null} */
+  let press = null;
+  /** @type {{at: Position, distance: number} | null} */
+  let pinch = null;
+  let dragged = false;
+  // HTML and SVG hosts share these input events, but declare different overloads.
+  /**
+   * @template {keyof GlobalEventHandlersEventMap} K
+   * @param {K} type
+   * @param {(e: GlobalEventHandlersEventMap[K]) => void} handle
+   * @param {AddEventListenerOptions} [config]
+   */
+  function listen(type, handle, config) {
+    host.addEventListener(type, /** @type {EventListener} */ (handle), { ...config, signal });
+  }
+  listen('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0 || pinch) return;
     dragged = false;
     press = { id: e.pointerId, x: e.clientX, y: e.clientY };
   });
-  host.addEventListener('pointermove', (e) => {
+  listen('pointermove', (e) => {
     if (pinch || !e.isPrimary) return;
     if (!press) {
       if (e.pointerType !== 'touch') onHover?.(hit(e));
@@ -146,7 +125,7 @@ export function createPointView(
     if (!dragged && Math.hypot(dx, dy) < 5) return;
     if (!dragged) host.setPointerCapture(e.pointerId);
     dragged = true;
-    if (zoom > 1) {
+    if (viewport.zoom > 1) {
       host.classList.add('dragging');
       pan(dx, dy);
     }
@@ -154,37 +133,34 @@ export function createPointView(
     press.y = e.clientY;
   });
   function release() {
+    if (press && host.hasPointerCapture(press.id)) host.releasePointerCapture(press.id);
     press = null;
     host.classList.remove('dragging');
   }
-  host.addEventListener('pointerup', release);
-  host.addEventListener('pointercancel', release);
-  host.addEventListener('pointerleave', () => {
+  listen('pointerup', release);
+  listen('pointercancel', release);
+  listen('pointerleave', () => {
     if (!dragged) release();
     onHover?.({ ids: [] });
   });
-  host.addEventListener('click', (e) => {
+  listen('click', (e) => {
     if (!dragged && !pinch) onPick(hit(e));
   });
   if (gestureStep) {
-    host.addEventListener(
+    listen(
       'wheel',
       (e) => {
-        if (!e.deltaY || (zoom === 1 && e.deltaY > 0 && !e.ctrlKey)) return;
+        if (!e.deltaY || (viewport.zoom === 1 && e.deltaY > 0 && !e.ctrlKey)) return;
         e.preventDefault();
-        const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1);
+        const line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? host.clientHeight : 1;
+        const factor = Math.exp(-e.deltaY * line * (e.ctrlKey ? 0.009 : 0.0012));
         onPan?.();
-        zoomAt(
-          limit(
-            Math.exp(-pixels * (e.ctrlKey ? 0.009 : 0.0012)),
-            1 / gestureStep,
-            gestureStep
-          ),
-          local(e)
-        );
+        viewport.zoomAt(Math.max(1 / gestureStep, Math.min(gestureStep, factor)), local(e));
+        redraw();
       },
       { passive: false }
     );
+    /** @param {TouchEvent} e @returns {{at: Position, distance: number}} */
     function pinchAt(e) {
       const [[x, y], [u, v]] = Array.from(e.touches, local);
       return {
@@ -192,7 +168,7 @@ export function createPointView(
         distance: Math.max(1, Math.hypot(x - u, y - v))
       };
     }
-    host.addEventListener(
+    listen(
       'touchstart',
       (e) => {
         if (e.touches.length !== 2) return;
@@ -202,14 +178,15 @@ export function createPointView(
       },
       { passive: true }
     );
-    host.addEventListener(
+    listen(
       'touchmove',
       (e) => {
         if (!pinch || e.touches.length !== 2) return;
         if (e.cancelable) e.preventDefault();
         const next = pinchAt(e);
         onPan?.();
-        zoomAt(next.distance / pinch.distance, pinch.at, next.at);
+        viewport.zoomAt(next.distance / pinch.distance, pinch.at, next.at);
+        redraw();
         pinch = next;
       },
       { passive: false }
@@ -217,88 +194,137 @@ export function createPointView(
     const end = () => {
       pinch = null;
     };
-    host.addEventListener('touchend', end);
-    host.addEventListener('touchcancel', end);
+    listen('touchend', end);
+    listen('touchcancel', end);
   }
-  setLayout(points);
-  new ResizeObserver(redraw).observe(host);
+  const observer = new ResizeObserver(redraw);
+  redraw();
+  observer.observe(host);
   return {
     redraw,
-    reset,
-    setLayout,
-    zoomBy,
-    zoomAt,
-    fit: (ids) => frame(ids, true),
-    reveal: (ids) => frame(ids, false),
+    reset() {
+      viewport.reset();
+      redraw();
+    },
+    setLayout(points) {
+      viewport.setLayout(points);
+      redraw();
+    },
+    zoomBy(factor, id) {
+      viewport.zoomBy(factor, id);
+      redraw();
+    },
+    zoomAt(factor, from, to) {
+      viewport.zoomAt(factor, from, to);
+      redraw();
+    },
+    fit(ids) {
+      viewport.show(ids, true);
+      redraw();
+    },
+    reveal(ids) {
+      viewport.show(ids, false);
+      redraw();
+    },
     get zoom() {
-      return zoom;
+      return viewport.zoom;
+    },
+    destroy() {
+      if (signal.aborted) return;
+      controller.abort();
+      observer.disconnect();
+      release();
+      host.classList.remove('zoomed');
+      for (const button of buttons) button.remove();
+      panHost.hidden = wasHidden;
     }
   };
 }
 
-function pointBounds(points) {
-  const x = points.map((p) => p.x),
-    y = points.map((p) => p.y);
-  const left = Math.min(...x),
-    top = Math.min(...y);
-  return [left, top, Math.max(...x) - left, Math.max(...y) - top];
-}
-
-// Use the same keyboard-accessible list for coincident marks and named searches.
+/**
+ * Create a searchable dialog. Ties retain the caller's order.
+ * @param {object} options
+ * @param {(id: string) => {name: string, detail: string}} options.describe
+ * @param {(id: string) => void} options.choose
+ */
 export function createPointChooser({ describe, choose }) {
   const dialog = document.createElement('dialog');
   dialog.className = 'map-chooser';
-  dialog.innerHTML = `
-    <header><h2></h2><button type="button" aria-label="Close">×</button></header>
-    <input type="search" aria-label="Filter choices" placeholder="Filter by name" />
-    <p role="status"></p><div class="map-results"></div>`;
-  const input = dialog.querySelector('input'),
-    results = dialog.querySelector('.map-results');
-  dialog.querySelector('button').onclick = () => dialog.close();
+  const header = document.createElement('header');
+  const title = document.createElement('h2');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '×';
+  close.setAttribute('aria-label', 'Close');
+  close.onclick = () => dialog.close();
+  header.append(title, close);
+  const input = document.createElement('input');
+  input.type = 'search';
+  input.setAttribute('aria-label', 'Filter choices');
+  input.placeholder = 'Filter by name';
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  const results = document.createElement('div');
+  results.className = 'map-results';
+  dialog.append(header, input, status, results);
   document.body.append(dialog);
-  let choices;
+
+  /** @param {string} id */
+  function choice(id) {
+    const { name, detail } = describe(id);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.textContent = name;
+    const info = document.createElement('span');
+    info.textContent = detail;
+    item.append(info);
+    item.onclick = () => {
+      dialog.close();
+      choose(id);
+    };
+    return { item, name: name.toLowerCase(), text: (name + ' ' + detail).toLowerCase() };
+  }
+  /** @type {ReturnType<typeof choice>[]} */
+  let choices = [];
   function filter() {
     const query = input.value.trim().toLowerCase();
     const terms = query.split(/\s+/);
-    // A search for BFGS should offer BFGS before L-BFGS, even if L-BFGS is closer.
     const matches = choices.filter((c) => terms.every((term) => c.text.includes(term)));
-    const priority = (c) => (c.name === query ? 0 : c.name.startsWith(query) ? 1 : 2);
-    matches.sort((a, b) => priority(a) - priority(b));
+    // An exact BFGS match takes priority over L-BFGS even if L-BFGS is closer.
+    /** @param {string} name */
+    const priority = (name) => (name === query ? 0 : name.startsWith(query) ? 1 : 2);
+    matches.sort((a, b) => priority(a.name) - priority(b.name));
     results.replaceChildren(...matches.map((c) => c.item));
-    dialog.querySelector('p').textContent = matches.length
+    status.textContent = matches.length
       ? matches.length + ' of ' + choices.length
       : 'No matches';
     results.scrollTop = 0;
   }
   input.oninput = filter;
   input.onkeydown = (e) => {
-    const first = results.firstElementChild;
+    const first = results.querySelector('button');
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       first?.focus();
     }
     if (e.key === 'Enter') first?.click();
   };
-  return (ids, title) => {
-    dialog.setAttribute('aria-label', title);
-    dialog.querySelector('h2').textContent = title;
+  /** @param {readonly string[]} ids @param {string} heading */
+  function open(ids, heading) {
+    if (!dialog.isConnected) return;
+    dialog.setAttribute('aria-label', heading);
+    title.textContent = heading;
     input.value = '';
-    choices = ids.map((id) => {
-      const { name, detail } = describe(id);
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.textContent = name;
-      const info = document.createElement('span');
-      info.textContent = detail;
-      item.append(info);
-      item.onclick = () => {
-        dialog.close();
-        choose(id);
-      };
-      return { item, name: name.toLowerCase(), text: (name + ' ' + detail).toLowerCase() };
-    });
+    choices = ids.map(choice);
     filter();
     dialog.showModal();
     input.focus();
+  }
+  open.destroy = () => {
+    dialog.close();
+    dialog.remove();
+    results.replaceChildren();
+    choices = [];
   };
+  return open;
 }

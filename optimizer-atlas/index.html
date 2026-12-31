@@ -289,31 +289,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         }
       }
       /* End site/profile.css */
-      .map-pan {
+      .map-pan:not([hidden]) {
         display: flex;
         align-items: center;
         gap: 4px;
       }
       .map-pan button,
       .map-chooser button {
-        background: var(--page);
-        color: var(--ink);
-        border: 1px solid var(--line);
+        background: var(--page, Canvas);
+        color: var(--ink, CanvasText);
+        border: 1px solid var(--line, ButtonBorder);
         border-radius: 4px;
         padding: 0;
         width: 36px;
         min-height: 36px;
-        font: 18px/1.2 var(--sans);
+        font: 18px/1.2 var(--sans, system-ui);
+        cursor: pointer;
+        touch-action: manipulation;
       }
       .map-chooser {
+        box-sizing: border-box;
         padding: 16px;
         width: min(34rem, calc(100% - 24px));
         max-height: 85dvh;
         overflow: auto;
-        border: 1px solid var(--line);
+        border: 1px solid var(--line, ButtonBorder);
         border-radius: 8px;
-        background: var(--page);
-        color: var(--ink);
+        background: var(--page, Canvas);
+        color: var(--ink, CanvasText);
+        font-family: var(--sans, system-ui);
         box-shadow: 0 6px 28px #16253522;
       }
       .map-chooser::backdrop {
@@ -327,19 +331,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         margin-bottom: 12px;
       }
       .map-chooser h2 {
-        font: 600 23px/1.2 var(--serif);
+        margin: 0;
+        font: 600 23px/1.2 var(--serif, serif);
       }
       .map-chooser input {
         display: block;
+        box-sizing: border-box;
         width: 100%;
         padding: 8px;
-        font: 16px/1.4 var(--sans);
-        border: 1px solid var(--muted);
+        font: 16px/1.4 var(--sans, system-ui);
+        border: 1px solid var(--muted, currentColor);
         border-radius: 4px;
       }
       .map-chooser p {
         margin: 8px 0;
-        color: var(--muted);
+        color: var(--muted, currentColor);
         font-size: 14px;
       }
       .map-results {
@@ -355,19 +361,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         overflow-wrap: anywhere;
         border: 0;
         border-radius: 0;
-        border-top: 1px solid var(--line);
-        font: 550 16px/1.35 var(--sans);
+        border-top: 1px solid var(--line, ButtonBorder);
+        font: 550 16px/1.35 var(--sans, system-ui);
         outline-offset: -3px;
       }
       .map-results span {
         display: block;
-        font: 14px/1.4 var(--sans);
-        color: var(--muted);
+        font: 14px/1.4 var(--sans, system-ui);
+        color: var(--muted, currentColor);
       }
       .map-chooser button:hover,
       .map-results button:focus-visible,
       .map-pan button:hover {
-        background: var(--wash);
+        background: var(--wash, ButtonFace);
       }
 
       html {
@@ -1357,85 +1363,90 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 </script>
     <script type="module">
-      // Map coordinates run right and down. Pointer distances and margins are in CSS pixels.
-      // Pass {id, x, y} points. The page owns selection and receives all nearby IDs in
-      // distance order. An existing SVG supplies its full [left, top, width, height]
-      // extent and draws with box. A plot with fixed-size glyphs uses project(point).
-      // Each view lives with its host for the lifetime of the page.
-      export function createPointView(
-        host,
-        {
-          points,
-          extent,
-          markerRadius = 0,
-          maxZoom,
-          panHost,
-          draw,
-          onPick,
-          onHover,
-          onPan,
-          gestureStep
+      // World coordinates increase right and down. Positions in the viewport are CSS pixels.
+      /** @typedef {Readonly<{id: string, x: number, y: number}>} MapPoint */
+      /** @typedef {readonly [x: number, y: number]} Position */
+      /** @typedef {readonly [left: number, top: number, width: number, height: number]} Extent */
+      /**
+       * @typedef {object} Layout
+       * @property {readonly MapPoint[]} points
+       * @property {number} maxZoom
+       * @property {Extent} [extent] Original SVG viewBox. Omit for fixed-size marks.
+       * @property {number} [markerRadius] Outer radius in SVG units.
+       */
+
+      /** @param {number} n @param {number} lo @param {number} hi */
+      function limit(n, lo, hi) {
+        return Math.max(lo, Math.min(hi, n));
+      }
+
+      /** @param {readonly MapPoint[]} points @returns {Extent} */
+      function pointBounds(points) {
+        if (!points.length) return [0, 0, 1, 1];
+        let left = Infinity,
+          top = Infinity,
+          right = -Infinity,
+          bottom = -Infinity;
+        for (const { x, y } of points) {
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
         }
-      ) {
+        return [left, top, right - left, bottom - top];
+      }
+
+      /**
+       * Own the transform and the last framing request independently of drawing and input.
+       * @param {Layout} layout
+       */
+      export function createViewport({ points, extent, markerRadius = 0, maxZoom }) {
+        if (!Number.isFinite(maxZoom) || maxZoom < 1) throw new RangeError('Invalid maxZoom');
+        if (!Number.isFinite(markerRadius) || markerRadius < 0)
+          throw new RangeError('Invalid markerRadius');
+        if (
+          extent &&
+          (extent.length !== 4 ||
+            !extent.every(Number.isFinite) ||
+            extent[2] <= 0 ||
+            extent[3] <= 0)
+        ) {
+          throw new RangeError('Expected a finite extent with positive width and height');
+        }
+        /** @type {Map<string, MapPoint>} */
+        let byId;
+        /** @type {Extent} */
+        let bounds;
+        /** @type {{box: Extent, fit: boolean} | undefined} */
+        let framing;
         let zoom = 1,
-          cx,
-          cy,
-          width,
-          height,
-          unit,
-          bounds,
-          byId;
-        const limit = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-        // Opposite zoom steps can leave a fractional pixel of magnification.
-        const boundedZoom = (factor) =>
-          zoom * factor < 1.000001 ? 1 : Math.min(maxZoom, zoom * factor);
-        function project({ x, y }) {
-          return [width / 2 + (x - cx) * unit * zoom, height / 2 + (y - cy) * unit * zoom];
+          cx = 0,
+          cy = 0,
+          width = 0,
+          height = 0,
+          unit = 1;
+
+        /** @param {string} id */
+        function point(id) {
+          const p = byId.get(id);
+          if (!p) throw new RangeError('Unknown map point: ' + id);
+          return p;
         }
-        function redraw() {
-          const rect = host.getBoundingClientRect();
-          width = rect.width;
-          height = rect.height;
-          if (!width || !height) return;
+
+        function constrain() {
           const [left, top, w, h] = bounds;
-          unit = Math.min((width - (extent ? 0 : 40)) / w, (height - (extent ? 0 : 48)) / h);
-          // Keep the paper artwork inside its original frame. An Atlas edge point
-          // can move all the way to the center, with no offset at the initial zoom.
+          // Keep scaled artwork in its frame. Fixed-size marks can pan to the center.
           const margin = extent ? 0.5 / zoom : Math.max(0, 1 / zoom - 0.5);
           cx = limit(cx, left + w * margin, left + w * (1 - margin));
           cy = limit(cy, top + h * margin, top + h * (1 - margin));
-          const box = [cx - w / (2 * zoom), cy - h / (2 * zoom), w / zoom, h / zoom];
-          host.classList.toggle('zoomed', zoom > 1);
-          panHost.hidden = zoom === 1;
-          draw({ box, project, zoom, width, height });
         }
-        function reset() {
-          zoom = 1;
-          cx = bounds[0] + bounds[2] / 2;
-          cy = bounds[1] + bounds[3] / 2;
-          redraw();
-        }
-        function setLayout(next) {
-          byId = new Map(next.map((p) => [p.id, p]));
-          bounds = extent ?? pointBounds(next);
-          reset();
-        }
-        function zoomBy(factor, id) {
-          zoom = boundedZoom(factor);
-          if (id !== undefined) ({ x: cx, y: cy } = byId.get(id));
-          redraw();
-        }
-        // Hold the map location under the pointer steady, including a moving pinch midpoint.
-        function zoomAt(factor, [x, y], [toX, toY] = [x, y]) {
-          const next = boundedZoom(factor);
-          cx += ((x - width / 2) / zoom - (toX - width / 2) / next) / unit;
-          cy += ((y - height / 2) / zoom - (toY - height / 2) / next) / unit;
-          zoom = next;
-          redraw();
-        }
-        function frame(ids, fit) {
-          const [x, y, w, h] = pointBounds(ids.map((id) => byId.get(id)));
-          // Paper zoom steps are powers of two. A single Atlas point only needs panning.
+
+        function frame() {
+          if (!framing || !width || !height) return;
+          const {
+            box: [x, y, w, h],
+            fit
+          } = framing;
           if (fit) zoom = maxZoom;
           const inset = () => Math.max(24, markerRadius * unit * zoom);
           while (
@@ -1444,56 +1455,262 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           ) {
             zoom = Math.max(1, zoom / 2);
           }
-          const halfX = (width / 2 - inset()) / (unit * zoom);
-          const halfY = (height / 2 - inset()) / (unit * zoom);
+          const halfX = Math.max(0, width / 2 - inset()) / (unit * zoom);
+          const halfY = Math.max(0, height / 2 - inset()) / (unit * zoom);
           cx = fit ? x + w / 2 : limit(cx, x + w - halfX, x + halfX);
           cy = fit ? y + h / 2 : limit(cy, y + h - halfY, y + halfY);
-          redraw();
+          constrain();
         }
-        function pan(x, y) {
+
+        function measure() {
+          const [, , w, h] = bounds;
+          // Ignore a collapsed axis when scaling a line. A single location stays centered.
+          const sx = w ? Math.max(1, width - (extent ? 0 : 40)) / w : Infinity;
+          const sy = h ? Math.max(1, height - (extent ? 0 : 48)) / h : Infinity;
+          unit = w || h ? Math.min(sx, sy) : 1;
+        }
+
+        /** @param {number} w @param {number} h */
+        function resize(w, h) {
+          if (width === w && height === h) return;
+          width = w;
+          height = h;
+          measure();
+          frame();
+        }
+
+        function reset() {
+          framing = undefined;
+          zoom = 1;
+          cx = bounds[0] + bounds[2] / 2;
+          cy = bounds[1] + bounds[3] / 2;
+        }
+
+        /** @param {readonly MapPoint[]} next */
+        function setLayout(next) {
+          /** @type {Map<string, MapPoint>} */
+          const index = new Map();
+          for (const p of next) {
+            if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || index.has(p.id)) {
+              throw new RangeError('Points need finite coordinates and unique IDs');
+            }
+            index.set(p.id, p);
+          }
+          byId = index;
+          bounds = extent ?? pointBounds(next);
+          measure();
+          reset();
+        }
+
+        /** @param {readonly string[]} ids @param {boolean} fit */
+        function show(ids, fit) {
+          if (!ids.length) return;
+          framing = { box: pointBounds(ids.map(point)), fit };
+          frame();
+        }
+
+        /** @param {number} factor */
+        function boundedZoom(factor) {
+          if (!Number.isFinite(factor) || factor <= 0) throw new RangeError('Invalid zoom factor');
+          // Opposite zoom steps can leave a fractional pixel of magnification.
+          return zoom * factor < 1.000001 ? 1 : Math.min(maxZoom, zoom * factor);
+        }
+
+        /** @param {number} factor @param {string} [id] */
+        function zoomBy(factor, id) {
+          const next = boundedZoom(factor);
+          if (id !== undefined) ({ x: cx, y: cy } = point(id));
+          framing = undefined;
+          zoom = next;
+          constrain();
+        }
+
+        /**
+         * Keep the world point under the pointer, including a moving pinch midpoint.
+         * @param {number} factor
+         * @param {Position} from
+         * @param {Position} [to]
+         */
+        function zoomAt(factor, from, to = from) {
+          const next = boundedZoom(factor);
+          framing = undefined;
+          cx += ((from[0] - width / 2) / zoom - (to[0] - width / 2) / next) / unit;
+          cy += ((from[1] - height / 2) / zoom - (to[1] - height / 2) / next) / unit;
+          zoom = next;
+          constrain();
+        }
+
+        /** @param {number} dx @param {number} dy */
+        function pan(dx, dy) {
+          framing = undefined;
+          cx += dx / (unit * zoom);
+          cy += dy / (unit * zoom);
+          constrain();
+        }
+
+        // A saved frame must keep its own transform after navigation.
+        function projector() {
+          const scale = unit * zoom;
+          const x0 = cx,
+            y0 = cy,
+            midX = width / 2,
+            midY = height / 2;
+          /** @param {{x: number, y: number}} p @returns {Position} */
+          return ({ x, y }) => [midX + (x - x0) * scale, midY + (y - y0) * scale];
+        }
+
+        /** @param {Position} at @param {number} radius */
+        function nearby(at, radius) {
+          const project = projector();
+          const hits = [];
+          for (const p of byId.values()) {
+            const [x, y] = project(p);
+            const distance = Math.hypot(x - at[0], y - at[1]);
+            if (distance <= radius && x >= 0 && y >= 0 && x <= width && y <= height)
+              hits.push({ id: p.id, distance });
+          }
+          hits.sort((a, b) => a.distance - b.distance);
+          return hits.map((p) => p.id);
+        }
+
+        function snapshot() {
+          const w = bounds[2] / zoom,
+            h = bounds[3] / zoom;
+          /** @type {Extent} */
+          const box = [cx - w / 2, cy - h / 2, w, h];
+          return { box, project: projector(), zoom, width, height };
+        }
+
+        setLayout(points);
+        return {
+          resize,
+          reset,
+          setLayout,
+          zoomBy,
+          zoomAt,
+          pan,
+          show,
+          nearby,
+          snapshot,
+          get zoom() {
+            return zoom;
+          }
+        };
+      }
+
+      /** @typedef {ReturnType<typeof createViewport>} Viewport */
+      /** @typedef {ReturnType<Viewport['snapshot']>} MapFrame */
+      /** @typedef {{ids: string[], at: Position, target: Element}} MapHit */
+      /** @typedef {MapHit | {ids: [], target?: undefined}} MapHover */
+      /**
+       * @typedef {object} ViewControls
+       * @property {HTMLElement} panHost
+       * @property {(frame: MapFrame) => void} draw
+       * @property {(hit: MapHit) => void} onPick
+       * @property {(hit: MapHover) => void} [onHover]
+       * @property {() => void} [onPan] Manual pan or gesture, before redrawing.
+       * @property {number} [gestureStep] Enable wheel and pinch zoom with this wheel step limit.
+       */
+      /**
+       * @typedef {object} PointView
+       * @property {number} zoom
+       * @property {() => void} redraw
+       * @property {Viewport['reset']} reset
+       * @property {Viewport['setLayout']} setLayout
+       * @property {Viewport['zoomBy']} zoomBy
+       * @property {Viewport['zoomAt']} zoomAt
+       * @property {(ids: readonly string[]) => void} fit
+       * @property {(ids: readonly string[]) => void} reveal
+       * @property {() => void} destroy
+       */
+
+      /**
+       * Draw immediately when visible. Selection belongs to the caller. Destroy before remounting.
+       * @param {HTMLElement | SVGElement} host
+       * @param {Layout & ViewControls} options
+       * @returns {Readonly<PointView>}
+       */
+      export function createPointView(host, options) {
+        const { panHost, draw, onPick, onHover, onPan, gestureStep } = options;
+        if (gestureStep !== undefined && (!Number.isFinite(gestureStep) || gestureStep <= 1))
+          throw new RangeError('gestureStep must be greater than 1');
+        const viewport = createViewport(options);
+        const controller = new AbortController();
+        const { signal } = controller;
+        const wasHidden = panHost.hidden;
+        function redraw() {
+          if (signal.aborted) return;
+          const { width, height } = host.getBoundingClientRect();
+          if (!width || !height) return;
+          viewport.resize(width, height);
+          host.classList.toggle('zoomed', viewport.zoom > 1);
+          panHost.hidden = viewport.zoom === 1;
+          draw(viewport.snapshot());
+        }
+
+        /** @param {number} dx @param {number} dy */
+        function pan(dx, dy) {
           onPan?.();
-          cx += x / (unit * zoom);
-          cy += y / (unit * zoom);
+          viewport.pan(dx, dy);
           redraw();
         }
-        for (const [name, symbol, x, y] of [
+        const directions = /** @type {const} */ ([
           ['left', '←', -1, 0],
           ['up', '↑', 0, -1],
           ['down', '↓', 0, 1],
           ['right', '→', 1, 0]
-        ]) {
+        ]);
+        const buttons = directions.map(([name, symbol, x, y]) => {
           const button = document.createElement('button');
           button.type = 'button';
           button.textContent = symbol;
           button.title = 'Pan ' + name;
           button.setAttribute('aria-label', button.title);
-          button.onclick = () => pan((x * width) / 4, (y * height) / 4);
+          button.addEventListener(
+            'click',
+            () => {
+              const { width, height } = host.getBoundingClientRect();
+              pan((x * width) / 4, (y * height) / 4);
+            },
+            { signal }
+          );
           panHost.append(button);
-        }
+          return button;
+        });
+
+        /** @param {MouseEvent | Touch} e @returns {Position} */
         function local(e) {
           const r = host.getBoundingClientRect();
           return [e.clientX - r.left, e.clientY - r.top];
         }
+        /** @param {MouseEvent} e @returns {MapHit} */
         function hit(e) {
           const at = local(e);
-          const radius = e.pointerType === 'touch' ? 17 : 10;
-          const hits = [];
-          for (const point of byId.values()) {
-            const [x, y] = project(point);
-            const distance = Math.hypot(x - at[0], y - at[1]);
-            if (distance <= radius && x >= 0 && y >= 0 && x <= width && y <= height)
-              hits.push({ id: point.id, distance });
-          }
-          hits.sort((a, b) => a.distance - b.distance);
-          return { ids: hits.map((p) => p.id), at, target: e.target };
+          const radius = 'pointerType' in e && e.pointerType === 'touch' ? 17 : 10;
+          const target = e.target instanceof Element ? e.target : host;
+          return { ids: viewport.nearby(at, radius), at, target };
         }
-        let press, dragged, pinch;
-        host.addEventListener('pointerdown', (e) => {
+        /** @type {{id: number, x: number, y: number} | null} */
+        let press = null;
+        /** @type {{at: Position, distance: number} | null} */
+        let pinch = null;
+        let dragged = false;
+        // HTML and SVG hosts share these input events, but declare different overloads.
+        /**
+         * @template {keyof GlobalEventHandlersEventMap} K
+         * @param {K} type
+         * @param {(e: GlobalEventHandlersEventMap[K]) => void} handle
+         * @param {AddEventListenerOptions} [config]
+         */
+        function listen(type, handle, config) {
+          host.addEventListener(type, /** @type {EventListener} */ (handle), { ...config, signal });
+        }
+        listen('pointerdown', (e) => {
           if (!e.isPrimary || e.button !== 0 || pinch) return;
           dragged = false;
           press = { id: e.pointerId, x: e.clientX, y: e.clientY };
         });
-        host.addEventListener('pointermove', (e) => {
+        listen('pointermove', (e) => {
           if (pinch || !e.isPrimary) return;
           if (!press) {
             if (e.pointerType !== 'touch') onHover?.(hit(e));
@@ -1505,7 +1722,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if (!dragged && Math.hypot(dx, dy) < 5) return;
           if (!dragged) host.setPointerCapture(e.pointerId);
           dragged = true;
-          if (zoom > 1) {
+          if (viewport.zoom > 1) {
             host.classList.add('dragging');
             pan(dx, dy);
           }
@@ -1513,37 +1730,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           press.y = e.clientY;
         });
         function release() {
+          if (press && host.hasPointerCapture(press.id)) host.releasePointerCapture(press.id);
           press = null;
           host.classList.remove('dragging');
         }
-        host.addEventListener('pointerup', release);
-        host.addEventListener('pointercancel', release);
-        host.addEventListener('pointerleave', () => {
+        listen('pointerup', release);
+        listen('pointercancel', release);
+        listen('pointerleave', () => {
           if (!dragged) release();
           onHover?.({ ids: [] });
         });
-        host.addEventListener('click', (e) => {
+        listen('click', (e) => {
           if (!dragged && !pinch) onPick(hit(e));
         });
         if (gestureStep) {
-          host.addEventListener(
+          listen(
             'wheel',
             (e) => {
-              if (!e.deltaY || (zoom === 1 && e.deltaY > 0 && !e.ctrlKey)) return;
+              if (!e.deltaY || (viewport.zoom === 1 && e.deltaY > 0 && !e.ctrlKey)) return;
               e.preventDefault();
-              const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1);
+              const line = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? host.clientHeight : 1;
+              const factor = Math.exp(-e.deltaY * line * (e.ctrlKey ? 0.009 : 0.0012));
               onPan?.();
-              zoomAt(
-                limit(
-                  Math.exp(-pixels * (e.ctrlKey ? 0.009 : 0.0012)),
-                  1 / gestureStep,
-                  gestureStep
-                ),
-                local(e)
-              );
+              viewport.zoomAt(Math.max(1 / gestureStep, Math.min(gestureStep, factor)), local(e));
+              redraw();
             },
             { passive: false }
           );
+          /** @param {TouchEvent} e @returns {{at: Position, distance: number}} */
           function pinchAt(e) {
             const [[x, y], [u, v]] = Array.from(e.touches, local);
             return {
@@ -1551,7 +1765,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               distance: Math.max(1, Math.hypot(x - u, y - v))
             };
           }
-          host.addEventListener(
+          listen(
             'touchstart',
             (e) => {
               if (e.touches.length !== 2) return;
@@ -1561,14 +1775,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             },
             { passive: true }
           );
-          host.addEventListener(
+          listen(
             'touchmove',
             (e) => {
               if (!pinch || e.touches.length !== 2) return;
               if (e.cancelable) e.preventDefault();
               const next = pinchAt(e);
               onPan?.();
-              zoomAt(next.distance / pinch.distance, pinch.at, next.at);
+              viewport.zoomAt(next.distance / pinch.distance, pinch.at, next.at);
+              redraw();
               pinch = next;
             },
             { passive: false }
@@ -1576,90 +1791,139 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           const end = () => {
             pinch = null;
           };
-          host.addEventListener('touchend', end);
-          host.addEventListener('touchcancel', end);
+          listen('touchend', end);
+          listen('touchcancel', end);
         }
-        setLayout(points);
-        new ResizeObserver(redraw).observe(host);
+        const observer = new ResizeObserver(redraw);
+        redraw();
+        observer.observe(host);
         return {
           redraw,
-          reset,
-          setLayout,
-          zoomBy,
-          zoomAt,
-          fit: (ids) => frame(ids, true),
-          reveal: (ids) => frame(ids, false),
+          reset() {
+            viewport.reset();
+            redraw();
+          },
+          setLayout(points) {
+            viewport.setLayout(points);
+            redraw();
+          },
+          zoomBy(factor, id) {
+            viewport.zoomBy(factor, id);
+            redraw();
+          },
+          zoomAt(factor, from, to) {
+            viewport.zoomAt(factor, from, to);
+            redraw();
+          },
+          fit(ids) {
+            viewport.show(ids, true);
+            redraw();
+          },
+          reveal(ids) {
+            viewport.show(ids, false);
+            redraw();
+          },
           get zoom() {
-            return zoom;
+            return viewport.zoom;
+          },
+          destroy() {
+            if (signal.aborted) return;
+            controller.abort();
+            observer.disconnect();
+            release();
+            host.classList.remove('zoomed');
+            for (const button of buttons) button.remove();
+            panHost.hidden = wasHidden;
           }
         };
       }
 
-      function pointBounds(points) {
-        const x = points.map((p) => p.x),
-          y = points.map((p) => p.y);
-        const left = Math.min(...x),
-          top = Math.min(...y);
-        return [left, top, Math.max(...x) - left, Math.max(...y) - top];
-      }
-
-      // Use the same keyboard-accessible list for coincident marks and named searches.
+      /**
+       * Create a searchable dialog. Ties retain the caller's order.
+       * @param {object} options
+       * @param {(id: string) => {name: string, detail: string}} options.describe
+       * @param {(id: string) => void} options.choose
+       */
       export function createPointChooser({ describe, choose }) {
         const dialog = document.createElement('dialog');
         dialog.className = 'map-chooser';
-        dialog.innerHTML = `
-          <header><h2></h2><button type="button" aria-label="Close">×</button></header>
-          <input type="search" aria-label="Filter choices" placeholder="Filter by name" />
-          <p role="status"></p><div class="map-results"></div>`;
-        const input = dialog.querySelector('input'),
-          results = dialog.querySelector('.map-results');
-        dialog.querySelector('button').onclick = () => dialog.close();
+        const header = document.createElement('header');
+        const title = document.createElement('h2');
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '×';
+        close.setAttribute('aria-label', 'Close');
+        close.onclick = () => dialog.close();
+        header.append(title, close);
+        const input = document.createElement('input');
+        input.type = 'search';
+        input.setAttribute('aria-label', 'Filter choices');
+        input.placeholder = 'Filter by name';
+        const status = document.createElement('p');
+        status.setAttribute('role', 'status');
+        const results = document.createElement('div');
+        results.className = 'map-results';
+        dialog.append(header, input, status, results);
         document.body.append(dialog);
-        let choices;
+
+        /** @param {string} id */
+        function choice(id) {
+          const { name, detail } = describe(id);
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.textContent = name;
+          const info = document.createElement('span');
+          info.textContent = detail;
+          item.append(info);
+          item.onclick = () => {
+            dialog.close();
+            choose(id);
+          };
+          return { item, name: name.toLowerCase(), text: (name + ' ' + detail).toLowerCase() };
+        }
+        /** @type {ReturnType<typeof choice>[]} */
+        let choices = [];
         function filter() {
           const query = input.value.trim().toLowerCase();
           const terms = query.split(/\s+/);
-          // A search for BFGS should offer BFGS before L-BFGS, even if L-BFGS is closer.
           const matches = choices.filter((c) => terms.every((term) => c.text.includes(term)));
-          const priority = (c) => (c.name === query ? 0 : c.name.startsWith(query) ? 1 : 2);
-          matches.sort((a, b) => priority(a) - priority(b));
+          // An exact BFGS match takes priority over L-BFGS even if L-BFGS is closer.
+          /** @param {string} name */
+          const priority = (name) => (name === query ? 0 : name.startsWith(query) ? 1 : 2);
+          matches.sort((a, b) => priority(a.name) - priority(b.name));
           results.replaceChildren(...matches.map((c) => c.item));
-          dialog.querySelector('p').textContent = matches.length
+          status.textContent = matches.length
             ? matches.length + ' of ' + choices.length
             : 'No matches';
           results.scrollTop = 0;
         }
         input.oninput = filter;
         input.onkeydown = (e) => {
-          const first = results.firstElementChild;
+          const first = results.querySelector('button');
           if (e.key === 'ArrowDown') {
             e.preventDefault();
             first?.focus();
           }
           if (e.key === 'Enter') first?.click();
         };
-        return (ids, title) => {
-          dialog.setAttribute('aria-label', title);
-          dialog.querySelector('h2').textContent = title;
+        /** @param {readonly string[]} ids @param {string} heading */
+        function open(ids, heading) {
+          if (!dialog.isConnected) return;
+          dialog.setAttribute('aria-label', heading);
+          title.textContent = heading;
           input.value = '';
-          choices = ids.map((id) => {
-            const { name, detail } = describe(id);
-            const item = document.createElement('button');
-            item.type = 'button';
-            item.textContent = name;
-            const info = document.createElement('span');
-            info.textContent = detail;
-            item.append(info);
-            item.onclick = () => {
-              dialog.close();
-              choose(id);
-            };
-            return { item, name: name.toLowerCase(), text: (name + ' ' + detail).toLowerCase() };
-          });
+          choices = ids.map(choice);
           filter();
           dialog.showModal();
           input.focus();
+        }
+        open.destroy = () => {
+          dialog.close();
+          dialog.remove();
+          results.replaceChildren();
+          choices = [];
         };
+        return open;
       }
 
       function svgNode(tag, attrs = {}) {
@@ -1909,6 +2173,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           position(cursor, host.matches(':focus-visible') ? points[index] : null);
           host.setAttribute('aria-activedescendant', points[index].option.id);
         }
+        /** @param {MapFrame} frame */
         function draw(frame) {
           const { zoom, project } = frame;
           width = frame.width;
@@ -2041,16 +2306,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           closeAll();
           openChooser([...byId.keys()], op ? 'Find an optimizer setting' : 'Find a problem');
         };
+        /** @param {MapHover} hit */
         function hits({ ids, target }) {
-          if (target?.matches('.label')) return [points[Number(target.dataset.index)]];
+          if (target?.matches('.label')) return [points[Number(target.getAttribute('data-index'))]];
           return ids.map((key) => byId.get(key));
         }
+        /** @param {MapHover} hit */
         function onHover(hit) {
           const a = hits(hit);
           host.style.cursor = a.length ? 'pointer' : '';
           if (a.length) preview(a[0], a.length);
           else scheduleDismissal();
         }
+        /** @param {MapHit} hit */
         function onPick(hit) {
           closeAll();
           const a = hits(hit);

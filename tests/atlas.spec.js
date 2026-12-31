@@ -1,3 +1,5 @@
+import { copyFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 const meyer = '/optimizer-atlas/#problem=meyer&color=objective';
@@ -11,13 +13,19 @@ const find = async (page, kind, query) => {
 test('the standalone Atlas can find either kind of point and explain a neighbor offline', async ({
   page,
   context
-}) => {
+}, testInfo) => {
+  // A downloaded page has no neighboring site files, even when file: access is allowed.
+  const standalone = pathToFileURL(testInfo.outputPath('atlas.html'));
+  await copyFile(new URL('../optimizer-atlas/index.html', import.meta.url), standalone);
   await context.setOffline(true);
   const requests = [];
   page.on('request', (request) => {
-    if (request.url().startsWith('http')) requests.push(request.url());
+    const url = request.url();
+    if (url !== standalone.href && /^(https?|file):/.test(url)) requests.push(url);
   });
-  await page.goto(new URL('../optimizer-atlas/index.html', import.meta.url).href);
+  await page.goto(standalone.href);
+  // Firefox can block a neighboring file before reporting a request.
+  await expect(page.locator('script[src], link[rel="stylesheet"]')).toHaveCount(0);
   await find(page, 'Find an optimizer setting', 'BFGS');
   await expect(page.locator('#oi strong')).toHaveText('BFGS');
   await find(page, 'Find a problem', 'Meyer');
