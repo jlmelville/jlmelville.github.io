@@ -77,3 +77,54 @@ test('destroying an open chooser removes its dialog', async ({ page }) => {
   await chooser.evaluate((open) => open.destroy());
   await expect(page.locator('dialog')).toHaveCount(0);
 });
+
+test('only a searchable group offers to map all matches, leaving single picks intact', async ({
+  page
+}) => {
+  const chooser = await page.evaluateHandle(async () => {
+    const { createPointChooser } = await import('/site/map-view.js');
+    const open = createPointChooser({
+      describe: (id) => ({ name: id, detail: 'Result', searchText: id }),
+      choose: (id) => (document.title = id)
+    });
+    open(['L-BFGS', 'BFGS', 'CG'], 'Find', {
+      query: 'BFGS',
+      onShow: (ids, query) => (document.title = [query, ...ids].join(' / '))
+    });
+    return open;
+  });
+  const input = page.getByRole('searchbox');
+  const show = page.getByRole('button', { name: 'Show on map' });
+  await expect(input).toHaveValue('BFGS');
+  await input.fill('Result');
+  await expect(show).toBeHidden();
+  await input.clear();
+  await expect(show).toBeHidden();
+  await input.fill(' bfgs ');
+  await show.click();
+  await expect(page).toHaveTitle('bfgs / BFGS / L-BFGS');
+  await chooser.evaluate((open) => open(['L-BFGS', 'BFGS'], 'Nearby'));
+  await expect(input).toHaveValue('');
+  await input.fill('bfgs');
+  await expect(show).toBeHidden();
+  await input.press('Enter');
+  await expect(page).toHaveTitle('BFGS');
+});
+
+test('labels reserve space for pins, other marks and previously placed names', async ({ page }) => {
+  const placements = await page.evaluate(async () => {
+    const { createLabelPlacer } = await import('/site/map-view.js');
+    const point = { x: 120, y: 75 };
+    const place = createLabelPlacer({
+      width: 240,
+      height: 150,
+      points: [point, { x: 142, y: 75 }],
+      radius: 5,
+      occupied: [{ left: 0, right: 105, top: 65, bottom: 85 }]
+    });
+    return [place(point, 'A'), place(point, 'B'), place(point, 'C'), place({ x: -1, y: 10 }, 'D')];
+  });
+  expect(placements[0].y).toBeLessThan(75);
+  expect(placements[1].y).toBeGreaterThan(75);
+  expect(placements.slice(2)).toEqual([null, null]);
+});

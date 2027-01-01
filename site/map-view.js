@@ -244,7 +244,7 @@ export function createPointView(host, options) {
 /**
  * Create a searchable dialog. Ties retain the caller's order.
  * @param {object} options
- * @param {(id: string) => {name: string, detail: string}} options.describe
+ * @param {(id: string) => {name: string, detail: string, searchText?: string}} options.describe
  * @param {(id: string) => void} options.choose
  */
 export function createPointChooser({ describe, choose }) {
@@ -266,12 +266,19 @@ export function createPointChooser({ describe, choose }) {
   status.setAttribute('role', 'status');
   const results = document.createElement('div');
   results.className = 'map-results';
-  dialog.append(header, input, status, results);
+  const show = document.createElement('button');
+  show.type = 'button';
+  show.className = 'map-show';
+  show.textContent = 'Show on map';
+  const row = document.createElement('div');
+  row.className = 'map-search-actions';
+  row.append(status, show);
+  dialog.append(header, input, row, results);
   document.body.append(dialog);
 
   /** @param {string} id */
   function choice(id) {
-    const { name, detail } = describe(id);
+    const { name, detail, searchText = name + ' ' + detail } = describe(id);
     const item = document.createElement('button');
     item.type = 'button';
     item.textContent = name;
@@ -282,7 +289,7 @@ export function createPointChooser({ describe, choose }) {
       dialog.close();
       choose(id);
     };
-    return { item, name: name.toLowerCase(), text: (name + ' ' + detail).toLowerCase() };
+    return { id, item, name: name.toLowerCase(), text: searchText.toLowerCase() };
   }
   /** @type {ReturnType<typeof choice>[]} */
   let choices = [];
@@ -298,6 +305,14 @@ export function createPointChooser({ describe, choose }) {
     status.textContent = matches.length
       ? matches.length + ' of ' + choices.length
       : 'No matches';
+    show.hidden = !onShow || !query || !matches.length;
+    show.onclick = () => {
+      dialog.close();
+      onShow?.(
+        matches.map((m) => m.id),
+        input.value.trim()
+      );
+    };
     results.scrollTop = 0;
   }
   input.oninput = filter;
@@ -309,12 +324,20 @@ export function createPointChooser({ describe, choose }) {
     }
     if (e.key === 'Enter') first?.click();
   };
-  /** @param {readonly string[]} ids @param {string} heading */
-  function open(ids, heading) {
+  /** @typedef {(ids: string[], query: string) => void} ShowResults */
+  /** @type {ShowResults | undefined} */
+  let onShow;
+  /**
+   * @param {readonly string[]} ids
+   * @param {string} heading
+   * @param {{query?: string, onShow?: ShowResults}} [search]
+   */
+  function open(ids, heading, search = {}) {
     if (!dialog.isConnected) return;
     dialog.setAttribute('aria-label', heading);
     title.textContent = heading;
-    input.value = '';
+    input.value = search.query ?? '';
+    onShow = search.onShow;
     choices = ids.map(choice);
     filter();
     dialog.showModal();
@@ -324,7 +347,109 @@ export function createPointChooser({ describe, choose }) {
     dialog.close();
     dialog.remove();
     results.replaceChildren();
+    show.onclick = null;
+    onShow = undefined;
     choices = [];
   };
   return open;
+}
+
+/**
+ * Keep an applied search accessible after the finder closes. Call with count 0 to hide.
+ * @param {HTMLElement} host Empty container owned by the page.
+ * @param {{edit: () => void, fit: () => void, clear: () => void}} actions
+ */
+export function createSearchSummary(host, actions) {
+  /** @param {string} text @param {() => void} run */
+  function action(text, run) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = text;
+    button.onclick = run;
+    return button;
+  }
+  const results = action('', actions.edit);
+  host.classList.add('map-search-summary');
+  host.hidden = true;
+  host.replaceChildren(
+    results,
+    action('Fit results', actions.fit),
+    action('Clear search', actions.clear)
+  );
+  /** @param {string} query @param {number} count @param {string} [label] */
+  return (query, count, label = '') => {
+    host.hidden = count === 0;
+    const source = label ? ' · ' + label : '';
+    results.textContent = '“' + query + '” (' + count + ')' + source;
+    results.setAttribute('aria-label', 'Results for ' + results.textContent);
+  };
+}
+
+/** @typedef {{x: number, y: number, radius?: number}} LabelPoint */
+/** @typedef {Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>} LabelBox */
+/** @type {CanvasRenderingContext2D | null | undefined} */
+let measurementContext;
+/**
+ * Start one pass over the visible labels, in the caller's priority order.
+ * All positions and sizes are local CSS pixels, independent of map magnification.
+ * @param {object} options
+ * @param {number} options.width
+ * @param {number} options.height
+ * @param {readonly LabelPoint[]} options.points
+ * @param {number} [options.radius] Default marker radius, overridden by a point's radius.
+ * @param {readonly LabelBox[]} [options.occupied] Existing labels and controls.
+ * @param {string} [options.font] Canvas font for measuring the rendered text.
+ */
+export function createLabelPlacer({
+  width,
+  height,
+  points,
+  radius = 0,
+  occupied = [],
+  font = '500 13px system-ui'
+}) {
+  const context = (measurementContext ??= document.createElement('canvas').getContext('2d'));
+  if (!context) throw new Error('Text measurement unavailable');
+  const blocked = [...occupied];
+  for (const { x, y, radius: r = radius } of points) {
+    if (x < -r || y < -r || x > width + r || y > height + r) continue;
+    blocked.push({ left: x - r, right: x + r, top: y - r, bottom: y + r });
+  }
+  /** @param {LabelPoint} point @param {string} text */
+  return (point, text) => {
+    if (point.x < 0 || point.y < 0 || point.x > width || point.y > height) return null;
+    context.font = font;
+    const metrics = context.measureText(text);
+    const half = metrics.width / 2 + 4;
+    const halfHeight = Math.max(
+      10,
+      (metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent) / 2 + 2
+    );
+    const gap = point.radius ?? radius;
+    const side = half + gap + 2;
+    const above = halfHeight + gap + 2;
+    for (const [dx, dy] of [
+      [side, 0],
+      [-side, 0],
+      [0, -above],
+      [0, above]
+    ]) {
+      const x = point.x + dx,
+        y = point.y + dy;
+      const left = x - half,
+        right = x + half,
+        top = y - halfHeight,
+        bottom = y + halfHeight;
+      if (left < 1 || right > width - 1 || top < 1 || bottom > height - 1) continue;
+      if (
+        blocked.some(
+          (b) => left < b.right && right > b.left && top < b.bottom && bottom > b.top
+        )
+      )
+        continue;
+      blocked.push({ left, right, top, bottom });
+      return { x, y };
+    }
+    return null;
+  };
 }

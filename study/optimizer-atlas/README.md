@@ -3,6 +3,12 @@
 [Open the linked maps](https://jlmelville.github.io/optimizer-atlas/) or open
 [`optimizer-atlas/index.html`](../../optimizer-atlas/index.html) offline.
 
+Use **Find** on either map and choose **Show on map** to highlight a group. For example, open
+[Meyer](https://jlmelville.github.io/optimizer-atlas/#problem=meyer&color=objective) and search the
+settings for `memory 5`. Three of those five settings met the objective target. Switch to gradient
+success and the same five stay highlighted. Neither search changes the selected point. The searches
+last for the visit. Links continue to carry the selection, score and projection.
+
 ## Update the interface
 
 Edit [page.html.in](page.html.in) for the Atlas interface. The

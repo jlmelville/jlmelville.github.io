@@ -78,7 +78,7 @@ export function loadIndex() {
   return indexRequest;
 }
 
-export function createFinder(papers, pick, close, changeQuery) {
+export function createFinder(papers, { pick, close, changeQuery, showOnMap }) {
   const dialog = el('finder');
   const input = el('query');
   const catalog = el('catalog-results');
@@ -90,6 +90,18 @@ export function createFinder(papers, pick, close, changeQuery) {
     records.map((p) => [p.id, searchTerms(p.title + ' ' + p.authors + ' ' + p.year)])
   );
   let version = 0;
+
+  function heading(label, ids, fullText = false) {
+    const query = input.value.trim();
+    const row = node('div', undefined, 'map-search-actions');
+    row.append(node('h3', label + ' · ' + ids.length));
+    if (showOnMap && query && ids.length) {
+      const show = button('Show on map', () => showOnMap({ query, ids, fullText }), 'map-show');
+      show.setAttribute('aria-label', 'Show on map · ' + label);
+      row.append(show);
+    }
+    return row;
+  }
 
   function result(p) {
     const b = button('', () => pick(p.id), 'find-result');
@@ -104,11 +116,9 @@ export function createFinder(papers, pick, close, changeQuery) {
   }
   function listPapers(matches, limit = 12) {
     catalog.replaceChildren(
-      node(
-        'h3',
-        input.value.trim()
-          ? 'Titles and authors · ' + matches.length
-          : 'All papers · ' + records.length
+      heading(
+        input.value.trim() ? 'Titles and authors' : 'All papers',
+        matches.map((p) => p.id)
       )
     );
     for (const p of matches.slice(0, limit)) {
@@ -143,7 +153,13 @@ export function createFinder(papers, pick, close, changeQuery) {
     dialog.querySelector('.finder-body').scrollTop = 0;
   }
   function showHits(hits, limit = 8) {
-    passages.replaceChildren(node('h3', 'Papers with matching pages or sections · ' + hits.length));
+    passages.replaceChildren(
+      heading(
+        'Papers with matching pages or sections',
+        hits.map(([id]) => id),
+        true
+      )
+    );
     if (!hits.length)
       passages.append(node('p', 'No indexed page or passage contains all those words.'));
     for (const [id, locations] of hits.slice(0, limit)) {
@@ -234,11 +250,11 @@ export function createFinder(papers, pick, close, changeQuery) {
       close();
   });
   return {
-    open(q) {
+    open(q, fullText = true) {
       if (!dialog.open) dialog.showModal();
       input.value = q;
       renderTitles();
-      if (q) searchPassages();
+      if (q && fullText) searchPassages();
       input.focus();
     },
     hide() {

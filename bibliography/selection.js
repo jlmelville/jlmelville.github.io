@@ -1,5 +1,7 @@
 // A shared link may name a pair that is no longer in any of the short lists.
-export function selectPair(papers, notes, { paper, by, neighbor }) {
+/** @param {{paper?: string, by?: string, neighbor?: string}} request */
+export function selectPair(papers, notes, request) {
+  const { paper, by, neighbor } = request;
   const seed = papers.get(paper) ?? papers.get('damrich2026');
   const matches = {
     words: seed.neighbors.words,

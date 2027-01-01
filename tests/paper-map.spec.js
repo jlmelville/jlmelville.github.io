@@ -1,5 +1,31 @@
 import { expect, test } from '@playwright/test';
 
+test('zoom reveals readable paper names, then years, and a label opens its paper', async ({
+  page
+}) => {
+  await page.goto('/bibliography/');
+  const overview = page.locator('#paper-landmarks');
+  const labels = page.locator('.paper-labels text');
+  const isomap = labels.filter({ hasText: 'Isomap' });
+  const zoom = page.getByRole('button', { name: 'Zoom in' });
+  await expect(overview).toBeVisible();
+  await expect(labels).toHaveCount(0);
+  await zoom.click();
+  await expect(overview).toBeHidden();
+  await expect(isomap).toHaveText('Isomap');
+  const size = (await isomap.boundingBox()).height;
+  await zoom.click();
+  await expect(isomap).toHaveText('Isomap · 2000');
+  // Measure screen pixels. A scaled label can still report the right CSS font size.
+  expect(Math.abs((await isomap.boundingBox()).height - size)).toBeLessThan(1);
+  await expect(isomap).toBeInViewport();
+  await isomap.click();
+  await expect(page.locator('#seed-cite')).toContainText('Tenenbaum');
+  await page.locator('#reset-map').click();
+  await expect(overview).toBeVisible();
+  await expect(labels).toHaveCount(0);
+});
+
 test('a zoomed paper comparison follows the pair and leaves browser shortcuts alone', async ({
   page
 }) => {
@@ -80,6 +106,60 @@ test('the overlap names both sets of neighbors and links each paper to its compa
   await expect(page.locator('#neighbor-evidence .ranks')).toContainText(/\b[1-8] by distance/);
 });
 
+test('a title search frames the results and keeps the current comparison and manual pan', async ({
+  page
+}) => {
+  const pair = '/bibliography/?paper=damrich2026&by=references&neighbor=lee2013';
+  await page.goto(pair);
+  const map = page.getByRole('group', { name: /Paper map\./ });
+  const query = page.getByRole('searchbox');
+  const button = (name) => page.getByRole('button', { name });
+  const results = button(/Results for “perplexity”/);
+  await page.locator('#map-key summary').click();
+  await button(/Costs and divergences/).click();
+  await button('Find a paper').click();
+  await query.fill('perplexity');
+  await button(/Show on map.*Titles/).click();
+  await expect(map).toBeFocused();
+  await expect(page).toHaveURL(pair);
+  await expect(results).toContainText('“perplexity” (3) · Titles and authors');
+  await expect(page.locator('#reset-map')).toHaveText('4×');
+  await expect(page.locator('#paper-points .search-result')).toHaveCount(3);
+  await expect(page.locator('#paper-points .dimmed')).toHaveCount(0);
+  await expect(page.locator('.paper-labels text[data-key="cao2017"]')).toBeVisible();
+  for (const key of ['cao2017', 'debodt2018-tt', 'strickert2012']) {
+    await expect(page.locator(`circle.search-result[data-key="${key}"]`)).toBeInViewport();
+  }
+  const fitted = await map.getAttribute('viewBox');
+  await button('Pan right').click();
+  const panned = await map.getAttribute('viewBox');
+  expect(panned).not.toBe(fitted);
+  await results.click();
+  await expect(query).toHaveValue('perplexity');
+  await expect(page.locator('#passages')).toBeEmpty();
+  await query.fill('no-such-paper');
+  await expect(button(/Show on map/)).toHaveCount(0);
+  await query.press('Escape');
+  await expect(page).toHaveURL(pair);
+  await expect(map).toHaveAttribute('viewBox', panned);
+  await button('Fit results').click();
+  await expect(map).toHaveAttribute('viewBox', fitted);
+  await button('Next neighbor').click();
+  await expect(page).not.toHaveURL(pair);
+  await expect(results).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(pair);
+  await expect(results).toBeVisible();
+  const beforeClear = await map.getAttribute('viewBox');
+  await button('Clear search').click();
+  await expect(button('Find a paper')).toBeFocused();
+  await expect(
+    page.locator('#paper-points .search-result, #paper-points .search-dimmed')
+  ).toHaveCount(0);
+  await expect(map).toHaveAttribute('viewBox', beforeClear);
+  await expect(page.locator('#neighbor-cite')).toContainText('Lee');
+});
+
 const abort = (route) => route.abort();
 for (const [failure, file, respond] of [
   ['the artwork fails', 'bibliography/map.svg', abort],
@@ -108,11 +188,58 @@ for (const [failure, file, respond] of [
     await page.getByRole('button', { name: 'Next neighbor' }).click();
     await expect(page.locator('#neighbor-position')).toHaveText('2 / 8');
     await expect(page.locator('#neighbor-evidence .ranks')).toHaveText('Ranked 2 by wording');
+    await page.getByRole('button', { name: 'Find a paper' }).click();
+    await page.getByRole('searchbox').fill('perplexity');
+    await expect(page.locator('#catalog-results .find-result')).toHaveCount(3);
+    await expect(page.getByRole('button', { name: /Show on map/ })).toHaveCount(0);
   });
 }
 
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 800 } });
+  test('pinned citations leave author matches reachable on a small map', async ({ page }) => {
+    await page.goto('/bibliography/');
+    await page.getByRole('button', { name: 'Find a paper' }).tap();
+    await page.getByRole('searchbox').fill('Hinton');
+    await page.getByRole('button', { name: /Show on map.*Titles/ }).tap();
+    const results = page.locator('#paper-points circle.search-result');
+    await expect(results).toHaveCount(5);
+    const covered = await results.evaluateAll((dots) =>
+      dots
+        .filter((dot) => {
+          const { x, y, width, height } = dot.getBoundingClientRect();
+          return document.elementFromPoint(x + width / 2, y + height / 2)?.matches('.pin-label');
+        })
+        .map((dot) => dot.dataset.key)
+    );
+    expect(covered).toEqual([]);
+    await page.locator('.paper-labels text[data-key="sutskever2013"]').tap();
+    await expect(page.locator('#seed-cite')).toContainText('Sutskever');
+    await expect(results).toHaveCount(5);
+  });
+
+  test('all matching papers stay highlighted when opening a full-text result', async ({ page }) => {
+    await page.goto('/bibliography/?q=negative+sampling');
+    const passages = page.locator('#passages');
+    await expect(passages.locator('article')).toHaveCount(8);
+    await passages.getByRole('button', { name: /Show on map/ }).tap();
+    const results = page.getByRole('button', { name: /Results for “negative sampling”/ });
+    await expect(results).toContainText('“negative sampling” (24) · Full text');
+    await expect(page.locator('#paper-points .search-result')).toHaveCount(24);
+    await expect(page.locator('#paper-points .search-dimmed')).toHaveCount(141);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true
+    );
+    await results.tap();
+    await expect(page.getByRole('searchbox')).toHaveValue('negative sampling');
+    await passages.locator('article[data-id="mcinnes2018"] button').tap();
+    await expect(page.locator('#seed-cite')).toContainText('McInnes');
+    await expect(results).toBeVisible();
+    await page.getByRole('button', { name: 'Fit results' }).tap();
+    await expect(page.locator('#paper-points .search-result')).toHaveCount(24);
+    await expect(page.locator('#seed-cite')).toContainText('McInnes');
+  });
+
   test('a crowded tap opens a searchable choice, but a ring picks the neighbor directly', async ({
     page
   }) => {

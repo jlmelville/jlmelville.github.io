@@ -33,6 +33,7 @@ body:has(dialog[open]) {
 }
 .map-head,
 .map-guide,
+#paper-search,
 .map-field,
 .map-controls {
   color: var(--ink);
@@ -127,12 +128,47 @@ body:has(dialog[open]) {
 #map svg.zoomed:active {
   cursor: grabbing;
 }
+#map :is(.zoomed, .searching) #paper-landmarks {
+  display: none;
+}
+.paper-labels text {
+  cursor: pointer;
+  text-anchor: middle;
+  font: 500 13px var(--sans);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--atlas);
+  stroke-width: 4px;
+}
+.paper-labels text:hover {
+  fill: var(--link);
+  text-decoration: underline;
+}
+.paper-labels line {
+  pointer-events: none;
+  stroke: #82938b;
+  stroke-width: 1px;
+}
 #map circle[data-key],
 #map .neighbor-marker {
   cursor: pointer;
 }
-#map circle.dimmed {
+#paper-search {
+  padding: 2px 13px 8px;
+}
+#map circle.dimmed,
+#map circle.search-dimmed {
   opacity: 0.16;
+}
+#map circle.search-result {
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+#map svg:not(.zoomed) circle.search-result {
+  r: 5px;
+}
+#map .searching .match-marker {
+  opacity: 0.35;
 }
 #map circle[data-section]:hover {
   stroke: var(--ink);
@@ -809,7 +845,7 @@ body:has(dialog[open]) {
   padding: 6px 20px 16px;
 }
 .finder-body h3 {
-  margin: 10px 0 5px;
+  margin: 0;
   font: 650 13px/1.4 var(--sans);
   color: var(--muted);
 }
@@ -908,7 +944,7 @@ body:has(dialog[open]) {
     grid-template-columns: minmax(0, 1.45fr) minmax(275px, 1fr);
     gap: 18px;
   }
-  #map text {
+  #paper-landmarks text {
     font-size: 15px !important;
   }
   .map-head {
@@ -1050,7 +1086,7 @@ body:has(dialog[open]) {
   }
 }
 @media (max-width: 460px) {
-  #map text {
+  #paper-landmarks text {
     font-size: 17px !important;
   }
   #map circle[data-section] {
@@ -1135,7 +1171,7 @@ body:has(dialog[open]) {
     aspect-ratio: 1.85;
     max-height: 48vh;
   }
-  #map text {
+  #paper-landmarks text {
     font-size: 13px !important;
   }
   #mobile-modes .mode-line {

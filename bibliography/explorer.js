@@ -1,4 +1,4 @@
-import { button, createFinder, link, loadIndex, node, readJSON } from './finder.js?v=7';
+import { button, createFinder, link, loadIndex, node, readJSON } from './finder.js?v=8';
 import { selectPair, pairURL } from './selection.js';
 
 const el = (id) => document.getElementById(id);
@@ -18,6 +18,10 @@ const modes = {
 const papers = new Map();
 const checked = new Map();
 const points = new Map();
+const maxZoom = 4;
+const markerRadius = 8;
+const searchIds = new Set();
+let mapSearch, searchSummary;
 /** @type {import('../site/map-geometry.js').MapPoint[]} */
 const coordinates = [];
 /** @type {ReturnType<typeof import('../site/map-view.js').createPointView>} */
@@ -143,7 +147,16 @@ function showOverlap() {
         { seed, mode: 'words', neighbor: id, linked: false },
         true
       );
-      li.append(link(papers.get(id).title, url));
+      const a = link(papers.get(id).title, url);
+      // Keep a highlighted search in this tab. Copied links still describe just the pair.
+      a.onclick = (event) => {
+        if (!mapSearch || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        history.pushState({ mapSearch }, '', url);
+        fromURL();
+        el('neighbor-title').focus();
+      };
+      li.append(a);
       list.append(li);
     }
     groups.append(node('h3', label), list);
@@ -155,10 +168,10 @@ function pickPaper(id) {
   else if (id !== seed.id) startAt(id);
 }
 async function loadMap() {
-  const [response, { createPointChooser, createPointView }] = await Promise.all([
-    fetch('map.svg?v=6'),
-    import('../site/map-view.js')
-  ]);
+  const [
+    response,
+    { createLabelPlacer, createPointChooser, createPointView, createSearchSummary }
+  ] = await Promise.all([fetch('map.svg?v=7'), import('../site/map-view.js?v=2')]);
   if (!response.ok) throw Error('Could not load the map');
   const svg = new DOMParser().parseFromString(
     await response.text(),
@@ -185,6 +198,7 @@ async function loadMap() {
     }
     for (const b of key.querySelectorAll('button'))
       b.setAttribute('aria-pressed', String(b.dataset.sectionName === name));
+    view.redraw();
   }
   const list = key.querySelector('ul');
   for (const [section, dots] of [...sections].sort(([a], [b]) => a.localeCompare(b))) {
@@ -208,7 +222,8 @@ async function loadMap() {
     }
   });
   overlay = svgNode('g', { class: 'overlay', 'aria-hidden': 'true' });
-  map.append(overlay);
+  const labels = svgNode('g', { class: 'paper-labels', 'aria-hidden': 'true' });
+  map.append(overlay, labels);
   map.addEventListener('pointerover', (event) => {
     if (event.pointerType === 'touch' || event.buttons || !(event.target instanceof Element))
       return;
@@ -234,25 +249,28 @@ async function loadMap() {
       startAt(neighbor);
     }
   });
-  const maxZoom = 4;
   const { x, y, width, height } = map.viewBox.baseVal;
   view = createPointView(map, {
     points: coordinates,
     extent: [x, y, width, height],
-    markerRadius: 8,
+    markerRadius,
     maxZoom,
     panHost: document.querySelector('.map-pan'),
     onPick({ ids, target }) {
       if (!seed) return;
       hideTip();
       const direct = target.closest('[data-key]');
-      // A ring is an explicit comparison action, even in a tight cluster.
-      if (direct && (direct.classList.contains('match-marker') || ids.length < 2))
+      // A label or ring identifies one paper, even in a tight cluster.
+      if (direct && (direct.matches('text, .match-marker') || ids.length < 2))
         pickPaper(direct.getAttribute('data-key'));
       else if (ids.length === 1) pickPaper(ids[0]);
-      else if (ids.length > 1) openChooser(ids, ids.length + ' nearby papers');
+      else if (ids.length > 1) {
+        if (searchIds.size) ids.sort((a, b) => Number(searchIds.has(b)) - Number(searchIds.has(a)));
+        openChooser(ids, ids.length + ' nearby papers');
+      }
     },
-    draw({ box, zoom }) {
+    draw(frame) {
+      const { box, zoom } = frame;
       map.setAttribute('viewBox', box.join(' '));
       hideTip();
       getButton('closer').disabled = zoom >= maxZoom;
@@ -261,16 +279,57 @@ async function loadMap() {
       reset.disabled = zoom <= 1;
       reset.textContent = zoom + '×';
       reset.setAttribute('aria-label', reset.textContent + ' — Reset map view');
-      if (seed) positionLabels();
+      if (seed) {
+        const occupied = positionPins();
+        labelPapers(labels, frame, occupied, createLabelPlacer);
+      }
     }
   });
   const openChooser = createPointChooser({
     describe(id) {
       const p = papers.get(id);
-      return { name: p.title, detail: p.cite + ' · ' + p.year };
+      const suffix = searchIds.has(id) ? ' · Search result' : '';
+      return { name: p.title, detail: p.cite + ' · ' + p.year + suffix };
     },
     choose: pickPaper
   });
+  searchSummary = createSearchSummary(el('paper-search'), {
+    edit: () => getButton('open-search').click(),
+    fit: () => view.fit([...searchIds]),
+    clear: () => {
+      highlightSearch(null);
+      history.replaceState(null, '');
+      view.redraw();
+      getButton('open-search').focus({ preventScroll: true });
+    }
+  });
+}
+
+function highlightSearch(search) {
+  mapSearch = search;
+  searchIds.clear();
+  for (const id of search?.ids ?? []) if (points.has(id)) searchIds.add(id);
+  // Closing the color key also releases its temporary section highlight.
+  if (searchIds.size) getDetails('map-key').open = false;
+  map.classList.toggle('searching', searchIds.size > 0);
+  for (const [id, dot] of points) {
+    dot.classList.toggle('search-result', searchIds.has(id));
+    dot.classList.toggle('search-dimmed', searchIds.size > 0 && !searchIds.has(id));
+  }
+  searchSummary(
+    search?.query ?? '',
+    searchIds.size,
+    search?.fullText ? 'Full text' : 'Titles and authors'
+  );
+}
+
+function showOnMap(search) {
+  finder.hide();
+  highlightSearch(search);
+  save('replaceState');
+  view.fit([...searchIds]);
+  map.focus({ preventScroll: true });
+  map.scrollIntoView({ block: 'nearest' });
 }
 function plot(rows) {
   if (!view) return;
@@ -370,14 +429,16 @@ const pinLabels = ['start', 'selected'].map((kind) => {
   el('pin-labels').append(label);
   return label;
 });
-function positionLabels() {
+function positionPins() {
   const frame = el('map').getBoundingClientRect();
   const taken = [];
   const pins = [seed.id, neighbor].map((key) => points.get(key)?.getBoundingClientRect());
-  const landmarks = [...map.querySelectorAll('text')];
+  const landmarks = [...map.querySelectorAll('#paper-landmarks text')].filter(
+    (label) => label instanceof SVGTextElement
+  );
   const landmarkBoxes = landmarks.map((label) => label.getBoundingClientRect());
-  const markers = [...overlay.querySelectorAll('[data-key]')].map((marker) =>
-    marker.getBoundingClientRect()
+  const markers = [...map.querySelectorAll('.overlay [data-key], circle.search-result')].map(
+    (marker) => marker.getBoundingClientRect()
   );
   const overlap = (a, b) =>
     Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
@@ -477,13 +538,79 @@ function positionLabels() {
       ? 'hidden'
       : '';
   }
+  return [...taken, ...landmarkBoxes].map((r) => ({
+    left: r.left - frame.left,
+    top: r.top - frame.top,
+    right: r.right - frame.left,
+    bottom: r.bottom - frame.top
+  }));
+}
+
+/**
+ * @param {import('../site/map-view.js').MapFrame} frame
+ * @param {typeof import('../site/map-view.js').createLabelPlacer} createLabelPlacer
+ */
+function labelPapers(labels, frame, occupied, createLabelPlacer) {
+  labels.replaceChildren();
+  if (frame.zoom === 1 && !searchIds.size) return;
+  // The marker layer's CTM includes the viewBox transform in all three engines.
+  const matrix = overlay.getCTM();
+  labels.transform.baseVal.initialize(map.createSVGTransformFromMatrix(matrix.inverse()));
+  const neighbors = new Set(currentRows().map((edge) => edge.id));
+  const radius = frame.zoom === 1 ? 5 : 4;
+  const projected = coordinates.map((point) => {
+    const [x, y] = frame.project(point);
+    const selected = point.id === seed.id || point.id === neighbor;
+    const size = selected ? markerRadius : neighbors.has(point.id) ? 6.6 : radius;
+    return { id: point.id, x, y, selected, radius: size * matrix.a };
+  });
+  // Muted background dots can sit behind labels, particularly on a small screen.
+  const active = projected.filter(
+    (p) => p.selected || !points.get(p.id).matches('.dimmed, .search-dimmed')
+  );
+  const place = createLabelPlacer({
+    width: frame.width,
+    height: frame.height,
+    points: active,
+    occupied
+  });
+  const candidates = [];
+  for (const point of active) {
+    if (point.selected) continue;
+    const { id } = point;
+    const dot = points.get(id);
+    const paper = papers.get(id);
+    const short = dot.dataset.label;
+    if (frame.zoom < maxZoom && !searchIds.has(id) && !neighbors.has(id) && !short) continue;
+    const name = short ?? paper.cite;
+    const text = frame.zoom === maxZoom ? name + ' · ' + paper.year : name;
+    const priority = neighbors.has(id) ? 0 : short ? 1 : 2;
+    candidates.push({ point, text, priority });
+  }
+  for (const { point, text } of candidates.sort((a, b) => a.priority - b.priority)) {
+    const pos = place(point, text);
+    if (!pos) continue;
+    const direction = Math.sign(pos.y - point.y);
+    if (direction)
+      labels.append(
+        svgNode('line', {
+          x1: point.x,
+          y1: point.y + direction * point.radius,
+          x2: pos.x,
+          y2: pos.y - direction * 8
+        })
+      );
+    const label = svgNode('text', { x: pos.x, y: pos.y + 4, 'data-key': point.id });
+    label.textContent = text;
+    labels.append(label);
+  }
 }
 function save(method, clearAnchor = false) {
   const url = pairURL(location.href, { seed, mode, neighbor, linked }, clearAnchor);
-  if (url.href !== location.href) history[method](null, '', url);
+  if (url.href !== location.href) history[method]({ mapSearch }, '', url);
 }
-function chooseSeed(request) {
-  ({ seed, matches, mode, neighbor, linked } = selectPair(papers, checked, request));
+function chooseSeed(pair) {
+  ({ seed, matches, mode, neighbor, linked } = pair);
   mapOrder = rankOnMap(seed.id);
   el('seed-title').textContent = seed.title;
   showCitation(el('seed-cite'), seed);
@@ -504,7 +631,7 @@ function chooseSeed(request) {
 }
 function startAt(id, fromFinder = false) {
   finder.hide();
-  chooseSeed({ paper: id, by: mode });
+  chooseSeed(selectPair(papers, checked, { paper: id, by: mode }));
   save(fromFinder ? 'replaceState' : 'pushState', true);
   if (fromFinder) focusStartingPaper();
 }
@@ -515,8 +642,20 @@ function focusStartingPaper() {
 }
 function fromURL() {
   const url = new URL(location.href);
-  chooseSeed(Object.fromEntries(url.searchParams));
-  if (url.searchParams.has('q')) finder.open(url.searchParams.get('q'));
+  // In-page links such as “Back to map” create entries without a state object.
+  if (url.hash && !history.state && mapSearch) history.replaceState({ mapSearch }, '');
+  const search = history.state?.mapSearch;
+  const changed = search?.query !== mapSearch?.query || search?.fullText !== mapSearch?.fullText;
+  if (view && changed) highlightSearch(search);
+  const request = Object.fromEntries(url.searchParams);
+  const pair = selectPair(papers, checked, request);
+  if (pair.seed !== seed || pair.mode !== mode || pair.neighbor !== neighbor) chooseSeed(pair);
+  if (view && changed) {
+    if (searchIds.size) view.fit([...searchIds]);
+    else view.redraw();
+  }
+  if (url.searchParams.has('q'))
+    finder.open(request.q, request.q === mapSearch?.query ? mapSearch.fullText : true);
   else finder.hide();
 }
 function sharedRefs(edge) {
@@ -761,25 +900,25 @@ async function init() {
       checked.get(id).push({ id: other, record });
     }
   }
-  finder = createFinder(
-    papers,
-    (id) => startAt(id, true),
-    () => {
+  finder = createFinder(papers, {
+    pick: (id) => startAt(id, true),
+    showOnMap: view && showOnMap,
+    close() {
       finder.hide();
       if (history.state?.finder) history.back();
       else save('replaceState');
       getButton('open-search').focus({ preventScroll: true });
     },
-    (q) => {
+    changeQuery(q) {
       const url = new URL(location.href);
       url.searchParams.set('q', q);
       history.replaceState(history.state, '', url);
     }
-  );
+  });
   el('map-title').textContent = papers.size + ' papers';
   el('find-shortcut').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K';
   document.fonts.ready.then(() => {
-    if (seed && view) positionLabels();
+    if (seed && view) view.redraw();
   });
   const n = catalog.papers.filter((p) => p.hasAbstract).length;
   el('coverage-text').textContent =
@@ -793,9 +932,10 @@ async function init() {
   getButton('open-search').onclick = () => {
     hideTip();
     const url = new URL(location.href);
-    url.searchParams.set('q', '');
-    history.pushState({ finder: true }, '', url);
-    finder.open('');
+    const query = mapSearch?.query ?? '';
+    url.searchParams.set('q', query);
+    history.pushState({ finder: true, mapSearch }, '', url);
+    finder.open(query, mapSearch?.fullText);
   };
   getButton('open-search').disabled = false;
   el('entry-toggle').onclick = () => {
@@ -817,8 +957,8 @@ async function init() {
     getButton('fit-pair').disabled = false;
     getButton('fit-pair').onclick = () => view.fit([seed.id, neighbor]);
     getButton('reset-map').onclick = () => view.reset();
-    getButton('closer').onclick = () => view.zoomBy(2, seed.id);
-    getButton('farther').onclick = () => view.zoomBy(0.5, seed.id);
+    getButton('closer').onclick = () => view.zoomBy(2, mapSearch ? undefined : seed.id);
+    getButton('farther').onclick = () => view.zoomBy(0.5, mapSearch ? undefined : seed.id);
   }
   getDetails('missing-texts').addEventListener('toggle', () => {
     if (getDetails('missing-texts').open) showCoverage();

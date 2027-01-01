@@ -48,6 +48,33 @@ LANDMARKS = {
     "radovanovic2010": "Hubs in high dimensions",
     "mcinnes2018": "UMAP",
 }
+# Short names for individual papers that readers can discover at closer scales.
+ZOOM_LABELS = {
+    **LANDMARKS,
+    "agrawal2021": "Minimum-distortion embedding",
+    "amid2019": "TriMap",
+    "artemenkov2020": "NCVis",
+    "belkin2003": "Laplacian Eigenmaps",
+    "bohm2022": "Attraction and repulsion",
+    "borg2005": "Modern MDS",
+    "chan2018": "t-SNE-CUDA",
+    "coifman2006": "Diffusion maps",
+    "hakkinen2020": "qSNE",
+    "hinton2002": "SNE",
+    "johnson2022": "EMBEDR",
+    "kury2026": "DREAMS",
+    "lambert2022": "SQuadMDS",
+    "melville2022-leopold": "Leopold",
+    "policar2024-software": "openTSNE",
+    "roweis2000": "LLE",
+    "tang2016": "LargeVis",
+    "tenenbaum2000": "Isomap",
+    "vanassel2023": "SNEkhorn",
+    "vandermaaten2008": "t-SNE",
+    "vandermaaten2013": "Barnes-Hut-SNE",
+    "wattenberg2016": "How to use t-SNE",
+    "zu2022": "SpaceMAP",
+}
 SVG = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG)
 ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
@@ -67,6 +94,21 @@ def layout(papers):
     xy = xy - xy.mean(axis=0)
     _, _, axes = np.linalg.svd(xy, full_matrices=False)
     return xy @ axes.T
+
+
+def label_artwork(svg):
+    """Keep the overview and its leaders together so zoom can replace them in one step."""
+    group = svg.find(f".//{{{SVG}}}g[@id='paper-points']")
+    for dot in group:
+        key = dot.get("data-key")
+        if key in ZOOM_LABELS:
+            dot.set("data-label", ZOOM_LABELS[key])
+    axes = svg.find(f".//{{{SVG}}}g[@id='paper-points']/..")
+    annotations = list(axes)[list(axes).index(group) + 1 :]
+    overview = ET.SubElement(axes, f"{{{SVG}}}g", {"id": "paper-landmarks"})
+    for item in annotations:
+        axes.remove(item)
+        overview.append(item)
 
 
 def export(fig, ax, ids, papers, output, description, id_prefix):
@@ -123,6 +165,7 @@ def export(fig, ax, ids, papers, output, description, id_prefix):
     metadata = svg.find("s:metadata", ns)
     if metadata is not None:
         svg.remove(metadata)
+    label_artwork(svg)
     # Both SVGs can appear in the same HTML document.
     if id_prefix:
         for element in svg.iter():

@@ -9,6 +9,15 @@ older link to a particular pair still opens that pair on the map. The optional `
 the finder and searches the passage index. The public `papers.json` download also includes topic
 matches. The explorer uses only wording, references and reading notes.
 
+**Show on map** highlights the entire result set from the selected list, including papers behind
+“Show more”. It keeps the search in the tab’s history while readers explore pairs. Pair links still
+open the same comparison for another reader without including search terms. Select the query above
+the map to revisit results, or **Fit results** to bring them back into view.
+
+In `map.py`, `LANDMARKS` names the overview papers. `ZOOM_LABELS` adds short names tied to
+individual paper IDs. The SVG includes these names on the dots. Zooming in replaces the drawn
+overview labels with fixed-size names, then adds years and citations as space permits.
+
 Run these commands from the homepage repository. Pandoc 3.7.0.2 with Python 3.14 and the packages
 in `requirements.txt` reproduce the published catalog byte for byte from that source revision.
 Pandoc 3.1.11.1 also builds the catalog, with minor differences in title math markup and abstract

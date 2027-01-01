@@ -10,14 +10,17 @@ const find = async (page, kind, query) => {
   await search.press('Enter');
 };
 
-test('the standalone Atlas can find either kind of point and explain a neighbor offline', async ({
-  page,
-  context
-}, testInfo) => {
+async function showMatches(page, kind, query) {
+  await page.getByRole('button', { name: kind }).click();
+  await page.getByRole('searchbox').fill(query);
+  await page.getByRole('button', { name: 'Show on map' }).click();
+}
+
+async function openOffline(page, testInfo) {
   // A downloaded page has no neighboring site files, even when file: access is allowed.
   const standalone = pathToFileURL(testInfo.outputPath('atlas.html'));
   await copyFile(new URL('../optimizer-atlas/index.html', import.meta.url), standalone);
-  await context.setOffline(true);
+  await page.context().setOffline(true);
   const requests = [];
   page.on('request', (request) => {
     const url = request.url();
@@ -26,6 +29,13 @@ test('the standalone Atlas can find either kind of point and explain a neighbor 
   await page.goto(standalone.href);
   // Firefox can block a neighboring file before reporting a request.
   await expect(page.locator('script[src], link[rel="stylesheet"]')).toHaveCount(0);
+  return requests;
+}
+
+test('the standalone Atlas can find either kind of point and explain a neighbor offline', async ({
+  page
+}, testInfo) => {
+  const requests = await openOffline(page, testInfo);
   await find(page, 'Find an optimizer setting', 'BFGS');
   await expect(page.locator('#oi strong')).toHaveText('BFGS');
   await find(page, 'Find a problem', 'Meyer');
@@ -55,6 +65,86 @@ test('the standalone Atlas can find either kind of point and explain a neighbor 
   await page.getByRole('button', { name: 'Clear ×' }).click();
   await expect(info).toBeHidden();
   expect(requests).toEqual([]);
+});
+
+test('offline search keeps both sets of matches through picks, scores and projections', async ({
+  page
+}, testInfo) => {
+  const requests = await openOffline(page, testInfo);
+  const settings = page.getByRole('region', { name: 'Optimizers' });
+  const problems = page.getByRole('region', { name: 'Problems' });
+  await find(page, 'Find a problem', 'Meyer');
+  await page.getByRole('button', { name: 'Objective success' }).click();
+  await expect(page.locator('#optimizer .hit')).toHaveCount(40);
+  const selected = page.url();
+  const family = settings.getByRole('button', { name: 'CG', exact: true });
+  await family.click();
+  await showMatches(page, 'Find an optimizer setting', 'memory 5');
+  await expect(family).toBeDisabled();
+  await expect(family).toHaveAttribute('aria-pressed', 'false');
+  await expect(settings.locator('.point.search-match')).toHaveCount(5);
+  await expect(settings.locator('.point.search-match.hit')).toHaveCount(3);
+  await expect(settings.locator('.match-score')).toHaveText('3 of 5 met the target');
+  await expect(settings.locator('.point.dim')).toHaveCount(101);
+  await expect(settings.locator('.label.search-match').first()).toBeVisible();
+  await showMatches(page, 'Find a problem', 'curly');
+  await expect(problems.locator('.point.search-match')).toHaveCount(3);
+  await expect(page).toHaveURL(selected);
+  await page.getByRole('button', { name: 'Gradient success' }).click();
+  await expect(settings.locator('.point.search-match.miss')).toHaveCount(5);
+  await expect(settings.locator('.match-score')).toHaveText('0 of 5 met the target');
+  await page.getByRole('button', { name: 'UMAP' }).click();
+  await expect(page.locator('#pi strong')).toHaveText('Meyer');
+  for (const dot of await page.locator('.point.search-match').all()) {
+    await expect(dot).toBeInViewport({ ratio: 0.99 });
+  }
+  await problems.locator('.label.search-match').filter({ hasText: 'CURLY20' }).click();
+  await expect(page.locator('#pi strong')).toHaveText('CURLY20');
+  await settings.getByRole('button', { name: /Results for/ }).click();
+  await expect(page.getByRole('searchbox')).toHaveValue('memory 5');
+  await page.getByRole('searchbox').fill('BFGS');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator('#pi strong')).toHaveText('Meyer');
+  await expect(settings.locator('.point.search-match')).toHaveCount(5);
+  await settings.getByRole('button', { name: 'Clear search' }).click();
+  await expect(family).toBeEnabled();
+  await expect(settings.locator('.point.dim')).toHaveCount(0);
+  await expect(settings.getByRole('button', { name: 'Find an optimizer setting' })).toBeFocused();
+  await expect(problems.locator('.point.search-match')).toHaveCount(3);
+  expect(requests).toEqual([]);
+});
+
+test('tabbing into a refitted group stays on a match even with a distant selection', async ({
+  page
+}) => {
+  await page.goto('/optimizer-atlas/#problem=gauss');
+  await showMatches(page, 'Find a problem', 'curly');
+  const plot = page.getByRole('listbox', { name: 'Problems' });
+  const active = await plot.getByRole('option', { name: /^CURLY10,/ }).getAttribute('id');
+  await page.getByRole('button', { name: 'UMAP' }).click();
+  await page.getByRole('button', { name: /Results for/ }).press('Shift+Tab');
+  await expect(plot).toBeFocused();
+  await expect(plot).toHaveAttribute('aria-activedescendant', active);
+  await expect(page.locator('#pi strong')).toHaveText('Gaussian');
+  await plot.press('Home');
+  await page.getByRole('button', { name: 'Fit results' }).click();
+  await expect(plot).toHaveAttribute('aria-activedescendant', active);
+});
+
+test('the overview gains names at a fixed text size when zoomed', async ({ page }) => {
+  await page.goto(meyer);
+  for (const id of ['optimizer', 'problem']) {
+    const labels = page.locator('#' + id + ' .label');
+    await expect(labels.first()).toBeVisible();
+    const before = await labels.count();
+    const size = await labels.first().evaluate((label) => getComputedStyle(label).fontSize);
+    await page.getByRole('button', { name: 'Zoom in on ' + id + ' map' }).click();
+    expect(await labels.count()).toBeGreaterThan(before);
+    await expect(labels.first()).toHaveCSS('font-size', size);
+  }
+  await expect(page.locator('#problem .label').filter({ hasText: 'Meyer' })).toBeVisible();
 });
 
 test('skip, history and redraws preserve the active option separately from the selection', async ({
@@ -133,8 +223,27 @@ test('a hover card stays readable and Escape keeps the selected point', async ({
   await expect(page.locator('.summary')).toContainText('40 of 106');
 });
 
-test.describe('overlapping settings on a phone', () => {
+test.describe('on a phone', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  test('fit results returns to the matched problems and keeps missing scores separate', async ({
+    page
+  }) => {
+    await page.goto('/optimizer-atlas/#optimizer=SR1&color=objective');
+    await showMatches(page, 'Find a problem', 'variables');
+    const problems = page.getByRole('region', { name: 'Problems' });
+    await expect(problems.locator('.match-score')).toHaveText(
+      '37 of 41 met the target · 6 unscored'
+    );
+    await problems.getByRole('button', { name: 'Zoom in on problem map' }).tap();
+    await problems.getByRole('button', { name: 'Pan left' }).tap();
+    await problems.getByRole('button', { name: 'Fit results' }).tap();
+    await expect(problems.getByRole('button', { name: /Reset problem map/ })).toHaveText('100%');
+    await expect(page.locator('#oi strong')).toHaveText('SR1');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true
+    );
+  });
+
   test('a tap can select either setting at the same PCA location', async ({ page }) => {
     await page.goto('/optimizer-atlas/#optimizer=CG+HZ+MT+%2B+L-BFGS');
     const ring = page.locator('#optimizer .selectedRing');

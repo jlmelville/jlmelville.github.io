@@ -24,9 +24,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <title>Paper neighbors · James Melville</title>
     <link rel="stylesheet" href="../site/profile.css?v=2" />
-    <link rel="stylesheet" href="../site/map-view.css" />
-    <link rel="stylesheet" href="explorer.css?v=12" />
-    <script type="module" src="explorer.js?v=10"></script>
+    <link rel="stylesheet" href="../site/map-view.css?v=2" />
+    <link rel="stylesheet" href="explorer.css?v=13" />
+    <script type="module" src="explorer.js?v=11"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to the explorer</a>
@@ -74,12 +74,12 @@
             </header>
             <p class="map-guide">
               <span id="mode-help"
-                >Click a dot to find that paper’s nearest neighbor in title and abstract TF–IDF
-                space.</span
+                >Pick a paper to find others with similar wording in their titles and
+                abstracts.</span
               >
-              Use the arrows to move the diamond through that paper’s neighbors, or click a ring to
-              pick one.
+              Use the arrows or pick a ring to compare neighbors. Zoom in for more names.
             </p>
+            <div id="paper-search" hidden></div>
             <div class="map-field">
               <div id="map"></div>
               <div id="pin-labels"></div>
@@ -91,8 +91,8 @@
                   ><span class="legend-short">Start</span></span
                 ><span><i class="mark selected"></i>Neighbor</span
                 ><span
-                  ><i class="mark other"></i><span class="legend-long">Other matches</span
-                  ><span class="legend-short">Matches</span></span
+                  ><i class="mark other"></i><span class="legend-long">Other neighbors</span
+                  ><span class="legend-short">Neighbors</span></span
                 >
               </div>
               <div class="map-pan" role="group" aria-label="Pan paper map" hidden></div>
@@ -213,7 +213,9 @@
             <p>
               <strong>Find a paper</strong> searches titles and authors, and can search the indexed
               full text. Each word in a passage query must occur on the same page or in the same
-              section. BM25 ranks the passages, and each result links back to the source.
+              section. BM25 ranks the passages, and each result links back to the source. Choose
+              <strong>Show on map</strong> to highlight all papers in either list. Select the query
+              above the map to return to those results.
             </p>
             <p id="coverage-text"></p>
             <details id="missing-texts">

@@ -193,6 +193,13 @@
         font: 500 13px var(--sans);
         fill: var(--ink);
       }
+      .label.search-match {
+        fill: var(--teal);
+      }
+      .match-score {
+        font-size: 14px;
+        color: var(--body);
+      }
       .leader {
         stroke: #819e97;
         stroke-width: 1;
@@ -211,6 +218,10 @@
         min-height: 32px;
         font-size: 13px;
         border: 0;
+      }
+      #symbols button:disabled {
+        color: var(--muted);
+        background: none;
       }
       #symbols svg,
       #missing svg {
@@ -641,6 +652,7 @@
             aria-describedby="oi guide"
             tabindex="0"
           ></div>
+          <div class="search" hidden></div>
           <div class="map-pan" role="group" aria-label="Pan optimizer map" hidden></div>
           <div id="symbols" role="group" aria-label="Highlight an optimizer family"></div>
         </section>
@@ -664,6 +676,7 @@
             aria-describedby="pi guide"
             tabindex="0"
           ></div>
+          <div class="search" hidden></div>
           <div class="map-pan" role="group" aria-label="Pan problem map" hidden></div>
           <p id="missing" hidden>
             <svg width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true">
@@ -679,8 +692,8 @@
         </section>
       </div>
       <p class="help">
-        Hover for a name or use Find. Scroll or pinch to zoom, then drag or use the pan buttons.
-        Select a point for details and R code.
+        Use Find to highlight matches or choose one point. Scroll or pinch to reveal more names,
+        then drag or use the pan buttons. Select a point for details and R code.
       </p>
       <span class="sr-only" id="guide">
         Type a name or use the arrow keys, Home and End to browse points. Press Enter to highlight
@@ -855,19 +868,23 @@
           (op ? ' problems' : ' settings')
         );
       }
-      function locate(card, host, pt) {
+      function locate(card, host, pt, label = null) {
         const r = host.getBoundingClientRect(),
           x = r.left + pt.x,
           y = r.top + pt.y;
+        // A hover card must leave the whole label clickable.
+        const bounds = label?.getBoundingClientRect() ?? new DOMRect(x, y);
         const w = card.offsetWidth,
           h = card.offsetHeight;
-        let cardLeft = x + 18,
+        let cardLeft = Math.max(x, bounds.right) + 18,
           cardTop = y - h / 2;
         if (cardLeft + w + 12 > innerWidth) {
-          if (x - w > 30) cardLeft = x - w - 18;
+          const left = Math.min(x, bounds.left);
+          if (left - w > 30) cardLeft = left - w - 18;
           else {
             cardLeft = x - w / 2;
-            cardTop = y > h + 32 ? y - h - 18 : y + 18;
+            const top = Math.min(y, bounds.top);
+            cardTop = top > h + 32 ? top - h - 18 : Math.max(y, bounds.bottom) + 18;
           }
         }
         card.style.left = clamp(cardLeft, 12, innerWidth - w - 12) + 'px';
@@ -900,55 +917,57 @@
       detail.addEventListener('beforetoggle', (e) => {
         if (e.newState === 'closed') clearTip();
       });
-      const ctx = document.createElement('canvas').getContext('2d');
-      function annotate(labels, points, w, h, op, z) {
+      // Each landmark names a particular setting or problem, even at the widest view.
+      const landmarks = new Set([
+        'BFGS',
+        'Newton',
+        'TN',
+        'TN / Hager-Zhang',
+        'SD',
+        'CG FR MT',
+        'AdGD',
+        'meyer',
+        'rosen',
+        'beale',
+        'curly30',
+        'gauss',
+        'trigon'
+      ]);
+      function annotate(labels, points, width, height, zoom) {
         labels.replaceChildren();
-        if (z === 1) return;
-        const placed = [];
-        const visible = points.filter(
-          (p) => p.x >= -7 && p.y >= -7 && p.x < w + 7 && p.y < h + 7 && !p.dim
-        );
-        const free = (x, y, r) =>
-          x >= r + 2 &&
-          x + r + 2 <= w &&
-          y > 13 &&
-          y < h - 13 &&
-          visible.every((p) => Math.abs(p.x - x) > r + 10 || Math.abs(p.y - y) > 18) &&
-          placed.every((p) => Math.abs(p.x - x) > r + p.r + 8 || Math.abs(p.y - y) > 21);
-        ctx.font = '500 13px system-ui, sans-serif';
-        visible.sort((a, b) => Number(b.state === 'hit') - Number(a.state === 'hit'));
+        const active = points.filter((p) => !p.dim);
+        const place = createLabelPlacer({ width, height, points: active, radius: 8 });
+        const priority = (p) =>
+          p.selected ? 4 : p.match ? 3 : landmarks.has(p.id) ? 2 : p.state === 'hit' ? 1 : 0;
+        const visible = active.filter((p) => zoom > 1 || priority(p) >= 2);
+        visible.sort((a, b) => priority(b) - priority(a));
         for (const p of visible) {
-          if (p.x < 1 || p.y < 1 || p.x > w - 1 || p.y > h - 1) continue;
-          const words = op ? p.m.id : nameOf(p.m);
-          const r = ctx.measureText(words).width / 2 + 5;
-          for (const [dx, dy] of [
-            [r + 10, 0],
-            [-r - 10, 0],
-            [0, -21],
-            [0, 21]
-          ]) {
-            const x = p.x + dx,
-              y = p.y + dy;
-            if (!free(x, y, r)) continue;
-            if (dy)
-              labels.append(
-                svgNode('path', {
-                  class: 'leader',
-                  d: `M${p.x} ${p.y + Math.sign(dy) * 7} V${y - Math.sign(dy) * 8}`
-                })
-              );
-            const label = svgNode('text', {
-              class: 'label',
-              'data-index': p.i,
-              'text-anchor': 'middle',
-              x,
-              y: y + 4
-            });
-            label.textContent = words;
-            labels.append(label);
-            placed.push({ x, y, r });
-            break;
+          const name = nameOf(p.m);
+          let words = zoom >= 3 && !p.m.family ? name + ' · ' + p.m.dimension + ' variables' : name;
+          let pos = place(p, words);
+          if (!pos && words !== name) {
+            words = name;
+            pos = place(p, name);
           }
+          if (!pos) continue;
+          const { x, y } = pos;
+          const dy = Math.sign(y - p.y);
+          if (dy)
+            labels.append(
+              svgNode('path', {
+                class: 'leader',
+                d: `M${p.x} ${p.y + dy * p.radius} V${y - dy * 8}`
+              })
+            );
+          const label = svgNode('text', {
+            class: p.match ? 'label search-match' : 'label',
+            'data-index': p.i,
+            'text-anchor': 'middle',
+            x,
+            y: y + 4
+          });
+          label.textContent = words;
+          labels.append(label);
         }
       }
       function chart(host) {
@@ -960,7 +979,8 @@
         const find = section.querySelector('.find');
         const step = 1.15,
           maxZoom = 64;
-        let anchor = null,
+        let search = null,
+          anchor = null,
           chosen = null,
           index = 0,
           width,
@@ -976,7 +996,7 @@
         const selectedRing = svgNode('circle', { class: 'selectedRing', r: 10 });
         const cursor = svgNode('circle', { class: 'cursor', r: 12 });
         const ring = svgNode('circle', { class: 'cursor', r: 12, visibility: 'hidden' });
-        svg.append(labels, marks, selectedRing, cursor, ring);
+        svg.append(marks, labels, selectedRing, cursor, ring);
         host.append(options, svg);
         const points = list.map((m, i) => {
           const option = document.createElement('div');
@@ -1007,7 +1027,7 @@
             [p.x, p.y] = project(p.coord);
             p.mark.setAttribute('transform', `translate(${p.x} ${p.y})`);
           }
-          annotate(labels, points, width, height, op, zoom);
+          annotate(labels, points, width, height, zoom);
           position(selectedRing, pick?.id === id ? points[pick.i] : null);
           focusPoint();
           reset.textContent = Math.round(zoom * 100) + '%';
@@ -1026,14 +1046,19 @@
           const focus = op && (peek || highlight);
           for (const p of points) {
             const { m, i, option, mark } = p;
-            const selected = pick?.id === id && pick.i === i;
+            p.selected = pick?.id === id && pick.i === i;
+            p.radius = p.selected ? 12 : 8;
             const state = pair(id, i),
               missing = m[score] === null;
             p.state = state;
-            p.dim = !!focus && focus !== m.family && !selected;
+            p.match = search?.ids.has(p.id);
+            p.dim = !p.selected && ((focus && focus !== m.family) || (search && !p.match));
             p.outcome = state ? outcomeText(state) : result(m);
-            option.setAttribute('aria-selected', String(selected));
-            option.setAttribute('aria-label', nameOf(m) + ', ' + desc(m) + '. ' + p.outcome);
+            option.setAttribute('aria-selected', String(p.selected));
+            option.setAttribute(
+              'aria-label',
+              nameOf(m) + ', ' + desc(m) + '. ' + p.outcome + (p.match ? '. Search match' : '')
+            );
             const color = missing
               ? '#fff'
               : fill(m[score] / (score === 'gradient' ? m.total : m.eligible));
@@ -1041,18 +1066,40 @@
             mark.setAttribute('d', missing ? unscored : op ? shapes[m.family] : circle);
             mark.setAttribute(
               'class',
-              ['point', p.dim ? 'dim' : '', missing ? 'missing' : '', state]
+              [
+                'point',
+                p.dim ? 'dim' : '',
+                p.match ? 'search-match' : '',
+                missing ? 'missing' : '',
+                state
+              ]
                 .filter(Boolean)
                 .join(' ')
             );
-            p.order = selected ? 4 : p.dim ? 0 : state === 'hit' ? 3 : state === 'na' ? 2 : 1;
+            p.order = p.selected ? 4 : p.dim ? 0 : state === 'hit' ? 3 : state === 'na' ? 2 : 1;
           }
           // Keep successes visible above misses in dense regions.
           marks.replaceChildren(
             ...[...points].sort((a, b) => a.order - b.order).map((p) => p.mark)
           );
+          if (op) {
+            for (const b of $$('#symbols button'))
+              b.disabled = !!search && !points.some((p) => p.match && p.m.family === b.textContent);
+          }
+          matchScore.hidden = !search || !pick || pick.id === id;
+          if (!matchScore.hidden) {
+            const scored = points.filter((p) => p.match && p.state !== 'na');
+            const met = scored.filter((p) => p.state === 'hit').length;
+            const missing = search.ids.size - scored.length;
+            matchScore.textContent = [
+              scored.length && met + ' of ' + scored.length + ' met the target',
+              missing && missing + ' unscored'
+            ]
+              .filter(Boolean)
+              .join(' · ');
+          }
         }
-        function preview(p, n = 1) {
+        function preview(p, n = 1, label = null) {
           if (isOpen()) return;
           clearTip();
           current = ring;
@@ -1064,7 +1111,7 @@
           );
           if (n > 1) tip.append(textNode('small', 'Select to see all ' + n + ' nearby'));
           tip.hidden = false;
-          locate(tip, host, p);
+          locate(tip, host, p, label);
         }
         function inspect(i) {
           const p = points[i],
@@ -1116,7 +1163,14 @@
         const openChooser = createPointChooser({
           describe(key) {
             const p = byId.get(key);
-            return { name: nameOf(p.m), detail: p.outcome + ' · ' + desc(p.m) };
+            const name = nameOf(p.m);
+            const description = desc(p.m);
+            // The outcome changes as the reader switches scores or selects another point.
+            return {
+              name,
+              detail: p.outcome + ' · ' + description,
+              searchText: name + ' ' + description
+            };
           },
           choose(key) {
             const p = byId.get(key);
@@ -1127,20 +1181,55 @@
             if (pick?.id !== id || pick.i !== index) activate(p);
           }
         });
-        find.onclick = () => {
+        function fitResults() {
+          manualView();
+          const ids = [...search.ids];
+          // Tab reopens the active option. Keep it inside the fitted group.
+          if (!search.ids.has(points[index].id)) index = byId.get(ids[0]).i;
+          view.fit(ids);
+        }
+        function findPoints() {
           closeAll();
-          openChooser([...byId.keys()], op ? 'Find an optimizer setting' : 'Find a problem');
-        };
+          openChooser([...byId.keys()], op ? 'Find an optimizer setting' : 'Find a problem', {
+            query: search?.query,
+            onShow(ids, query) {
+              search = { query, ids: new Set(ids) };
+              summary(query, ids.length);
+              if (op) clearFamily();
+              stylePoints();
+              fitResults();
+              host.scrollIntoView({ block: 'nearest' });
+            }
+          });
+        }
+        find.onclick = findPoints;
+        const results = section.querySelector('.search');
+        const summary = createSearchSummary(results, {
+          edit: findPoints,
+          fit: fitResults,
+          clear() {
+            search = null;
+            summary('', 0);
+            stylePoints();
+            view.redraw();
+            find.focus({ preventScroll: true });
+          }
+        });
+        const matchScore = textNode('span', '', 'match-score');
+        matchScore.setAttribute('role', 'status');
+        results.append(matchScore);
         /** @param {MapHover} hit */
         function hits({ ids, target }) {
           if (target?.matches('.label')) return [points[Number(target.getAttribute('data-index'))]];
-          return ids.map((key) => byId.get(key));
+          const nearby = ids.map((key) => byId.get(key));
+          if (search) nearby.sort((a, b) => Number(b.match) - Number(a.match));
+          return nearby;
         }
         /** @param {MapHover} hit */
         function onHover(hit) {
           const a = hits(hit);
           host.style.cursor = a.length ? 'pointer' : '';
-          if (a.length) preview(a[0], a.length);
+          if (a.length) preview(a[0], a.length, hit.target?.closest('.label'));
           else scheduleDismissal();
         }
         /** @param {MapHit} hit */
@@ -1179,7 +1268,7 @@
           } else if (view.zoom === 1) {
             const live = points.filter((p) => !p.dim);
             const density = (p) => live.filter((q) => Math.hypot(p.x - q.x, p.y - q.y) < 28).length;
-            anchor = live.sort((a, b) => density(b) - density(a))[0].i;
+            anchor = live.sort((a, b) => density(b) - density(a))[0]?.i ?? null;
           }
           if (anchor === null) return view.zoomBy(factor);
           // Ease the selected or crowded area toward the center on successive steps.
@@ -1236,17 +1325,22 @@
         };
         function updateMap(refit, changed) {
           stylePoints();
-          if (refit || changed) {
+          if (changed || (refit && !search)) {
             chosen = pick?.id === id ? pick.i : null;
             if (chosen !== null) index = chosen;
           }
           if (refit) {
             anchor = null;
             view.setLayout(coordinates());
+            if (search) fitResults();
           } else if (changed && chosen !== null) view.reveal([points[index].id]);
           else view.redraw();
         }
         return { update: updateMap, details: inspect };
+      }
+      function clearFamily() {
+        highlight = peek = '';
+        for (const b of $$('#symbols button')) b.setAttribute('aria-pressed', 'false');
       }
       function emphasis() {
         closeAll();
@@ -1268,7 +1362,7 @@
           emphasis();
         };
         b.onpointerenter = (e) => {
-          if (e.pointerType === 'mouse' && !isOpen()) {
+          if (!b.disabled && e.pointerType === 'mouse' && !isOpen()) {
             peek = family;
             emphasis();
           }
@@ -1408,10 +1502,7 @@
         const i = input[id].findIndex((m) => m.id === params.get(id));
         const changed = i !== (pick?.i ?? -1) || (i !== -1 && id !== pick?.id);
         pick = i < 0 ? null : { id, i, m: input[id][i] };
-        if (changed || !before) {
-          highlight = peek = '';
-          for (const b of $$('#symbols button')) b.setAttribute('aria-pressed', 'false');
-        }
+        if (changed || !before) clearFamily();
         renderSummary();
         showComparison(pick, layout);
         for (const b of $$('#colors button'))
